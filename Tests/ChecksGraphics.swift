@@ -7,6 +7,68 @@ import Foundation
     // MARK: - Graphics
 
     print("\nGraphics model")
+    let insetStyle = try JSONDecoder().decode(GraphicsStyle.self, from: Data(##"{"recordingFrame":{"x":160,"y":100,"width":1600,"height":900,"background":"#F6F4EE"}}"##.utf8))
+    var insetTrack = GraphicsTrack(items: [])
+    insetTrack.style = insetStyle
+    let corners = try JSONDecoder().decode(RecordingCornerBlocks.self,from:Data(#"{"size":32,"insetY":22.5}"#.utf8))
+    insetTrack.style.recordingFrame?.cornerBlocks = corners
+    let cornerRects = insetTrack.style.recordingFrame!.cornerRects(size:CGSize(width:1920,height:1080))
+    check(cornerRects.count == 4 && cornerRects[0].rect.midY == 123 && cornerRects[2].rect.midY == 978,
+          "corner blocks align with letterboxed visible recording bounds")
+    check(cornerRects[0].rect.width == 32 && cornerRects[0].color == "#D7EF63", "corner blocks keep Mosaic size and palette")
+    let roundtrip = try JSONDecoder().decode(GraphicsTrack.self, from: JSONEncoder().encode(insetTrack))
+    check(roundtrip.style.recordingFrame == insetTrack.style.recordingFrame, "recording frame persists with the project")
+    let fit = insetStyle.recordingFrame!.placement(size: CGSize(width:1920,height:1080))
+    check(fit.x == 160 && fit.y == 100 && fit.width == 1600 && fit.height == 900, "frame contains the whole 16:9 recording with no crop")
+    check(GraphicsMotion(insetTrack) != nil, "an empty graphics track can still frame the recording")
+    var wallpaperFrame = RecordingFrame()
+    wallpaperFrame.cornerRadius = 28
+    wallpaperFrame.shadow = true
+    check(wallpaperFrame.problem == nil, "rounded wallpaper frame accepts native corner and shadow controls")
+    let wallpaperPlateImage = wallpaperFrame.wallpaperPlate(size:CGSize(width:1920,height:1080))!
+    let pixelData = wallpaperPlateImage.dataProvider!.data!
+    let bytes = CFDataGetBytePtr(pixelData)!
+    func alpha(_ x:Int,_ y:Int) -> UInt8 { bytes[y*wallpaperPlateImage.bytesPerRow+x*4+3] }
+    check(alpha(960,540) == 0 && alpha(10,10) == 255, "wallpaper plate opens the recording centre and covers the exterior")
+    check(alpha(161,101) > 200, "rounded corner masks the recording corner")
+    wallpaperFrame.cornerRadius = -1
+    check(wallpaperFrame.problem != nil, "negative recording corner radius is refused")
+    wallpaperFrame.cornerRadius = 28
+    wallpaperFrame.backgroundImage = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Resources/Graphics/mosaic-preview.png").path
+    wallpaperFrame.backgroundMotion = true
+    let motionStart = wallpaperFrame.wallpaperPlate(size:CGSize(width:640,height:360),time:0)!
+    let motionLater = wallpaperFrame.wallpaperPlate(size:CGSize(width:640,height:360),time:8)!
+    let motionAgain = wallpaperFrame.wallpaperPlate(size:CGSize(width:640,height:360),time:8)!
+    check(motionStart.dataProvider!.data! as Data != motionLater.dataProvider!.data! as Data, "native wallpaper changes with timeline time")
+    check(motionLater.dataProvider!.data! as Data == motionAgain.dataProvider!.data! as Data, "seeking the same wallpaper time is deterministic")
+    let movingBytes = CFDataGetBytePtr(motionLater.dataProvider!.data!)!
+    check(movingBytes[180*motionLater.bytesPerRow+320*4+3] == 0, "wallpaper motion keeps the recording opening fixed")
+    let cursorProps: [String:JSONValue] = ["variant":.string("collaborativeCursor"),"style":.string("mosaic"),"name":.string("Rahul"),
+        "keyframes":.array([.object(["at":.number(0),"x":.number(100),"y":.number(200)]),.object(["at":.number(2),"x":.number(500),"y":.number(400)])])]
+    let cursorGraphic = gfx(.logoBadge,0,3,cursorProps)
+    let headingGraphic = gfx(.namePlate,0,3,["variant":.string("frameHeading"),"title":.string("Before")])
+    let cursorShot = try await GraphicsSnapshot.draw(GraphicsTrack(items:[cursorGraphic,headingGraphic]),duration:3,fps:"30",time:1.0,over:CGImage.blank(width:1280,height:720))
+    check(cursorShot.boxes[cursorGraphic.id] != nil && cursorShot.boxes[headingGraphic.id] != nil, "cursor and heading render in the shared browser engine")
+    if let previewPath = ProcessInfo.processInfo.environment["YAMVIDEO_CURSOR_PREVIEW"] {
+        var previewCursor = cursorProps
+        previewCursor["style"] = .string("mosaic")
+        previewCursor["image"] = .string(ProcessInfo.processInfo.environment["YAMVIDEO_CURSOR_PORTRAIT"] ?? "")
+        previewCursor["faceX"] = .number(50); previewCursor["faceY"] = .number(35); previewCursor["faceZoom"] = .number(1.45)
+        previewCursor["keyframes"] = .array([.object(["at":.number(0),"x":.number(1100),"y":.number(470)])])
+        let backdrop = ProcessInfo.processInfo.environment["YAMVIDEO_CURSOR_BACKDROP"].flatMap { NSImage(contentsOfFile:$0)?.cgImage(forProposedRect:nil,context:nil,hints:nil) } ?? CGImage.blank(width:1920,height:1080)
+        let fitted = moveAside(CIImage(cgImage:backdrop),size:CGSize(width:1920,height:1080),motion:GraphicsMotion(insetTrack)!,time:1)
+        let canvas = CIContext().createCGImage(fitted,from:CGRect(x:0,y:0,width:1920,height:1080))!
+        let shot = try await GraphicsSnapshot.draw(GraphicsTrack(items:[gfx(.logoBadge,0,3,previewCursor),headingGraphic]),duration:3,fps:"30",time:1,over:canvas)
+        try NSBitmapImageRep(cgImage:shot.image).representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:previewPath))
+    }
+
+    check(GraphicsTrack(items:[cursorGraphic,headingGraphic,gfx(.namePlate,0,3,["title":.string("Caption")])]).problem(duration:3) == nil,
+          "cursor and heading have independent lanes beside captions")
+    var badCursor = cursorProps
+    badCursor["keyframes"] = .array([.object(["at":.number(1),"x":.number(0),"y":.number(0)]),.object(["at":.number(1),"x":.number(5),"y":.number(5)])])
+    check(LogoBadge.problem(props:badCursor,length:3) != nil, "duplicate cursor times are refused")
+    check(GraphicsTrack(items:[cursorGraphic,gfx(.logoBadge,1,3,cursorProps)]).problem(duration:3) != nil, "two cursors cannot overlap")
+
     let partialStyle = try JSONDecoder().decode(GraphicsStyle.self, from: Data(#"{"look": "mix"}"#.utf8))
     check(partialStyle.look == .mix && partialStyle.panel == .shade && partialStyle.moveVideo && partialStyle.edge == 170
               && partialStyle.accent == "#F5C42C", "a partial style keeps the defaults for every key it leaves out")
@@ -260,6 +322,14 @@ import Foundation
     let moveStage = try FFmpeg.moveStage(moveMotion, frame: CGSize(width: 1280, height: 720), fps: 30, fpsExpression: "30",
                                          duration: 4.5, tags: FrameTags(info: moveInfo, converted: false))
     let moveGraph = moveStage.parts.joined(separator: ";").replacingOccurrences(of: "[mvin]", with: "[0:v]")
+    let framedStage = try FFmpeg.moveStage(GraphicsMotion(insetTrack)!, frame:CGSize(width:1280,height:720),fps:30,fpsExpression:"30",duration:4.5,tags:FrameTags(info:moveInfo,converted:false))
+    let framedGraph = framedStage.parts.joined(separator:";").replacingOccurrences(of:"[mvin]",with:"[0:v]")
+    var insetItem = moveItem
+    insetItem.graphics = insetTrack
+    let nativeInset = try await nativePicture(insetItem,frame:30)
+    let exportInset = try await ffmpegPicture(moveClip,graph:framedGraph,frame:30,width:1280,height:720)
+    check(meanDifference(nativeInset,exportInset,xs:4..<1276) < 8, "contained recording frame agrees in preview and export")
+
     var worstOffset = 0, worstFill = 0.0, worstFrame = 0.0
     for frame in [33, 42, 57, 66, 78, 108] {
         let native = try await nativePicture(moveItem, frame: frame)

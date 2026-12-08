@@ -20,6 +20,37 @@ enum LogoBadge {
 
     /// The first thing wrong with a logo badge's props, or nil.
     static func problem(props: [String: JSONValue], length: Double) -> String? {
+        if props["variant"]?.string == "collaborativeCursor" {
+            guard let points = props["keyframes"]?.array, (1...200).contains(points.count) else {
+                return "A collaborative cursor needs 1 to 200 keyframes with at, x and y."
+            }
+            var previous = -1.0
+            for point in points {
+                guard let p = point.object, let at = p["at"]?.number, at.isFinite, at >= 0, at > previous, at <= length,
+                      let x = p["x"]?.number, let y = p["y"]?.number, x.isFinite, y.isFinite,
+                      (0...1920).contains(x), (0...1920).contains(y),
+                      p["curve"] == nil || (p["curve"]?.number.map { $0.isFinite && abs($0) <= 400 } ?? false) else {
+                    return "Cursor keyframes need strictly increasing local seconds inside the graphic and canvas coordinates from 0 to 1920; curve is -400 to 400 pixels."
+                }
+                previous = at
+            }
+            for (key, range) in [("markerSize", 10.0...24.0), ("pointerSize", 16.0...60.0), ("avatarSize", 24.0...80.0), ("fontSize", 10.0...24.0), ("faceX", 0.0...100.0), ("faceY", 0.0...100.0), ("faceZoom", 1.0...3.0)] {
+                if let value = props[key], value.number.map({ $0.isFinite && range.contains($0) }) != true {
+                    return "Cursor \(key) must be from \(range.lowerBound) to \(range.upperBound)."
+                }
+            }
+            if let name = props["name"], name.string.map({ $0.count <= 40 && !$0.contains("\n") }) != true {
+                return "A cursor name is one line of 40 characters or fewer."
+            }
+            if let style = props["style"], !["collaborative","mosaic"].contains(style.string ?? "") { return "Cursor style is collaborative or mosaic." }
+            for key in ["markerColor","labelColor"] {
+                if let value = props[key], value.string.map({ $0.count == 7 && $0.first == "#" && $0.dropFirst().allSatisfy(\.isHexDigit) }) != true { return "Cursor \(key) must be #RRGGBB." }
+            }
+            if let color = props["color"], color.string.map({ $0.count == 7 && $0.first == "#" && $0.dropFirst().allSatisfy(\.isHexDigit) }) != true {
+                return "Cursor color must be #RRGGBB."
+            }
+            return nil
+        }
         if props["variant"]?.string == "walkbyCounter" {
             guard let label = props["label"]?.string, !label.isEmpty, label.count <= 32, !label.contains("\n") else {
                 return "A counter needs a one-line label of 1 to 32 characters."

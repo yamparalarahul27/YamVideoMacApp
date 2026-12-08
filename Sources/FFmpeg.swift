@@ -719,14 +719,14 @@ enum FFmpeg {
                              settings: ExportSettings, converted: Bool, canvas: CGSize? = nil) -> GraphicsPlan {
         let stage = canvas == nil ? nil : ShortFormat.stage(for: cropRect.size)
         let drawn = graphics.map { !$0.items.isEmpty } == true
-        guard drawn || stage != nil else { return GraphicsPlan() }
+        guard drawn || stage != nil || graphics?.style.recordingFrame != nil else { return GraphicsPlan() }
         let stages = videoStages(info: info, crop: cropRect, zoomShots: [], settings: settings)
         let duration = segments.map { ClipTimeline(segments: $0).duration } ?? info.duration
         let tags = FrameTags(info: info, converted: converted)
         let zoom = stage.map {
             zoomStage(picture: cropRect.size, stage: $0, fps: stages.rate, fpsExpression: stages.rateExpression, duration: duration, tags: tags)
         }
-        guard let graphics, drawn else { return GraphicsPlan(move: zoom.map { EffectStage(parts: $0.parts + ["[zoout]null[mvout]"]) }) }
+        guard let graphics, drawn || graphics.style.recordingFrame != nil else { return GraphicsPlan(move: zoom.map { EffectStage(parts: $0.parts + ["[zoout]null[mvout]"]) }) }
         let output = canvas ?? scaledSize(for: cropRect.size, limit: settings.sizeLimit) ?? cropRect.size
         let move = GraphicsMotion(graphics).flatMap {
             try? moveStage($0, frame: stage ?? cropRect.size, fps: stages.rate, fpsExpression: stages.rateExpression,

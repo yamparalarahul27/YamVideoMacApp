@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -67,8 +68,19 @@ struct GraphicInspector: View {
                 Text("Times inside the graphic are seconds after it starts.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
+            if graphic.props["variant"]?.string == "collaborativeCursor" {
+                Picker("Cursor style", selection: Binding(get: { graphic.props["style"]?.string ?? "collaborative" }, set: { style in
+                    model.setGraphicProp(graphic.id, at:[.key("style")],to:.string(style))
+                })) {
+                    Text("Collaborative").tag("collaborative")
+                    Text("Mosaic").tag("mosaic")
+                }
+                ImageField(label: "Avatar", path: graphic.props["image"]?.string ?? "") { path in
+                    model.setGraphicProp(graphic.id, at: [.key("image")], to: path.isEmpty ? .null : .string(path))
+                }
+            }
             GraphicPropsEditor(graphicID: graphic.id, value: .object(graphic.props), path: [], depth: 0,
-                               hidden: graphic.kind == .endScreen ? ["videos", "side", "guides"] : graphic.kind == .sectionCard ? ["progress", "marks"] : [])
+                               hidden: graphic.props["variant"]?.string == "collaborativeCursor" ? ["image", "style"] : graphic.kind == .endScreen ? ["videos", "side", "guides"] : graphic.kind == .sectionCard ? ["progress", "marks"] : [])
         }
     }
 }
@@ -170,6 +182,73 @@ struct GraphicsSection: View {
                 Spacer()
             }
             .controlSize(.small)
+            Button("Collaborative Cursor") {
+                let start = min(model.previewTime, max(0, item.editedDuration - 1))
+                let end = min(item.editedDuration, start + 5)
+                let graphic = Graphic(kind: .logoBadge, start: start, end: end, props: [
+                    "variant": .string("collaborativeCursor"), "style": .string("collaborative"), "markerSize": .number(16), "name": .string("Rahul"),
+                    "showName": .bool(true), "showAvatar": .bool(true),
+                    "pointerSize": .number(26), "avatarSize": .number(38), "fontSize": .number(15),
+                    "faceX": .number(50), "faceY": .number(50), "faceZoom": .number(1), "color": .string("#6554DB"),
+                    "keyframes": .array([.object(["at": .number(0), "x": .number(900), "y": .number(450)]),
+                                         .object(["at": .number(min(2, end-start)), "x": .number(1250), "y": .number(550), "curve": .number(25)])])
+                ])
+                model.perform([.addGraphic(clip: item.id, graphic: graphic)], label: "Add Collaborative Cursor")
+            }
+            .disabled(item.editedDuration < 1)
+            Toggle("Fit recording inside a frame", isOn: Binding(get: { style.recordingFrame != nil }, set: { enabled in
+                model.setGraphicsStyle { $0.recordingFrame = enabled ? RecordingFrame() : nil }
+            }))
+            if let frame = style.recordingFrame {
+                CommitNumberField(label: "Frame X", value: frame.x) { value in model.setGraphicsStyle { $0.recordingFrame?.x = value } }
+                CommitNumberField(label: "Frame Y", value: frame.y) { value in model.setGraphicsStyle { $0.recordingFrame?.y = value } }
+                CommitNumberField(label: "Frame width", value: frame.width) { value in model.setGraphicsStyle { $0.recordingFrame?.width = value } }
+                CommitNumberField(label: "Frame height", value: frame.height) { value in model.setGraphicsStyle { $0.recordingFrame?.height = value } }
+                ColorPicker("Frame background", selection: Binding(get: { Color(nsColor: NSColor(hex: frame.background) ?? .white) }, set: { color in
+                    model.setGraphicsStyle { $0.recordingFrame?.background = NSColor(color).hexString }
+                }), supportsOpacity: false)
+                ImageField(label: "Wallpaper", path: frame.backgroundImage ?? "") { path in
+                    model.setGraphicsStyle { $0.recordingFrame?.backgroundImage = path.isEmpty ? nil : path }
+                }
+                CommitNumberField(label: "Rounded corners", value: frame.cornerRadius ?? 0) { value in
+                    model.setGraphicsStyle { $0.recordingFrame?.cornerRadius = value }
+                }
+                HStack {
+                    Text(frame.backgroundVideo.map { URL(fileURLWithPath:$0).lastPathComponent } ?? "No background video").font(.caption).lineLimit(1)
+                    Button("Choose Video…") {
+                        let panel = NSOpenPanel(); panel.allowedContentTypes = [.movie]; panel.allowsMultipleSelection = false
+                        if panel.runModal() == .OK, let url = panel.url {
+                            let asset = AVURLAsset(url:url)
+                            let fps = Double(asset.tracks(withMediaType:.video).first?.nominalFrameRate ?? 30)
+                            let duration = asset.duration.seconds
+                            model.setGraphicsStyle { style in
+                                style.recordingFrame?.backgroundVideo = url.path
+                                style.recordingFrame?.backgroundVideoFPS = fps
+                                style.recordingFrame?.backgroundVideoDuration = duration
+                                style.recordingFrame?.backgroundMotion = false
+                            }
+                        }
+                    }
+                    if frame.backgroundVideo != nil { Button("Remove") { model.setGraphicsStyle { $0.recordingFrame?.backgroundVideo = nil } } }
+                }
+                Toggle("Slow wallpaper motion", isOn: Binding(get: { frame.backgroundMotion ?? false }, set: { enabled in
+                    model.setGraphicsStyle { $0.recordingFrame?.backgroundMotion = enabled }
+                }))
+                Toggle("Window shadow", isOn: Binding(get: { frame.shadow ?? false }, set: { enabled in
+                    model.setGraphicsStyle { $0.recordingFrame?.shadow = enabled }
+                }))
+                Toggle("Mosaic corner blocks", isOn: Binding(get: { frame.cornerBlocks != nil }, set: { enabled in
+                    model.setGraphicsStyle { $0.recordingFrame?.cornerBlocks = enabled ? RecordingCornerBlocks() : nil }
+                }))
+                if let blocks = frame.cornerBlocks {
+                    CommitNumberField(label:"Corner size",value:blocks.size) { value in model.setGraphicsStyle { $0.recordingFrame?.cornerBlocks?.size = value } }
+                    CommitNumberField(label:"Corner horizontal inset",value:blocks.insetX) { value in model.setGraphicsStyle { $0.recordingFrame?.cornerBlocks?.insetX = value } }
+                    CommitNumberField(label:"Corner vertical inset",value:blocks.insetY) { value in model.setGraphicsStyle { $0.recordingFrame?.cornerBlocks?.insetY = value } }
+                    ColorPicker("Corner light",selection:Binding(get:{Color(nsColor:NSColor(hex:blocks.light) ?? .yellow)},set:{color in model.setGraphicsStyle { $0.recordingFrame?.cornerBlocks?.light = NSColor(color).hexString }}),supportsOpacity:false)
+                    ColorPicker("Corner ink",selection:Binding(get:{Color(nsColor:NSColor(hex:blocks.dark) ?? .green)},set:{color in model.setGraphicsStyle { $0.recordingFrame?.cornerBlocks?.dark = NSColor(color).hexString }}),supportsOpacity:false)
+                }
+                Text("The entire recording fits inside this rectangle without cropping. Coordinates use a 1920-wide stage.").font(.caption2).foregroundStyle(.secondary)
+            }
             BrandFinderView(item: item)
             if count > 0 {
                 Picker("Look", selection: styleBinding(\.look)) {

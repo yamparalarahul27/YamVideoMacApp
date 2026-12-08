@@ -25,6 +25,52 @@ extension FFmpeg {
     /// its first frame. The two ramps are still images repeated for every frame.
     static func moveStage(_ motion: GraphicsMotion, frame: CGSize, fps: Double, fpsExpression: String,
                           duration: Double, tags: FrameTags, name: String = "mv") throws -> EffectStage {
+        if let inset = motion.style.recordingFrame {
+            let p = inset.placement(size: frame)
+            let blocks = inset.cornerRects(size: frame).map { block in
+                ",drawbox=x=\(Int(block.rect.minX)):y=\(Int(block.rect.minY)):w=\(Int(block.rect.width)):h=\(Int(block.rect.height)):color=\(block.color.replacingOccurrences(of: "#", with: "0x")):t=fill"
+            }.joined()
+            if inset.backgroundImage != nil || inset.backgroundVideo != nil || inset.cornerRadius != nil || inset.shadow == true {
+                guard let plate = inset.wallpaperPlate(size: frame) else { throw NSError(domain:"YamVideo",code:1,userInfo:[NSLocalizedDescriptionKey:"Could not draw the wallpaper frame."]) }
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("yamvideo-frame-\(UUID().uuidString).png")
+                guard let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { throw NSError(domain:"YamVideo",code:2) }
+                CGImageDestinationAddImage(destination, plate, nil)
+                guard CGImageDestinationFinalize(destination) else { throw NSError(domain:"YamVideo",code:3) }
+                if inset.backgroundVideo != nil || (inset.backgroundMotion == true && inset.backgroundImage != nil) {
+                    func writeLayer(_ layer:String) throws -> URL {
+                        let file = FileManager.default.temporaryDirectory.appendingPathComponent("yamvideo-wallpaper-\(UUID().uuidString).png")
+                        guard let image = inset.wallpaperPlate(size:frame,layer:layer),
+                              let output = CGImageDestinationCreateWithURL(file as CFURL,"public.png" as CFString,1,nil) else { throw NSError(domain:"YamVideo",code:4) }
+                        CGImageDestinationAddImage(output,image,nil)
+                        guard CGImageDestinationFinalize(output) else { throw NSError(domain:"YamVideo",code:5) }
+                        return file
+                    }
+                    let background = try writeLayer("background"), shadow = try writeLayer("shadow")
+                    let rate = max(1,fps), w = Int(frame.width), h = Int(frame.height)
+                    var backgroundChain = "movie=filename='\(background.path)':loop=0,zoompan=z=1.06:x='(iw-iw/zoom)/2+iw*0.008*sin(on/\(rate)*2*PI/32)':y='(ih-ih/zoom)/2+ih*0.008*cos(on/\(rate)*2*PI/40)':d=1:s=\(w)x\(h):fps=\(fpsExpression),format=rgba[\(name)drift]"
+                    if let video = inset.backgroundVideo {
+                        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("yamvideo-background-\(UUID().uuidString).mp4")
+                        try FileManager.default.copyItem(at:URL(fileURLWithPath:video),to:copy)
+                        backgroundChain = "movie=filename='\(copy.path)':loop=0,setpts=N/(\(inset.backgroundVideoFPS ?? 30)*TB),fps=\(fpsExpression),scale=\(w):\(h):force_original_aspect_ratio=increase:flags=lanczos,crop=\(w):\(h),setsar=1,format=rgba[\(name)drift]"
+                    }
+                    return EffectStage(parts:[
+                        "[mvin]scale=\(p.width):\(p.height):flags=lanczos,setsar=1,pad=\(w):\(h):\(p.x):\(p.y):color=black[\(name)picture]",
+                        backgroundChain,
+                        "movie=filename='\(shadow.path)':loop=0,setpts=N/(\(fpsExpression)*TB),format=rgba[\(name)shadow]",
+                        "[\(name)drift][\(name)shadow]overlay=0:0:shortest=1,format=rgb24[\(name)backdrop]",
+                        "movie=filename='\(url.path)':loop=0,setpts=N/(\(fpsExpression)*TB),format=rgba,alphaextract[\(name)mask]",
+                        "[\(name)backdrop][\(name)mask]alphamerge[\(name)plate]",
+                        "[\(name)picture][\(name)plate]overlay=0:0:shortest=1,format=yuv420p10le\(blocks)[mvout]"
+                    ])
+                }
+                return EffectStage(parts: [
+                    "[mvin]scale=\(p.width):\(p.height):flags=lanczos,setsar=1,pad=\(Int(frame.width)):\(Int(frame.height)):\(p.x):\(p.y):color=black[\(name)picture]",
+                    "movie=filename='\(url.path)':loop=0,setpts=N/(\(fpsExpression)*TB),format=rgba[\(name)plate]",
+                    "[\(name)picture][\(name)plate]overlay=0:0:shortest=1,format=yuv420p10le\(blocks)[mvout]"
+                ])
+            }
+            return EffectStage(parts: ["[mvin]scale=\(p.width):\(p.height):flags=lanczos,setsar=1,pad=\(Int(frame.width)):\(Int(frame.height)):\(p.x):\(p.y):color=\(inset.background.replacingOccurrences(of: "#", with: "0x")),format=yuv420p10le\(blocks)[mvout]"])
+        }
         let rate = max(1, fps)
         let total = Int((duration * rate).rounded())
         // The end screen's frames: from the one at its start to the last.

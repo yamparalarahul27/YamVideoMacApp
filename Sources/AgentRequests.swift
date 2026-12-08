@@ -1201,7 +1201,7 @@ extension AppModel {
             return graphic
         }
         func mergedStyle(_ changes: [String: JSONValue], onto style: GraphicsStyle) throws -> GraphicsStyle {
-            let known: Set<String> = ["accent", "panel", "moveVideo", "edge", "look", "size"]
+            let known: Set<String> = ["accent", "panel", "moveVideo", "edge", "look", "size", "recordingFrame"]
             if let unknown = changes.keys.sorted().first(where: { !known.contains($0) }) {
                 throw EditError.invalid("Unknown graphics style key \"\(unknown)\". Keys: accent, panel, moveVideo, edge, look, size.")
             }

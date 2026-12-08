@@ -142,6 +142,10 @@ available in the thumbnail maker's Place menu and saved in the project like the 
 layouts. The assembled-movie exporter renders recording graphics before fitting and
 joining the clips, using the same local timing and graphics cache as recording export.
 
-### Mosaic story graphics
+Collaborative pointer, optional circular face/name pill, editable deterministic paths, contained recording insets, and independent headings: see [CURSOR.md](CURSOR.md).
 
-[Mosaic + Paper Assets](PAPER-STORY.md) combines cut-out image assets, Mosaic wording and ink connections, and is available in the Media gallery. [inkStory](INK-STORY.md) uses drawn symbols instead of image assets.
+### Mosaic and ink story graphic
+
+Use [inkStory](INK-STORY.md) for timed Mosaic wording connected by drawn ink symbols and arrows, directly over the footage.
+
+Use [Mosaic + Paper Assets](PAPER-STORY.md) for actual cut-out image assets with Mosaic wording and ink connections; it is also available in the Media gallery.

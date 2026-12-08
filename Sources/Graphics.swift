@@ -1,5 +1,7 @@
 import CoreGraphics
 import Foundation
+import ImageIO
+import AVFoundation
 
 // MARK: - JSON values
 
@@ -122,11 +124,92 @@ enum PanelStyle: String, Codable, CaseIterable, Identifiable {
     var label: String { self == .shade ? "Shade" : "Solid" }
 }
 
+/// A static, contained recording window. Coordinates use the 1920-wide graphics stage.
+struct RecordingCornerBlocks: Codable, Equatable {
+    var size = 24.0
+    var insetX = 0.0
+    var insetY = 0.0
+    var light = "#D7EF63"
+    var dark = "#203329"
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy:CodingKeys.self)
+        size = try c.decodeIfPresent(Double.self,forKey:.size) ?? size
+        insetX = try c.decodeIfPresent(Double.self,forKey:.insetX) ?? insetX
+        insetY = try c.decodeIfPresent(Double.self,forKey:.insetY) ?? insetY
+        light = try c.decodeIfPresent(String.self,forKey:.light) ?? light
+        dark = try c.decodeIfPresent(String.self,forKey:.dark) ?? dark
+    }
+    var problem: String? {
+        guard size.isFinite, (8...64).contains(size), insetX.isFinite, insetY.isFinite,
+              (0...200).contains(insetX), (0...200).contains(insetY),
+              [light,dark].allSatisfy({ $0.count == 7 && $0.first == "#" && $0.dropFirst().allSatisfy(\.isHexDigit) }) else {
+            return "Corner blocks need size 8–64, insets 0–200 and #RRGGBB colours."
+        }
+        return nil
+    }
+}
+
+struct RecordingFrame: Codable, Equatable {
+    var x = 160.0
+    var y = 100.0
+    var width = 1600.0
+    var height = 900.0
+    var background = "#F6F4EE"
+    var cornerBlocks: RecordingCornerBlocks?
+    var backgroundImage: String?
+    var cornerRadius: Double?
+    var shadow: Bool?
+    var backgroundMotion: Bool?
+    var backgroundVideo: String?
+    var backgroundVideoFPS: Double?
+    var backgroundVideoDuration: Double?
+    var problem: String? {
+        guard [x,y,width,height].allSatisfy({ $0.isFinite }), x >= 0, y >= 0,
+              width >= 100, height >= 100, x + width <= 1920, y + height <= 1080,
+              background.count == 7, background.first == "#", background.dropFirst().allSatisfy(\.isHexDigit) else {
+            return "Recording frame needs a positive rectangle inside the 1920-wide stage and a #RRGGBB background."
+        }
+        if let radius = cornerRadius, !radius.isFinite || !(0...160).contains(radius) { return "Frame corner radius must be from 0 to 160 pixels." }
+        if let path = backgroundVideo, !FileManager.default.fileExists(atPath:path) { return "Background video is missing: \(path)" }
+        if let rate = backgroundVideoFPS, !rate.isFinite || !(1...240).contains(rate) { return "Background video frame rate must be 1 to 240." }
+        if let duration = backgroundVideoDuration, !duration.isFinite || duration <= 0 { return "Background video duration must be positive." }
+        if let path = backgroundImage, !FileManager.default.fileExists(atPath: path) { return "Frame wallpaper is missing: \(path)" }
+        if let blocks = cornerBlocks {
+            if let problem = blocks.problem { return problem }
+            guard 2 * blocks.insetX < width, 2 * blocks.insetY < height else { return "Corner block insets must leave a visible recording rectangle." }
+        }
+        return nil
+    }
+    /// Top-left rectangles in actual stage pixels, aligned with the fitted source.
+    func cornerRects(size: CGSize) -> [(rect: CGRect,color: String)] {
+        guard let blocks = cornerBlocks else { return [] }
+        let p = placement(size: size), unit = size.width / 1920
+        let side = max(2, Int((blocks.size * unit).rounded()))
+        let left = Double(p.x) + blocks.insetX * unit, right = Double(p.x + p.width) - blocks.insetX * unit
+        let top = Double(p.y) + blocks.insetY * unit, bottom = Double(p.y + p.height) - blocks.insetY * unit
+        let points: [(Double,Double,String)] = [(left,top,blocks.light),(right,top,blocks.dark),(left,bottom,blocks.dark),(right,bottom,blocks.light)]
+        return points.map { point in
+            let rect = CGRect(x:(point.0-Double(side)/2).rounded(),y:(point.1-Double(side)/2).rounded(),width:Double(side),height:Double(side))
+            return (rect:rect,color:point.2)
+        }
+    }
+    func placement(size: CGSize) -> (x: Int,y: Int,width: Int,height: Int) {
+        let unit = size.width / 1920
+        let factor = min(width * unit / size.width, height * unit / size.height)
+        let w = max(2, Int((size.width * factor / 2).rounded(.down)) * 2)
+        let h = max(2, Int((size.height * factor / 2).rounded(.down)) * 2)
+        return (Int(((x + width / 2) * unit - Double(w) / 2).rounded()),
+                Int(((y + height / 2) * unit - Double(h) / 2).rounded()),w,h)
+    }
+}
+
 struct GraphicsStyle: Codable, Equatable {
     var accent = "#F5C42C"
     var panel = PanelStyle.shade
     /// Slide the picture to the left half while a panel shows.
     var moveVideo = true
+    var recordingFrame: RecordingFrame?
     /// Soft edge of the shade next to the speaker, in design pixels.
     var edge: Double = 170
     var look = GraphicsLook.glass
@@ -150,6 +233,7 @@ struct GraphicsStyle: Codable, Equatable {
         edge = try c.decodeIfPresent(Double.self, forKey: .edge) ?? edge
         look = try c.decodeIfPresent(GraphicsLook.self, forKey: .look) ?? look
         size = try c.decodeIfPresent(Double.self, forKey: .size)
+        recordingFrame = try c.decodeIfPresent(RecordingFrame.self, forKey: .recordingFrame)
     }
 }
 
@@ -307,6 +391,12 @@ struct GraphicsTrack: Codable, Equatable {
                 return String(format: "The graphics size must be from %.1f to %.1f.", GraphicsStyle.sizes.lowerBound, GraphicsStyle.sizes.upperBound)
             }
         }
+        if let frame = style.recordingFrame {
+            if let problem = frame.problem { return problem }
+            guard !items.contains(where: { $0.kind.zone == .panel || $0.kind == .endScreen }) else {
+                return "A recording frame cannot be combined with moving panels or a YouTube end screen."
+            }
+        }
         guard Set(items.map(\.id)).count == items.count else { return "Two graphics share one ID." }
         for graphic in items {
             let name = graphic.kind.label.lowercased()
@@ -329,6 +419,10 @@ struct GraphicsTrack: Codable, Equatable {
                     return "The end screen's boxes sit where YouTube puts its elements, so it cannot be moved or resized on the picture."
                 }
                 if let problem = EndScreenLayout.problem(props: graphic.props) { return problem }
+            }
+            if graphic.props["variant"]?.string == "frameHeading" {
+                guard graphic.kind == .namePlate, let title = graphic.props["title"]?.string,
+                      !title.isEmpty, title.count <= 100, !title.contains("\n") else { return "A frame heading needs a one-line title of 1 to 100 characters." }
             }
             if graphic.kind == .logoBadge, let problem = LogoBadge.problem(props: graphic.props, length: graphic.length) { return problem }
             if graphic.kind.zone == .cover {
@@ -360,9 +454,15 @@ struct GraphicsTrack: Codable, Equatable {
             if let issue { return issue }
         }
         for zone in [GraphicZone.column, .panel, .speaker] {
-            let ordered = items.filter { $0.kind.zone == zone }.sorted { $0.start < $1.start }
+            let ordered = items.filter { $0.kind.zone == zone && !["collaborativeCursor", "frameHeading"].contains($0.props["variant"]?.string ?? "") }.sorted { $0.start < $1.start }
             for (a, b) in zip(ordered, ordered.dropFirst()) where b.start < a.end - 0.001 {
                 return "The \(a.kind.label.lowercased()) and the \(b.kind.label.lowercased()) overlap in the same place."
+            }
+        }
+        for variant in ["collaborativeCursor", "frameHeading"] {
+            let ordered = items.filter { $0.props["variant"]?.string == variant }.sorted { $0.start < $1.start }
+            for (a,b) in zip(ordered, ordered.dropFirst()) where b.start < a.end - 0.001 {
+                return "Two \(variant) graphics may not overlap."
             }
         }
         // A cover hides the picture and everything on it, so nothing else shows with it;
@@ -525,7 +625,7 @@ struct GraphicsMotion: Equatable {
         }
         let screen = track.canvas == .landscape
             ? track.endScreen.map { ScreenMove(start: $0.start, frame: EndScreenLayout(props: $0.props).frame) } : nil
-        guard !spans.isEmpty || screen != nil else { return nil }
+        guard !spans.isEmpty || screen != nil || track.style.recordingFrame != nil else { return nil }
         self.spans = spans; self.style = track.style; self.screen = screen; self.short = track.canvas.panels
         self.drop = track.canvas.shortLayout?.drop ?? 0
     }
@@ -725,5 +825,76 @@ enum GraphicsEngine {
                                        transform: transform?.isIdentity == true ? nil : transform))
         }
         return track
+    }
+}
+
+// A native wallpaper plate with a transparent rounded opening, shared by preview/export.
+extension RecordingFrame {
+    private static let wallpaperCache = NSCache<NSString, CGImage>()
+    private static let sourceWallpaperCache = NSCache<NSString, CGImage>()
+    private static let videoWallpaperCache = NSCache<NSString, AVAssetImageGenerator>()
+    func wallpaperPlate(size: CGSize, time: Double = 0, layer: String = "plate") -> CGImage? {
+        let stamp = backgroundImage.flatMap { try? FileManager.default.attributesOfItem(atPath:$0)[.modificationDate] as? Date }?.timeIntervalSince1970 ?? 0
+        let key = "\((try? JSONEncoder().encode(self).base64EncodedString()) ?? "")-\(size.width)-\(size.height)-\(stamp)-\(layer)" as NSString
+        let moving = (backgroundMotion == true || backgroundVideo != nil) && layer == "plate"
+        if !moving, let cached = Self.wallpaperCache.object(forKey:key) { return cached }
+        let w = Int(size.width), h = Int(size.height)
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let rgb = UInt32(background.dropFirst(), radix: 16) ?? 0
+        ctx.setFillColor(CGColor(red: Double((rgb >> 16) & 255)/255, green: Double((rgb >> 8) & 255)/255, blue: Double(rgb & 255)/255, alpha: 1))
+        let bounds = CGRect(origin: .zero, size: size)
+        if layer != "shadow" { ctx.fill(bounds) }
+        if layer != "shadow" {
+            let path = backgroundImage ?? ""
+            let sourceKey = "\(path)-\(stamp)" as NSString
+            var wallpaper = Self.sourceWallpaperCache.object(forKey:sourceKey)
+            if wallpaper == nil, let source = CGImageSourceCreateWithURL(URL(fileURLWithPath:path) as CFURL,nil) {
+                wallpaper = CGImageSourceCreateImageAtIndex(source,0,nil)
+                if let wallpaper { Self.sourceWallpaperCache.setObject(wallpaper,forKey:sourceKey) }
+            }
+            if layer == "plate", let videoPath = backgroundVideo {
+                let videoKey = videoPath as NSString
+                var generator = Self.videoWallpaperCache.object(forKey:videoKey)
+                if generator == nil {
+                    let created = AVAssetImageGenerator(asset:AVURLAsset(url:URL(fileURLWithPath:videoPath)))
+                    created.appliesPreferredTrackTransform = true
+                    created.requestedTimeToleranceBefore = .zero; created.requestedTimeToleranceAfter = .zero
+                    generator = created; Self.videoWallpaperCache.setObject(created,forKey:videoKey)
+                }
+                let duration = backgroundVideoDuration ?? 40
+                let localTime = max(0,time).truncatingRemainder(dividingBy:duration)
+                if let image = try? generator?.copyCGImage(at:CMTime(seconds:localTime,preferredTimescale:600),actualTime:nil) { wallpaper = image }
+            }
+            if let image = wallpaper {
+            ctx.saveGState()
+            if moving && backgroundVideo == nil {
+                let zoom = 1.06
+                let cropX = (size.width-size.width/zoom)/2 + size.width*0.008*sin(time*2*Double.pi/32)
+                let cropY = (size.height-size.height/zoom)/2 - size.height*0.008*cos(time*2*Double.pi/40)
+                ctx.translateBy(x:-cropX*zoom,y:-cropY*zoom);ctx.scaleBy(x:zoom,y:zoom)
+            }
+
+            let scale = max(size.width/Double(image.width), size.height/Double(image.height))
+            let rect = CGRect(x:(size.width-Double(image.width)*scale)/2, y:(size.height-Double(image.height)*scale)/2,
+                              width:Double(image.width)*scale, height:Double(image.height)*scale)
+            ctx.interpolationQuality = .high; ctx.draw(image, in: rect)
+            ctx.restoreGState()
+            }
+        }
+        if layer == "background" { return ctx.makeImage() }
+        let p = placement(size:size), unit = size.width/1920
+        let rect = CGRect(x:Double(p.x), y:size.height-Double(p.y+p.height), width:Double(p.width), height:Double(p.height))
+        let radius = min((cornerRadius ?? 0)*unit, min(rect.width,rect.height)/2)
+        let path = CGPath(roundedRect:rect, cornerWidth:radius, cornerHeight:radius, transform:nil)
+        if shadow == true {
+            ctx.saveGState(); ctx.setShadow(offset:CGSize(width:0,height:-18*unit), blur:35*unit, color:CGColor(gray:0,alpha:0.55))
+            ctx.setFillColor(CGColor(gray:0,alpha:1)); ctx.addPath(path);ctx.fillPath();ctx.restoreGState()
+        }
+        ctx.setBlendMode(.clear);ctx.addPath(path);ctx.fillPath()
+        guard let plate = ctx.makeImage() else { return nil }
+        Self.wallpaperCache.totalCostLimit = 96 * 1024 * 1024
+        if !moving { Self.wallpaperCache.setObject(plate,forKey:key,cost:w*h*4) }
+        return plate
     }
 }

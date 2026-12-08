@@ -461,6 +461,26 @@ enum BlurCalibration {
 /// From the end screen's start the picture instead moves into the end screen's frame,
 /// over the same fill, and stays there.
 func moveAside(_ image: CIImage, size: CGSize, motion: GraphicsMotion, time: Double) -> CIImage {
+    if let inset = motion.style.recordingFrame {
+        let p = inset.placement(size: size)
+        let rgb = UInt32(inset.background.dropFirst(), radix: 16) ?? 0
+        let color = CIColor(red: Double((rgb >> 16) & 255) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
+        let bounds = CGRect(origin: .zero, size: size)
+        let base = CIImage(color: color).cropped(to: bounds)
+        let placed = image.transformed(by: CGAffineTransform(scaleX: Double(p.width) / size.width, y: Double(p.height) / size.height))
+            .transformed(by: CGAffineTransform(translationX: Double(p.x), y: size.height - Double(p.y + p.height)))
+        var result = placed.composited(over: base).cropped(to: bounds)
+        if let plate = inset.wallpaperPlate(size: size, time: time), inset.backgroundImage != nil || inset.backgroundVideo != nil || inset.cornerRadius != nil || inset.shadow == true {
+            result = CIImage(cgImage: plate).composited(over: result).cropped(to: bounds)
+        }
+        for block in inset.cornerRects(size: size) {
+            let value = UInt32(block.color.dropFirst(),radix:16) ?? 0
+            let color = CIColor(red:Double((value >> 16) & 255)/255,green:Double((value >> 8) & 255)/255,blue:Double(value & 255)/255)
+            let rect = CGRect(x:block.rect.minX,y:size.height-block.rect.maxY,width:block.rect.width,height:block.rect.height)
+            result = CIImage(color:color).cropped(to:rect).composited(over:result)
+        }
+        return result.cropped(to: bounds)
+    }
     if let screen = motion.screen, time >= screen.start {
         let amount = motion.screenProgress(at: time)
         return moveIntoFrame(image, size: size, place: motion.screenPlacement(amount: amount, size: size), amount: amount)
