@@ -1,0 +1,24 @@
+
+flowchart TD
+  accTitle: The flow on dev
+  accDescr: A placement drive from its creation to the offers, as dev runs it today. The numbers match the steps below.
+  s1["<b>1 Create the drive</b><br>Save Draft, or Publish Role"]
+  s2["<b>2 Edit the drive</b><br>Save Changes publishes it"]
+  s3["<b>3 Add the rounds and their tests</b><br>at any time, in any order"]
+  s4["<b>4 Publish from the list</b><br>no check"]
+  s5["<b>5 Students apply</b><br>to any drive that loads"]
+  s6["<b>6 Resume screening</b><br>the ATS score against the cut-off"]
+  s7["<b>7 The rounds and the review</b><br>Pass or Fail in each round"]
+  s8["<b>8 Offers</b><br>a quick or a custom offer"]
+  s9["<b>9 Mock drive: readiness</b><br>a certificate for every student"]
+  s10["<b>10 Close, delete, restore</b><br>at any time"]
+  out(["Rejected"])
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6
+  s6 -->|cleared| s7
+  s6 -->|below the cut-off| out
+  s7 -->|Fail| out
+  s7 -->|"Pass: the next round"| s7
+  s7 -->|"final round, live drive"| s8
+  s7 -->|mock drive| s9
+  s4 -.-> s10
+      

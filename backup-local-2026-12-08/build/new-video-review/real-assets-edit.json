@@ -1,0 +1,513 @@
+{
+  "sessionID": "3735E24F-A211-4F9E-811D-519C4E286B46",
+  "projectID": "35208775-D168-4029-8B36-1F836D1A07EF",
+  "expectedRevision": 0,
+  "label": "Real product screens, GitHub references and middle-left camera",
+  "commands": [
+    {
+      "type": "removeGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "42C9C8AD-2E3C-448E-8816-D1636AEA71C5"
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "32B8BBFC-8EA4-4C50-A74F-9A7A01B0D974",
+      "graphic": {
+        "start": 155.65383333333324,
+        "end": 159
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "2E3775BD-8D31-4863-BCDA-FA130C825558",
+      "graphic": {
+        "start": 169.92,
+        "end": 175.5
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "5591DECE-7D82-4DD5-830D-DAFFA4F32CEF",
+      "graphic": {
+        "start": 306.72993333333324,
+        "end": 307.8
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "3367398A-180C-4A2C-855E-A0D393E48B16",
+      "graphic": {
+        "start": 321.8,
+        "end": 323.29516666666643
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "908A551F-9309-458C-917C-2E4EB8E357DE",
+      "graphic": {
+        "end": 274.7
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "FAE27A8B-D95E-4206-A4CE-3F84FDD4FB5C",
+      "graphic": {
+        "start": 79.5650333333333,
+        "end": 85.49709999999997,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "Suggestions from the video"
+            },
+            {
+              "state": "done",
+              "text": "Built around the thumbnail workflow"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "Thumbnail maker",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/App-views/5h-thumbnail-eye-path.png",
+              "label": "YamVideo \u00b7 Thumbnail maker",
+              "url": "",
+              "at": 0.4,
+              "portrait": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "9ECD2BD3-C8AA-4B70-A0F4-B4EFAB08157B",
+      "graphic": {
+        "start": 93.49339999999997,
+        "end": 99.69509999999997,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "Paper cutout format"
+            },
+            {
+              "state": "done",
+              "text": "An educational feel"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "Paper graphics",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/App-views/19-gallery-paper.png",
+              "label": "YamVideo \u00b7 Paper graphics",
+              "url": "",
+              "at": 0.4,
+              "portrait": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "355BD4F6-E3D3-4541-91F4-26A3E2505AF7",
+      "graphic": {
+        "start": 108.12746666666663,
+        "end": 115.35963333333329,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "YamDraw"
+            },
+            {
+              "state": "done",
+              "text": "YamDrive"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "App fixes",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/yamdraw-launcher.webp",
+              "label": "YamDraw",
+              "url": "hirahul.xyz/yamdraw",
+              "at": 0.4,
+              "portrait": false
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/yamdrive-trip.webp",
+              "label": "YamDrive",
+              "url": "hirahul.xyz/yamdrive",
+              "at": 3.8,
+              "portrait": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "C9703140-7E7C-4596-8824-028D977B32E8",
+      "graphic": {
+        "start": 128.29109999999991,
+        "end": 132.59913333333324,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "iPad share sheet"
+            },
+            {
+              "state": "done",
+              "text": "Fixed the clipping"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "YamDraw sharing",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/yamdraw-web.webp",
+              "label": "YamDraw \u00b7 Web markup",
+              "url": "hirahul.xyz/yamdraw",
+              "at": 0.4,
+              "portrait": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "50C026C9-82CE-4C87-ACC3-1C1A2C694B9C",
+      "graphic": {
+        "start": 152.12226666666658,
+        "end": 155.52203333333324,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "Speed and ride metrics"
+            },
+            {
+              "state": "done",
+              "text": "Visible while the phone is locked"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "YamDrive live activity",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/yamdrive-trip.webp",
+              "label": "YamDrive \u00b7 App screen",
+              "url": "hirahul.xyz/yamdrive",
+              "at": 0.4,
+              "portrait": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "EE4F4D9D-98AE-47E7-A9F9-963360AF87D8",
+      "graphic": {
+        "start": 159,
+        "end": 169.92,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "More links to previous work"
+            },
+            {
+              "state": "done",
+              "text": "Cards revealed as you scroll"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "Portfolio",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/portfolio.jpg",
+              "label": "My portfolio",
+              "url": "hirahul.xyz",
+              "at": 0.4,
+              "portrait": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "AF280FD8-1B5B-4C3F-81AB-8B058CF6B95D",
+      "graphic": {
+        "start": 175.5,
+        "end": 187.52,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "Scan the code on the shirt"
+            },
+            {
+              "state": "done",
+              "text": "Open the portfolio"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "Event QR page",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/QR-Tshirt-background-blurred.png",
+              "label": "A QR code you can wear",
+              "url": "hirahul.xyz/met",
+              "at": 0.4,
+              "portrait": true
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/event-met.jpg",
+              "label": "Where the QR code takes you",
+              "url": "hirahul.xyz/met",
+              "at": 7.1,
+              "portrait": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "56CB2626-BBC1-4BCC-8962-AAB795584BC8",
+      "graphic": {
+        "start": 307.8,
+        "end": 321.8,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "state": "done",
+              "text": "Speech to text"
+            },
+            {
+              "state": "done",
+              "text": "Open source"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "FluidVoice",
+          "variant": "weeklyProgress",
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-fluidvoice.jpg",
+              "label": "FluidVoice on GitHub",
+              "url": "github.com/altic-dev/FluidVoice",
+              "at": 0.4,
+              "portrait": false
+            }
+          ],
+          "beats": [
+            {
+              "text": "FluidVoice",
+              "at": 0.45,
+              "end": 2.2
+            },
+            {
+              "text": "Speech to text",
+              "at": 3.2,
+              "end": 5.5
+            },
+            {
+              "text": "Open source",
+              "at": 11.25,
+              "end": 13.8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "updateLayout",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "layoutID": "345904C8-5739-4DD2-8244-84E9247F301D",
+      "layout": {
+        "start": 159,
+        "end": 169.92
+      }
+    },
+    {
+      "type": "updateLayout",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "layoutID": "3298CCA4-F80C-4E64-88E5-4A6306EBFF33",
+      "layout": {
+        "start": 175.5,
+        "end": 187.52
+      }
+    },
+    {
+      "type": "updateLayout",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "layoutID": "A66B168B-0BBF-4A7D-866D-4C59D9E05B3C",
+      "layout": {
+        "start": 307.8,
+        "end": 321.8
+      }
+    },
+    {
+      "type": "updateScreen",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "screen": {
+        "bubble": {
+          "corner": "middleLeft"
+        }
+      }
+    },
+    {
+      "type": "addGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphic": {
+        "kind": "titleCard",
+        "start": 274.7,
+        "end": 300.33,
+        "props": {
+          "variant": "weeklyProgress",
+          "title": "Tools on GitHub",
+          "completed": 13,
+          "total": 15,
+          "fullPage": true,
+          "pip": true,
+          "pageTurn": true,
+          "items": [
+            {
+              "text": "/brag",
+              "state": "done"
+            },
+            {
+              "text": "Agent Reach",
+              "state": "done"
+            }
+          ],
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-brag.jpg",
+              "label": "/brag on GitHub",
+              "url": "github.com/latent-spaces/brag",
+              "at": 0.4,
+              "portrait": false
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-agent-reach.jpg",
+              "label": "Agent Reach on GitHub",
+              "url": "github.com/Panniantong/Agent-Reach",
+              "at": 6.2,
+              "portrait": false
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-brag-readme.jpg",
+              "label": "/brag \u00b7 The skill",
+              "url": "github.com/latent-spaces/brag",
+              "at": 8.0,
+              "portrait": false
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-agent-reach.jpg",
+              "label": "Agent Reach \u00b7 Search references",
+              "url": "github.com/Panniantong/Agent-Reach",
+              "at": 15.4,
+              "portrait": false
+            }
+          ],
+          "beats": [
+            {
+              "text": "GitHub",
+              "at": 0.4,
+              "end": 1.75
+            },
+            {
+              "text": "Two repos",
+              "at": 1.86,
+              "end": 3.1
+            },
+            {
+              "text": "/brag",
+              "at": 3.57,
+              "end": 5.1
+            },
+            {
+              "text": "Agent Reach",
+              "at": 6.3,
+              "end": 8
+            },
+            {
+              "text": "Kinetic text",
+              "at": 10.6,
+              "end": 12.4
+            },
+            {
+              "text": "Searching references",
+              "at": 19.05,
+              "end": 21.0
+            },
+            {
+              "text": "Claude + Codex",
+              "at": 22.5,
+              "end": 24.7
+            }
+          ]
+        },
+        "transform": {
+          "x": 1,
+          "y": 0,
+          "scale": 1
+        }
+      }
+    },
+    {
+      "type": "addLayout",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "layout": {
+        "start": 274.7,
+        "end": 300.33,
+        "layout": "screen"
+      }
+    }
+  ]
+}

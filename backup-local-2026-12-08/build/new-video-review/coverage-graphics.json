@@ -1,0 +1,1596 @@
+{
+  "version": 1,
+  "duration": 352.35199966666653,
+  "fps": "30000/1001",
+  "style": {
+    "accent": "#456B51",
+    "edge": 170,
+    "look": "weekly",
+    "moveVideo": false,
+    "panel": "shade"
+  },
+  "items": [
+    {
+      "id": "2adba1ba-8a50-4376-951a-6176c1ca3ed6",
+      "kind": "titleCard",
+      "start": 1,
+      "end": 4.6,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 0,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamVideo",
+            "state": "next"
+          },
+          {
+            "text": "Magnetic timeline",
+            "state": "next"
+          },
+          {
+            "text": "Sound effects",
+            "state": "next"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "next"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "next"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a9c87827-765a-407c-9693-4ccca9727667",
+      "kind": "titleCard",
+      "start": 4.6,
+      "end": 15.3,
+      "props": {
+        "variant": "referenceCredit",
+        "kicker": "INSPIRED BY",
+        "author": "Matt Palmer",
+        "title": "What's new in Grok Bot \u00b7 Oct 18, 2026",
+        "source": "YouTube \u00b7 @mattpalmer",
+        "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Matt-Palmer-reference.jpg",
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "39a8dedb-5f6d-4825-916a-2ef052884430",
+      "kind": "titleCard",
+      "start": 15.3,
+      "end": 24.899199999999997,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 0,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamVideo",
+            "state": "next"
+          },
+          {
+            "text": "Magnetic timeline",
+            "state": "next"
+          },
+          {
+            "text": "Sound effects",
+            "state": "next"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "next"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "next"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e37de187-925d-4877-b260-2048607f503c",
+      "kind": "titleCard",
+      "start": 24.899199999999997,
+      "end": 47.19919999999999,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 0,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamVideo",
+            "state": "current"
+          },
+          {
+            "text": "Magnetic timeline",
+            "state": "next"
+          },
+          {
+            "text": "Sound effects",
+            "state": "next"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "next"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "next"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "1b42343e-31d2-4255-a900-bba2ff49038f",
+      "kind": "titleCard",
+      "start": 47.19919999999999,
+      "end": 62.39919999999999,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 1,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamVideo",
+            "state": "done"
+          },
+          {
+            "text": "Magnetic timeline",
+            "state": "current"
+          },
+          {
+            "text": "Sound effects",
+            "state": "next"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "next"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "next"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3085172a-19af-4d67-b2df-4ddf0110a988",
+      "kind": "titleCard",
+      "start": 62.39919999999999,
+      "end": 65.5992,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 2,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamVideo",
+            "state": "done"
+          },
+          {
+            "text": "Magnetic timeline",
+            "state": "done"
+          },
+          {
+            "text": "Sound effects",
+            "state": "current"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "next"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "next"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "1b09d344-49a1-4373-9bc7-5f45ac47c45b",
+      "kind": "titleCard",
+      "start": 65.5992,
+      "end": 75.36503333333332,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 3,
+        "total": 15,
+        "items": [
+          {
+            "text": "Magnetic timeline",
+            "state": "done"
+          },
+          {
+            "text": "Sound effects",
+            "state": "done"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "current"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "next"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c58ea801-001e-48a1-a8b4-9392596cd870",
+      "kind": "titleCard",
+      "start": 75.36503333333332,
+      "end": 79.5650333333333,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 4,
+        "total": 15,
+        "items": [
+          {
+            "text": "Sound effects",
+            "state": "done"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "done"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "current"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "next"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fae27a8b-d95e-4206-a4ce-3f84fdd4fb5c",
+      "kind": "titleCard",
+      "start": 79.5650333333333,
+      "end": 85.49709999999997,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Thumbnail maker",
+        "items": [
+          {
+            "text": "Suggestions from the video",
+            "state": "done"
+          },
+          {
+            "text": "Built around the thumbnail workflow",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "d84f7121-8eae-4035-abad-f0512d2e838d",
+      "kind": "titleCard",
+      "start": 85.49709999999997,
+      "end": 90.4626333333333,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 4,
+        "total": 15,
+        "items": [
+          {
+            "text": "Sound effects",
+            "state": "done"
+          },
+          {
+            "text": "Publishing calendar",
+            "state": "done"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "current"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "next"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "next"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "eecbdadb-e29a-46b7-8ddc-4932a5923af4",
+      "kind": "titleCard",
+      "start": 90.4626333333333,
+      "end": 93.49339999999997,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 5,
+        "total": 15,
+        "items": [
+          {
+            "text": "Publishing calendar",
+            "state": "done"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "done"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "current"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "next"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "next"
+          },
+          {
+            "text": "Portfolio",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9ecd2bd3-c8aa-4b70-a0f4-b4efab08157b",
+      "kind": "titleCard",
+      "start": 93.49339999999997,
+      "end": 99.69509999999997,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Paper graphics",
+        "items": [
+          {
+            "text": "Paper cutout format",
+            "state": "done"
+          },
+          {
+            "text": "An educational feel",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "065f4e4d-eb2b-45dc-bd23-5e691a76b592",
+      "kind": "titleCard",
+      "start": 99.69509999999997,
+      "end": 103.12746666666663,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 5,
+        "total": 15,
+        "items": [
+          {
+            "text": "Publishing calendar",
+            "state": "done"
+          },
+          {
+            "text": "Thumbnail maker",
+            "state": "done"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "current"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "next"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "next"
+          },
+          {
+            "text": "Portfolio",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "7c251eb9-ed07-44db-a9d7-c08d43f705ce",
+      "kind": "titleCard",
+      "start": 103.12746666666663,
+      "end": 108.12746666666663,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 6,
+        "total": 15,
+        "items": [
+          {
+            "text": "Thumbnail maker",
+            "state": "done"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "done"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "current"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "next"
+          },
+          {
+            "text": "Portfolio",
+            "state": "next"
+          },
+          {
+            "text": "QR event page",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "355bd4f6-e3d3-4541-91f4-26a3e2505af7",
+      "kind": "titleCard",
+      "start": 108.12746666666663,
+      "end": 115.35963333333329,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "App fixes",
+        "items": [
+          {
+            "text": "YamDraw",
+            "state": "done"
+          },
+          {
+            "text": "Ride app",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "3cfe4aba-3e40-4cb4-a47b-cde56ddb7971",
+      "kind": "titleCard",
+      "start": 115.35963333333329,
+      "end": 128.29109999999991,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 6,
+        "total": 15,
+        "items": [
+          {
+            "text": "Thumbnail maker",
+            "state": "done"
+          },
+          {
+            "text": "Paper graphics",
+            "state": "done"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "current"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "next"
+          },
+          {
+            "text": "Portfolio",
+            "state": "next"
+          },
+          {
+            "text": "QR event page",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c9703140-7e7c-4596-8824-028d977b32e8",
+      "kind": "titleCard",
+      "start": 128.29109999999991,
+      "end": 132.59913333333324,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "YamDraw sharing",
+        "items": [
+          {
+            "text": "iPad share sheet",
+            "state": "done"
+          },
+          {
+            "text": "Fixed the clipping",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "7b4261fa-7c0f-4aeb-a9f9-9214678f96f2",
+      "kind": "titleCard",
+      "start": 132.59913333333324,
+      "end": 152.12226666666658,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 7,
+        "total": 15,
+        "items": [
+          {
+            "text": "Paper graphics",
+            "state": "done"
+          },
+          {
+            "text": "YamDraw sharing",
+            "state": "done"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "current"
+          },
+          {
+            "text": "Portfolio",
+            "state": "next"
+          },
+          {
+            "text": "QR event page",
+            "state": "next"
+          },
+          {
+            "text": "Work tracking",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "50c026c9-82ce-4c87-acc3-1c1a2c694b9c",
+      "kind": "titleCard",
+      "start": 152.12226666666658,
+      "end": 155.52203333333324,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Ride live activity",
+        "items": [
+          {
+            "text": "Speed and ride metrics",
+            "state": "done"
+          },
+          {
+            "text": "Visible while the phone is locked",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "32b8bbfc-8ea4-4c50-a74f-9a7a01b0d974",
+      "kind": "titleCard",
+      "start": 155.65383333333324,
+      "end": 163.8191666666666,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 8,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamDraw sharing",
+            "state": "done"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "done"
+          },
+          {
+            "text": "Portfolio",
+            "state": "current"
+          },
+          {
+            "text": "QR event page",
+            "state": "next"
+          },
+          {
+            "text": "Work tracking",
+            "state": "next"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ee4f4d9d-98ae-47e7-a9f9-963360af87d8",
+      "kind": "titleCard",
+      "start": 163.8191666666666,
+      "end": 166.81696666666653,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Portfolio",
+        "items": [
+          {
+            "text": "More links to previous work",
+            "state": "done"
+          },
+          {
+            "text": "Cards revealed as you scroll",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "42c9c8ad-2e3c-448e-8816-d1636aea71c5",
+      "kind": "titleCard",
+      "start": 166.81696666666653,
+      "end": 169.91526666666658,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 8,
+        "total": 15,
+        "items": [
+          {
+            "text": "YamDraw sharing",
+            "state": "done"
+          },
+          {
+            "text": "Ride live activity",
+            "state": "done"
+          },
+          {
+            "text": "Portfolio",
+            "state": "current"
+          },
+          {
+            "text": "QR event page",
+            "state": "next"
+          },
+          {
+            "text": "Work tracking",
+            "state": "next"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2e3775bd-8d31-4863-bcda-fa130c825558",
+      "kind": "titleCard",
+      "start": 169.91526666666658,
+      "end": 182.51146666666662,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 9,
+        "total": 15,
+        "items": [
+          {
+            "text": "Ride live activity",
+            "state": "done"
+          },
+          {
+            "text": "Portfolio",
+            "state": "done"
+          },
+          {
+            "text": "QR event page",
+            "state": "current"
+          },
+          {
+            "text": "Work tracking",
+            "state": "next"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "af280fd8-1b5b-4c3f-81ab-8b058cf6b95d",
+      "kind": "titleCard",
+      "start": 182.51146666666662,
+      "end": 187.52066666666664,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Event QR page",
+        "items": [
+          {
+            "text": "Scan the code on the shirt",
+            "state": "done"
+          },
+          {
+            "text": "Open the portfolio",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "6f78264c-1f60-47dd-b1d1-7ad47ecb159a",
+      "kind": "titleCard",
+      "start": 187.64283333333333,
+      "end": 197.1636333333333,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 10,
+        "total": 15,
+        "items": [
+          {
+            "text": "Portfolio",
+            "state": "done"
+          },
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "current"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "next"
+          },
+          {
+            "text": "Next week",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e67a65b3-0088-435a-8a09-22c4be2b7b4d",
+      "kind": "titleCard",
+      "start": 197.1636333333333,
+      "end": 202.2411333333333,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Work timeline",
+        "items": [
+          {
+            "text": "Track the work over time",
+            "state": "done"
+          },
+          {
+            "text": "See each module in context",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "dc50591d-51aa-440f-9a11-8f6821fe6c8b",
+      "kind": "titleCard",
+      "start": 202.2411333333333,
+      "end": 208.64113333333327,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 10,
+        "total": 15,
+        "items": [
+          {
+            "text": "Portfolio",
+            "state": "done"
+          },
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "current"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "next"
+          },
+          {
+            "text": "Next week",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2aaa6250-c656-4064-bb2a-c47673356af1",
+      "kind": "titleCard",
+      "start": 208.64113333333327,
+      "end": 212.94013333333336,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Work tracking",
+        "items": [
+          {
+            "text": "Gantt timeline",
+            "state": "done"
+          },
+          {
+            "text": "Modules for each piece of work",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "c4277f4d-dd6b-4025-bdac-1fc6572e9a0c",
+      "kind": "titleCard",
+      "start": 212.94013333333336,
+      "end": 220.24013333333332,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 10,
+        "total": 15,
+        "items": [
+          {
+            "text": "Portfolio",
+            "state": "done"
+          },
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "current"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "next"
+          },
+          {
+            "text": "Next week",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3fbaeb8f-9789-48d1-bc9d-b5acf3695ca9",
+      "kind": "titleCard",
+      "start": 220.24013333333332,
+      "end": 224.73963333333336,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Module progress",
+        "items": [
+          {
+            "text": "Which module is being worked on",
+            "state": "done"
+          },
+          {
+            "text": "What changed in that module",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "e66b15fe-fc39-4abc-a16e-1137137263ee",
+      "kind": "titleCard",
+      "start": 224.73963333333336,
+      "end": 242.20506666666665,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 10,
+        "total": 15,
+        "items": [
+          {
+            "text": "Portfolio",
+            "state": "done"
+          },
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "current"
+          },
+          {
+            "text": "UI experiments",
+            "state": "next"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "next"
+          },
+          {
+            "text": "Next week",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "334ac88c-f12a-40f9-b5d6-18f63cdb475b",
+      "kind": "titleCard",
+      "start": 242.20506666666665,
+      "end": 246.13733333333323,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "UI experiments",
+        "items": [
+          {
+            "text": "Settings inside search",
+            "state": "done"
+          },
+          {
+            "text": "Bullish and bearish interaction",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "45e22d4d-c25e-4340-8001-d792caf75d3f",
+      "kind": "titleCard",
+      "start": 246.13733333333323,
+      "end": 266.70166666666654,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 11,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "current"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "next"
+          },
+          {
+            "text": "Next week",
+            "state": "next"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b37d1acc-aeda-49fd-991e-2131aa8ae660",
+      "kind": "titleCard",
+      "start": 266.70166666666654,
+      "end": 271.36639999999994,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Tools I tried",
+        "items": [
+          {
+            "text": "/brag",
+            "state": "done"
+          },
+          {
+            "text": "Agent Reach",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "908a551f-9309-458c-917c-2e4eb8e357de",
+      "kind": "titleCard",
+      "start": 271.36639999999994,
+      "end": 300.33103333333315,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 12,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "done"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "current"
+          },
+          {
+            "text": "Next week",
+            "state": "next"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ea33701c-c593-4abb-ba55-aeede0f0cbc9",
+      "kind": "titleCard",
+      "start": 300.33103333333315,
+      "end": 301.33103333333315,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 13,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "done"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "done"
+          },
+          {
+            "text": "Next week",
+            "state": "current"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4edce8b6-6dec-4708-87fd-07781e229ac0",
+      "kind": "titleCard",
+      "start": 301.33103333333315,
+      "end": 306.72993333333324,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Next week",
+        "items": [
+          {
+            "text": "More tools to try",
+            "state": "done"
+          },
+          {
+            "text": "More experiments to share",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "5591dece-7d82-4dd5-830d-daffa4f32cef",
+      "kind": "titleCard",
+      "start": 306.72993333333324,
+      "end": 310.22993333333324,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 13,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "done"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "done"
+          },
+          {
+            "text": "Next week",
+            "state": "current"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "56cb2626-bbc1-4bcc-8962-aab795584bc8",
+      "kind": "titleCard",
+      "start": 310.22993333333324,
+      "end": 316.76279999999974,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "FluidVoice",
+        "items": [
+          {
+            "text": "Speech to text",
+            "state": "done"
+          },
+          {
+            "text": "Open source",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "3367398a-180c-4a2c-855e-a0d393e48b16",
+      "kind": "titleCard",
+      "start": 316.76279999999974,
+      "end": 323.29516666666643,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 13,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "done"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "done"
+          },
+          {
+            "text": "Next week",
+            "state": "current"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "1da2cb76-8a86-4995-820d-3fcb6a375238",
+      "kind": "titleCard",
+      "start": 323.29516666666643,
+      "end": 328.0951666666665,
+      "props": {
+        "variant": "weeklyProgress",
+        "fullPage": true,
+        "title": "Next to try",
+        "items": [
+          {
+            "text": "Video experiments",
+            "state": "done"
+          }
+        ],
+        "pip": true
+      },
+      "transform": {
+        "x": 1,
+        "y": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "4a00b37b-42f2-44bb-9fcd-2dde6e25df78",
+      "kind": "titleCard",
+      "start": 328.0951666666665,
+      "end": 332.1611999999997,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 13,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "done"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "done"
+          },
+          {
+            "text": "Next week",
+            "state": "current"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2f31b435-679c-40a7-9054-23a30a292428",
+      "kind": "titleCard",
+      "start": 332.1611999999997,
+      "end": 352.0519996666665,
+      "transform": {
+        "x": -1160,
+        "y": 70,
+        "scale": 1
+      },
+      "props": {
+        "variant": "weeklyProgress",
+        "title": "This week",
+        "completed": 14,
+        "total": 15,
+        "items": [
+          {
+            "text": "QR event page",
+            "state": "done"
+          },
+          {
+            "text": "Work tracking",
+            "state": "done"
+          },
+          {
+            "text": "UI experiments",
+            "state": "done"
+          },
+          {
+            "text": "Tools I tried",
+            "state": "done"
+          },
+          {
+            "text": "Next week",
+            "state": "done"
+          },
+          {
+            "text": "F1 mic holder",
+            "state": "current"
+          }
+        ]
+      }
+    }
+  ]
+}

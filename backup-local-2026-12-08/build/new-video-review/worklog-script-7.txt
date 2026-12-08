@@ -1,0 +1,95 @@
+
+  /* PR Checkpoint and Documents: load a doc when it is first shown, open doc links in this file, follow the theme */
+  (() => {
+    const frames = {};
+    document.querySelectorAll(".dt-frame").forEach((f) => { frames[f.dataset.docKey] = f; });
+    const keys = ['onboarding-findings', 'backend-requirements', 'institute-onboarding-flow', 'placement-flow', 'placement-signoff', 'schedule-placement-status', 'governance-findings', 'governance-teardown', 'framework-register', 'framework-ux'];
+    const scrollIn = (f, hash) => {
+      try { const el = f.contentDocument.getElementById(decodeURIComponent(hash.replace(/^#/, ""))); if (el) el.scrollIntoView(); } catch (e) {}
+    };
+    const syncTheme = (f) => {
+      try {
+        const d = f.contentDocument;
+        if (!d || !d.documentElement) return;
+        const t = document.documentElement.getAttribute("data-theme");
+        if (t) d.documentElement.setAttribute("data-theme", t); else d.documentElement.removeAttribute("data-theme");
+      } catch (e) {}
+    };
+    Object.values(frames).forEach((f) => f.addEventListener("load", () => {
+      syncTheme(f);
+      if (f.dataset.pendingHash) { scrollIn(f, f.dataset.pendingHash); delete f.dataset.pendingHash; }
+    }));
+    new MutationObserver(() => Object.values(frames).forEach(syncTheme))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const load = (f) => { if (f && !f.srcdoc && f.dataset.srcdoc) f.srcdoc = f.dataset.srcdoc; };
+    const current = () => {
+      let k = null;
+      try { k = localStorage.getItem("worklog-doc"); } catch (e) {}
+      return keys.includes(k) ? k : keys[0];
+    };
+    const pick = (key) => {
+      document.querySelectorAll(".dt-list button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.docKey === key)));
+      document.getElementById("dt-select").value = key;
+      document.querySelectorAll("#view-docs .dt-frame").forEach((f) => { f.hidden = f.dataset.docKey !== key; });
+      load(frames[key]);
+      try { localStorage.setItem("worklog-doc", key); } catch (e) {}
+    };
+    const show = (v) => { if (window.__showView) window.__showView(v); };
+    const open = (file, hash) => {
+      const key = file.replace(/\.html$/i, "");
+      if (key === "before-after") {
+        show("compare");
+        const el = hash ? document.getElementById("ba-" + hash.replace(/^#/, "")) : null;
+        /* Instant: the Before and After tab is tens of thousands of pixels long, and a smooth scroll takes seconds. */
+        if (el) el.scrollIntoView({ behavior: "instant", block: "start" }); else window.scrollTo({ top: 0 });
+        return true;
+      }
+      const f = frames[key];
+      if (!f) return false;
+      if (key === "pr-checkpoint") show("pr"); else { show("docs"); pick(key); }
+      load(f);
+      history.replaceState(null, "", "#" + (key === "pr-checkpoint" ? "pr" : "doc-" + key));
+      if (hash) { if (f.contentDocument && f.contentDocument.readyState === "complete" && f.contentDocument.body) scrollIn(f, hash); else f.dataset.pendingHash = hash; }
+      window.scrollTo({ top: 0 });
+      return true;
+    };
+    window.__openDoc = open;
+    window.__docsRoute = (id) => {
+      if (id === "pr") { show("pr"); load(frames["pr-checkpoint"]); return true; }
+      if (id === "docs") { show("docs"); pick(current()); return true; }
+      if (id.startsWith("doc-")) return open(id.slice(4) + ".html", "");
+      return false;
+    };
+    document.querySelector(".dt-list").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-doc-key]");
+      if (b) { pick(b.dataset.docKey); history.replaceState(null, "", "#doc-" + b.dataset.docKey); }
+    });
+    document.getElementById("dt-select").addEventListener("change", (e) => {
+      pick(e.target.value); history.replaceState(null, "", "#doc-" + e.target.value);
+    });
+    /* The Work Log's own links to docs ("linked files", and plain x.html links in the Flows tab): open them here */
+    document.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = e.target.closest("a[data-doc], a[href]");
+      if (!a) return;
+      let target = a.dataset.doc;
+      if (!target) {
+        const m = (a.getAttribute("href") || "").match(/^(?:\.\.\/docs\/|\.\/)?([a-z0-9-]+\.html(?:#.*)?)$/i);
+        if (!m) return;
+        target = m[1];
+      }
+      const [file, hash] = target.split("#");
+      if (open(file, hash ? "#" + hash : "")) e.preventDefault();
+    }, true);
+    document.querySelector(".viewtabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-view]");
+      if (!b) return;
+      if (b.dataset.view === "pr") load(frames["pr-checkpoint"]);
+      if (b.dataset.view === "docs") pick(current());
+    });
+    /* A view restored from the last visit loads its doc too */
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!document.getElementById("view-pr").hidden) load(frames["pr-checkpoint"]);
+      if (!document.getElementById("view-docs").hidden) pick(current());
+    });
+  })();

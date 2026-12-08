@@ -1,0 +1,42 @@
+Hey everyone, welcome back to a brand new video. So recently I watched Matt's video where he tells
+about what team has shipped in grogbot like and quickly update weekly. So following the same
+format today I want to share what I have done in this week. So I have just noted down couple of
+things which I will be sharing. Now I worked on a video app which is a AI native app which connects
+with your cloud and codecs and the reason I worked on it is because recently I started doing videos
+and editing is a big part of it and doing it with AI really helps out. So a couple of things that I
+have added into it and fixed. One is track so a magnetic track is being added where AI can come
+in quickly and add supportive materials from other clips of the video then added sound then added a
+calendar view where I can see what is being worked on on the longer form video and what's the short form
+video coming up. Next I worked on the thumbnail so added a section as thumbnail which automatically
+generates a thumbnail based on the video using some YouTube scripts and signs. Next added a paper
+cutout format. So paper cutout format is really good. It is much more interactive and kind of sets
+with the educational theme that I have. Next I also worked on two other applications of my own. One
+is yum draw and another one is yum drive. So in both of them couple of bugs were there. Like one in the
+yum draw there was a bug for sharing. So I fixed that. The bug was very simple. Like
+iPad have its own model for share which was getting clipped. So I fixed that. Next on the ride app
+I worked on the live activity. Apple's live activity was not coming up. So the case was simple. Whenever I'm
+riding sometimes I lock my device and at that time I lose this what like what's my speed and other metrics
+it is. So for that live activity was added. Next on my portfolio I worked on adding more links to previous work
+and write out a card layout where you scroll and cards come up. Next this weekend so yesterday I went to
+an event. So for that I got a t-shirt printed from Printo and got a QR code on it. So that anyone in the event can
+quickly scan and come on to my portfolio. So I made a /met page for that. Next I generally use HTML a lot and in there
+a format that I'm currently using and currently it's turning out to be very good is timeline view. So whenever
+I rise a PR whenever I take up a module the timeline gets tracked in a gang chart view and then I also added
+modules so that product manager whenever they ask what module is being worked on I can simply tell okay this is the
+module that I took and worked on the module that I took and worked on. Also when I'm working so I told my agent
+to take the before and after shot so that I can see the UI change which can help when you describe
+and how it turning out to be better or worse like a previous history. So yeah next I tried out couple of experiments
+one is settings search so whenever you are searching anything and if there is something related to setting
+in the search model itself you can turn on turn off so that I experimented. Next bullish and bearish
+click interaction that I shipped this week. Next couple of more things that I picked from other sources
+On github I found two repos one is slash brag and another one is slash agent reach slash brag in there I liked the kinetic
+text format which I am using in the video and agent reach is what helping out in searching for references and
+and basically giving cloud and codex power to check social media. Then couple of tools new things that are gonna be
+implementing in coming week one is fluid voice which I am using for speech to text it is giving good I would say better
+than whisper flow then whisper flow and plus it's open source so that is helping out a lot
+next
+OG video is something that on x and everywhere I'm seeing which I need to try out
+so that I'm working on and another one cool thing is I have this f1
+let me just remove this to have this f1 car racing car which I am using as a mic holder
+yeah so with that this is what I shipped in this week I will see you in the next one so keep working
+keep shipping and bye

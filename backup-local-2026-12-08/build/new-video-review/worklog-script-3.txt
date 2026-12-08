@@ -1,0 +1,18 @@
+
+stateDiagram-v2
+  direction LR
+  accTitle: Drive status on dev
+  accDescr: A drive is a draft, published or closed. Delete and Restore only hide and show it again.
+  state "Not deleted" as Kept {
+    [*] --> Draft: Save Draft
+    [*] --> Published: Publish Role
+    Draft --> Published: Publish, Save Changes
+    Published --> Draft: Unpublish, Save Draft
+    Draft --> Closed: Close JD
+    Published --> Closed: Close JD
+    Closed --> Draft: Reopen JD, Save Draft
+    Closed --> Published: Save Changes
+  }
+  Kept --> Deleted: Delete
+  Deleted --> Kept: Restore
+      

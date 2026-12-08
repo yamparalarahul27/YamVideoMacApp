@@ -1,0 +1,737 @@
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Bullish-demo/intro.png
+What is your current BTC sentiment?
+How do you feel about Bitcoin? Choose your sentiment to explore the next step. Your choice does not change the annual growth rate.
+Very Bearish
+Bearish
+Neutral
+Bullish
+Very Bullish
+— Measured, last year — One possible path at 8% a year
+---- The rate alone
+273Cr
+Bitcoin in 25 years?
+Annual growth rate
+-
++8%
++
+- 50%
+last year - 26.21%
++100%
+1y
+5y
+10y
+25y
+73.26Cr
+INR
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/event-met.jpg
+BITGO X GIOTTUS
+BitGo
+giottus
+Sat 24 Oct • BitGo, Koramangala
+Designer & builder
+Yamparala Rahul
+Design lead
+hirahulxyz
+Ask Rahul
+Good to meet you at BitGo x Giottus
+Yamparala Rahul
+Design lead • Financial products • Bangalore
+Q. Save contact
+My number, email and Linkedin.
+WhatsApp
++91 88971 32717 >
+in
+Linkedin
+yamparalarahul >
+X
+@yamparalarahul1 >
+M
+Email
+rahulvignanwork@gmail.com >
+Why I came
+I design financial products, from trading to onboarding
+and payments.
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-agent-reach.jpg
+Platform -
+Solutions -
+Resources -
+Open Source Enterprise
+Pricing
+Panniantong
+<> Code
+/ Agent-Reach
+Issues
+104
+Agent-Reach
+Public
+Pull requests
+129
+Actions
+i Projects
+Security and quality
+main
+9 1 Branch
+8 Tags
+Q
+Go to file
+Panniantong Merge pull request #842 from Panniantong/docs/discord-wecha...
+14c2134. 9 hours ago
+•github
+agent_reach
+docs
+scripts
+tests
+gitignore
+CHANGELOG.md
+CONTRIBUTING.md
+lICENSE
+release: 1.6.0 acceptance record with maintainer-approve...
+fix: empty-result errors state what happened, not a guess...
+docs: rewrite README (zh/en) for 1.6
+release: 1.6.0 acceptance record with maintainer-approve...
+release: 1.6.0 acceptance record with maintainer-approve...
+chore: repo cleanup, drop obsolete files and unused pytho...
+release: 1.6.0 acceptance record with maintainer-approve...
+docs: one guide for install and update
+README HANDEMETHE
+Q
+Sign in
+Sign up
+~ Insights
+2 Notifications
+3 Fork 9.1k
+* Star 102k
+< >
+Code -
+4 444 Commits
+2 days ago
+2 days ago
+2 days ago
+2 days ago
+2 days ago
+2 weeks ago
+2 days ago
+2 days ago
+8 months ago
+About
+Give your Al agent eyes to see the
+entire internet. Read & search
+Twitter, Reddit, YouTube, GitHub,
+Bilibili, XiaoHongShu - one CLI, zero
+API fees.
+agent-infrastructure
+al-agent
+ai-search
+automation
+bilibili
+claude-code
+cli
+cursor
+free-api
+Ilm-tools
+mcp
+python
+reddit-scraper
+twitter-scraper
+web-scraper
+xiaohongshu
+youtube-transcript
+Readme
+&ja MIT license
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-brag-readme.jpg
+•gitattributes
+•gitignore
+LICENSE
+PRODUCT.md
+README.md
+plugin.json
+Fix broken symlinks (CRLF in target) and remove duplicate...
+Keep Fireside's folder out of git
+Add MIT license
+Initial commit: /brag - turn the project you created into a l...
+Document the bundled music's CC BY 4.0 license
+Release 0.5.0
+4 months ago
+2 days ago
+3 months ago
+4 months ago
+2 days ago
+2 days ago
+•I README
+sa MIT license
+• /brag
+You built it. Now brag.
+| Want a video without running /brag yourself? Paste your site's link at letsbrag.app.
+oxamplen inutall asthub
+you built it.
+DEDORMAN!
+your site.
+Releases 1
+brag 0.5.0
+2 days ago
+Latest
+Sponsor this project
+shunithaviv Shunit Haviv Ha...
+Learn more about GitHub Sponsors
+Contributors 14
+Languages
+• Python 79.7%
+JavaScript 20.3%
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-brag.jpg
+Platform -
+Solutions -
+Resources
+Open Source Enterprise
+Pricing
+latent-spaces
+brag
+<> Code
+Issues
+8? Pull requests
+8
+Actions
+Projects
+Security and quality
+brag
+Public
+main
+9s 1 Branch
+2 Tags
+shunithaviv Release 0.5.0
+.agents/skills
+.claude-plugin
+.claude/skills
+.codex-plugin
+•github
+.opencode/skills
+docs
+examples
+scrinte
+Q
+Go to file
+669ab92 • 2 days ago
+Add /brag-slim: a lean /brag for Claude Opus 5.5
+Release 0.5.0
+Add /brag-slim: a lean /brag for Claude Opus 5.5
+Release 0.5.0
+Update GitHub Sponsors username in FUNDING.yml
+Add /brag-slim: a lean /brag for Claude Opus 5.5
+Use a capture of the current hero as the share card
+Initial commit: /brag — turn the project you created into a l...
+Point to letchrad ann refit the hero and add the _full evac
+~ Insights
+• Sponsor
+<> Code -
+- 58 Commits
+last month
+2 days ago
+last month
+2 days ago
+2 weeks ago
+last month
+2 days ago
+4 months ago
+2 weeks ago
+Q
+Sign in
+Sign up
+Notifications
+3 Fork
+1.4k
+* Star
+18.5k
+About
+You built it. Now brag. Turn the
+project you just created into a short,
+shareable launch video with one
+command.
+latent-spaces.github.io/brag/
+agent-skills
+claude-code
+claude-skills
+hyperframes
+launch-video
+video-generation
+#i Readme
+a MIT license
++ Activity
+E Custom properties
+18.5k stars
+64 watching
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/github-fluidvoice-loaded.jpg
+Platform -
+Solutions
+Resources - Open Source • Enterprise •
+Pricing
+Q
+Sign in
+Sign up
+altic-dev / FluidVoice
+‹> Code
+Issues
+92
+FluidVoice
+Public
+9% Pull requests
+43
+Discussions
+Actions
+Projects
+Security and quality
+Sponsor
+main
+195 Branches
+67 Tags
+Go to file
+altic-dev Add Qwen dictation and improve short recordings (#1239)
+Ofccdeb • 11 hours ago
+•github
+Fluid.xcodeproj
+Prototypes/OverlayOnboarding
+Sources
+Tests
+Vendor/WebRTCAudioProcessing
+assets
+docs
+serinte
+Keep overlay captions smooth as new words arrive (#1232)
+Keep overlay captions smooth as new words arrive (#1232)
+Polish Fluid Intelligence onboarding with cinematic mode i...
+Add Qwen dictation and improve short recordings (#1239)
+Add Qwen dictation and improve short recordings (#1239)
+Improve FluidMeet and custom dictionary workflows (#120...
+docs: update README for 1.6.0 - Fluid Intelligence, featur...
+chore: keep internal markdown plans and reports local
+Prenare heta 8. Fluid Sheech models and reliability fivec (
+<> Code -
+1,366 Commits
+yesterday
+yesterday
+last month
+11 hours ago
+11 hours ago
+4 days ago
+4 months ago
+last month
+~ Insights
+Notifications
+3 Fork
+905
+* Star
+12.4k
+About
+Fastest and only macOS Dictation
+app with on-device STT and custom
+trained Al enhancement model.
+Windows, iOS testflight! Android,
+Linux waitlist open! A local Wispr
+Flow alternative. Follow
+https://x.com/fluidvoiceapp for more
+@ altic.dev/fluid
+al
+dictation
+los
+lama-cpp
+macos
+swift
+& Readme
+81a GPL-3.0 license
+8: Contributing
++ Activity
+* 12.4k stars
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Website-views/portfolio.jpg
+Yamparala Rahul
+Yamparala Rahul is a UX Design Engineer based in India with 6 years of experience.
+He currently works at Equicomtech on NDA-covered fintech product work.
+He joined Equicomtech in 2025 after revamping the Pubkey Ul on Solana. Before
+that, he spent 2.4 years at Entytle simplifying B2B SaaS, and 2 years at Synclo
+designing Healthcare systems. He founded Yamparala.in in 2019.
+Member of IslandDAO. Contributor at SuperTeam India. Greed Academy graduate.
+Certified by Google and IBM.
+@yamparalarahul1 / rahulvignanwork@gmail.com / Case studies / Resume
+Every ride,
+dialled in.
+Bike setup and health, in
+one app.
+Scan for WhatsApp, or open the chat.
+An exchange,
+rehearsed.
+I pressure-test
+terminal patterns in
+code, before they ship.
+Ask about my work, team, or process
+Open to roles?
+Led a design team?
+Every reference,
+captured.
+136 references from
+K20
+grouped
+so l find them again.
+Safari Extension & IOS
+App
+Diagrams, by hand.
+Draw and annotate.
+On iPad.
+E→)
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/before-after-video.jpg
+Work Log
+Demo workspace • Product design
+Work log
+Ul/UX by Module
+Before and After
+Before and After
+BEFORE • DEMO ILLUSTRATION
+Workspace
+Overview
+Projects
+Project settings
+More settings
+Project members
+Choose a section
+[Project settings v
+Find the setting in another menu.
+Related actions scattered across menus.
+These are newly drawn examples. No original product screenshots are included.
+Demonstration workspace. All projects, statuses, counts and activity are fictional.
+DEMO DATA
+Dark theme
+AFTER • DEMO ILLUSTRATION
+Project workspace
+Overview Activity Members Settings
+Search this project
+Navigation preferences
+Open →
+Member access
+Open →
+Display settings
+Open →
+One workspace, consistent tabs and a clear next step.
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/module-detail-video.jpg
+Work Log
+Demo workspace • Product design
+Work log
+Ul/UX by Module
+Before and After
+UI/UX charma her modula
+DEMO DATA
+Demo modules
+Navigation
+Navigation
+A clearer home for related F
+Ul - What looks different
+• Consistent tabs and toolbar
+• Clearer labels and page hierarchy
+Example progress
+Settings
+Simple form guidance and c
+Week 1 • Explore and sketch
+Week 2 • Build, review and refine
+Demonstration workspace. All projects, statuses, counts and activity are fictional.
+DEMO DATA
+Dark theme
+Close
+Search modules
+In review
+UX • What works better
+• Related actions stay together
+• A predictable route back to the overview
+Complete
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/modules-video.jpg
+Work Log
+Demo workspace • Product design
+Work log
+Ul/UX by Module
+Before and After
+UI/UX changes by module
+Demo modules
+Navigation
+A clearer home for related pages and actions.
+Complete
+Settings
+Simple form guidance and clearer save feedback.
+In progress
+Demonstration workspace. All projects, statuses, counts and activity are fictional.
+DEMO DATA
+Dark theme
+Search modules
+Search
+Useful results, filters and helpful empty states.
+In review
+Overview
+One place to see progress and the next action.
+Complete
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/timeline-video.jpg
+Work Log
+Demo workspace • Product design
+Work log
+Ul/UX by Module
+Timeline
+Module / improvement
+Navigation patterns
+Overview cards
+Search improvements
+Before and After
+W1 Mon
+Complete
+Tue
+Wed
+Thu
+Complete
+In review
+Empty-state guidance
+Settings form
+Save feedback
+Week 1 and Week 2 are fictional. Select a block to see its module and the changes.
+Demonstration workspace. All projects, statuses, counts and activity are fictional.
+Fri
+Complete
+W2 Mon
+In progress
+Tue
+DEMO DATA
+Dark theme
+• Complete • In progress
+• In review
+Wed
+Thu
+Fri
+In progress
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/ipad-share-model.png
+YamDraw • iPad sharing
+YamDraw
+YamDraw canvas
+PNG image
+AirDrop
+Messages
+Copy
+Save Image
+Save to Files
+Mail
+Share, with room to
+fit.
+V iPadOS share popover
+V Content stays inside the sheet
+ILLUSTRATIVE MODEL
+NOT AN APP RECORDING
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/live-activity-landscape.png
+YamDrive • Live Activity
+LIGHT
+9:41
+5G - 82%
+NIGHT
+9:41
+9:41
+5G • 82%
+9:41
+Wednesday, 7 October
+9:41
+Wednesday, 7 October
+City ride
+• Recording Balanced
+00 Pause
+12.4 km
+32:10
+• End
+City ride
+• recoroing " Balanced
+I0 Pause
+12.4 km
+32:10
+• End
+LOCK SCREEN I CITY RIDE
+Your ride, at a glance.
+Ride status and progress, right on the lock screen.
+City ride
+• Recording • Balanced
+12.4km
+32:10
+00 Pause
+End
+01 Distance and riding time
+02 Recording status and speed band
+03 Pause or end the ride
+YAMDRIVE HTML PROTOTYPE - LIGHT + NIGHT
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-355BD4F6-0.png
+App fixes
+3:27PM Tue 8 Sep
+Yamdraw
+What do you want to mark up?
+Web page
+Open a site, freeze a frame, and mark it up.
+Desktop or phone widths.
+Blank board
+A black canvas to sketch and write on. Nothing
+underneath.
+Record in either one: screen and voice, with every frame saved.
+Recent
+Blank board
+2 days a00 - 02-23 ×1 0a06
+- @ 61% •
+YamDraw
+& YamDraw
+• YamDrive
+hirahul.xyz/yamdraw
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-355BD4F6-1.png
+App fixes
+2. My trip v
++
+ESTIMATED RANGE
+Range unavailable
+Energy
+Set up
+Fuel & capacity
+Departure
+Set time
+India - IST
+set to
+YamDrive
+‹ YamDraw
+‹ YamDrive
+hirahul.xyz/yamdrive
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-974A4CD6-0.png
+Trade Lab
+Al / Smart Search
+Settings
+Al / Smart Search settings
+Structured queries, rainbow ring
+move
+select
+Esc
+close
+Setting
+/ toggle
+Find settings
+• Settings inside search
+• Change without leaving the
+overlay
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-974A4CD6-1.png
+Trade Lab
+< Al / Smart Search settings
+Changes saved automatically
+Al
+Forward-looking preferences for Al-assisted features. More controls land here as we add them.
+Smart Search
+Adds structured queries (price lookup, your positions, funding history) and an "Ask Al"
+escape hatch to the global search. Press / to open. When on, the search modal shows a
+rainbow ring around it.
+move
+- change
+Esc back
+/ toggle
+Al settings
+• Settings inside search
+r Change without leaving the
+overlay
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-974A4CD6-2.png
+Trade Lab
+< Al/ Smart Search settings
+Changes saved automatically
+Al
+Forward-looking preferences for Al-assisted features. More controls land here as we add them.
+Smart Search
+Adds structured queries (price lookup, your positions, funding history) and an "Ask Al"
+escape hatch to the global search. Press / to open. When on, the search modal shows a
+rainbow ring around it.
+move
+change
+Esc back
+/ toggle
+Al settings
+• Settings inside search
+r Change without leaving the
+overlay
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-974A4CD6-3.png
+Trade Lab
+< Al / Smart Search settings
+Changes saved automatically
+Al
+Forward-looking preferences for Al-assisted features. More controls land here as we add them.
+Smart Search
+Adds structured queries (price lookup, your positions, funding history) and an "Ask Al"
+escape hatch to the global search. Press / to open. When on, the search modal shows a
+rainbow ring around it.
+move
+- change
+Esc back
+/ toggle
+Al settings
+• Settings inside search
+r Change without leaving the
+overlay
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-9ECD2BD3-0.png
+Paper graphics
+3 Local apert X Arelat D Pol mat
+Paper
+× Paper cutout format
+v An educational feel
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-AF280FD8-0.png
+Event QR page
+hirahul.xyz/met
+QR shirt
+• Scan the code on the shirt
+‹ Open the portfolio
+hirahul.xyz/met
+END FILE
+FILE: /Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/YamDrive-live/polished-FAE27A8B-0.png
+Thumbnail maker
+Make Thumbnail
+8:01.00
+Use Playhead
+Suggest Frames
+VIDEO TITLE
+How I edit talking-head videos on a Mac
+Saved with the thumbnail.
+THUMBNAIL TITLE
+Edit for the "viewer
+• Adds: 3, rules, viewer
+Highlight
+3 rules
+Accent
+SPEAKER
+V Cut-out
+V Outline
+39/100
+9 px
+Place
+As recorded
+Darker
+Title side
+Design
+Eye path
+3 RULES
+Edit for o
+the viewer
+Thumbnail check
+Low contrast: "viewer" 1.8:1
+Tag too small: 4 pt in the search list
+Many words: 6
+Eye path: "viewer" is 3rd
++ Version
+0 1 4 3
+Save
+Thumbnail
+• Suggestions from the video
+• Built around the thumbnail
+workflow
+END FILE

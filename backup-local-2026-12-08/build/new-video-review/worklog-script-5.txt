@@ -1,0 +1,62 @@
+
+flowchart TD
+  accTitle: Dev's flow, with the proposals
+  accDescr: The steps of the flow on dev. A dashed box is a proposal that changes the step it is linked to. Select a proposal to open it.
+  subgraph r1 [" "]
+    direction LR
+    s1["Create the drive"] -.- prop09("P-09 Every university is open to all<br><i>Agreed</i>") & prop10("P-10 A skill once<br><i>Agreed</i>")
+  end
+  subgraph r2 [" "]
+    direction LR
+    s2["Edit the drive"] -.- prop02("P-02 Editing keeps the status<br><i>Agreed</i>") & prop12("P-12 Back to the drive after an edit<br><i>Not discussed</i>")
+  end
+  subgraph r3 [" "]
+    direction LR
+    s3["Add the rounds and tests"] -.- prop11("P-11 Create the test from the round<br><i>Not discussed</i>") & prop03("P-03 Rounds fixed once students apply<br><i>Agreed</i>")
+  end
+  subgraph r4 [" "]
+    direction LR
+    s4["Publish"] -.- prop01("P-01 A live drive needs a round first<br><i>Agreed</i>")
+  end
+  subgraph r5 [" "]
+    direction LR
+    s5["Students apply"] -.- prop06("P-06 Only to published drives<br><i>Agreed</i>")
+  end
+  subgraph r6 [" "]
+    direction LR
+    s6["Resume screening"] -.- prop05("P-05 The drive's own pass score<br><i>Partly agreed</i>")
+  end
+  subgraph r7 [" "]
+    direction LR
+    s7["The rounds and the review"] -.- prop04("P-04 One status model for a pass<br><i>Not discussed</i>")
+  end
+  subgraph r8 [" "]
+    direction LR
+    s8["Offers"] -.- prop08("P-08 Offer states and actions by state<br><i>Deferred: corporate flow</i>")
+  end
+  subgraph r9 [" "]
+    direction LR
+    s9["Mock drive: readiness"] -.- prop07("P-07 Certificates for cleared students<br><i>Replaced: no certificates</i>")
+  end
+  subgraph r10 [" "]
+    direction LR
+    s10["Close, delete, restore"] -.- prop13("P-13 A deleted drive: Restore only<br><i>Not discussed</i>")
+  end
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
+  s7 --> s8
+  s7 --> s9
+  s4 -.-> s10
+  click prop01 "#fl-P-01"
+  click prop02 "#fl-P-02"
+  click prop03 "#fl-P-03"
+  click prop04 "#fl-P-04"
+  click prop05 "#fl-P-05"
+  click prop06 "#fl-P-06"
+  click prop07 "#fl-P-07"
+  click prop08 "#fl-P-08"
+  click prop09 "#fl-P-09"
+  click prop10 "#fl-P-10"
+  click prop11 "#fl-P-11"
+  click prop12 "#fl-P-12"
+  click prop13 "#fl-P-13"
+      

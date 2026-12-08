@@ -1,0 +1,1 @@
+{"sessionID": "6288B0F6-A335-4845-9648-CE74147A5936", "projectID": "35208775-D168-4029-8B36-1F836D1A07EF", "expectedRevision": 2, "label": "Frame the moving speaker in the corner", "commands": [{"type": "updateScreen", "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8", "screen": {"bubble": {"face": {"x": 1010, "y": 580}}}}]}

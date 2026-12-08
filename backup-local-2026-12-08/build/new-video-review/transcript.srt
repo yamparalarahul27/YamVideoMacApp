@@ -1,0 +1,152 @@
+1
+00:00:00,000 --> 00:00:06,120
+ hey everyone welcome back to a brand new video so recently I watched Matt's video
+
+2
+00:00:06,120 --> 00:00:13,080
+ where he tells about what team has shipped in grogbot like and quickly
+
+3
+00:00:13,080 --> 00:00:19,020
+ update weekly so following the same format today I want to share what I have
+
+4
+00:00:19,020 --> 00:00:24,420
+ done in this week so I have just noted down couple of things which I will be
+
+5
+00:00:24,420 --> 00:00:32,100
+ sharing now I worked on a video app which is a AI native app which connects
+
+6
+00:00:32,100 --> 00:00:38,100
+ with your cloud and codex and the reason I worked on it is because recently I
+
+7
+00:00:38,100 --> 00:00:46,140
+ started doing videos and editing is a big part of it and doing it with AI really
+
+8
+00:00:46,140 --> 00:00:52,820
+ helps out so a couple of things that I have added into it and fixed one is track
+
+9
+00:00:52,820 --> 00:00:59,760
+ so a magnetic track is being added where AI can come in quickly and add
+
+10
+00:00:59,760 --> 00:01:07,040
+ supportive materials from other clips of the video then added sound then added a
+
+11
+00:01:07,040 --> 00:01:12,500
+ calendar view where I can see what is being worked on on the longer form video
+
+12
+00:01:12,500 --> 00:01:21,060
+ and what's the short form video coming up next I worked on the thumbnail so added a
+
+13
+00:01:21,060 --> 00:01:27,560
+ section as thumbnail which automatically generates a thumbnail based on the
+
+14
+00:01:27,560 --> 00:01:39,120
+ video using some YouTube scripts and science next added a paper cutout format so paper cutout
+
+15
+00:01:39,120 --> 00:01:44,760
+ format is really good it is much more interactive and kind of sets with the
+
+16
+00:01:44,760 --> 00:01:47,400
+ of educational theme that I have
+
+17
+00:01:47,400 --> 00:01:56,340
+ next I also worked on two other applications of my own one is yum draw and
+
+18
+00:01:56,340 --> 00:02:04,320
+ another one is yum drive so in both of them a couple of bugs were there like one in the
+
+19
+00:02:04,320 --> 00:02:14,700
+ yum draw there was a bug for sharing so I fixed that the bug was very simple like iPad
+
+20
+00:02:14,700 --> 00:02:27,080
+ have its own model for share which was getting clipped so I fixed that next on the ride app I worked on the live activity
+
+21
+00:02:27,080 --> 00:02:34,680
+ Apple's live activity was not coming up so the case was simple whenever I am riding
+
+22
+00:02:34,680 --> 00:02:47,620
+ sometimes sometimes I locked my device and at that time I lose this what like what's my speed and other metrics is so for that live activity was added
+
+23
+00:02:47,620 --> 00:03:01,180
+ next to on my portfolio I worked on adding more links to previous work and tried out a card layout where you scroll and cards come up
+
+24
+00:03:01,180 --> 00:03:13,560
+ next this weekend so yesterday I went to an event so for that I got a t-shirt printed
+
+25
+00:03:13,560 --> 00:03:29,940
+ from printo and got a qr code on it so that anyone in the event can quickly scan and come on to my portfolio so I made a slash m et page for that
+
+26
+00:03:29,940 --> 00:03:42,320
+ next I generally use HTML a lot and in there a format that I am currently using and currently it's
+
+27
+00:03:42,320 --> 00:03:54,700
+ what is turning out to be very good is timeline view so whenever I rise up here or whenever I take up a module the timeline gets tracked in a
+
+28
+00:03:54,700 --> 00:04:09,840
+ gang chart view and then I also added modules so that product manager whenever they ask what module is being worked on I can simply tell ok this is the module that I took and worked on
+
+29
+00:04:09,840 --> 00:04:32,220
+ took and worked on also when I'm working so I told my agent to take the before and after shot so that I can see the UI change which can help when you describe and how it turning out to be better or worse like a previous history
+
+30
+00:04:32,220 --> 00:04:42,600
+ so yeah next I tried out couple of experiments one is settings search so whenever you are searching anything
+
+31
+00:04:42,600 --> 00:04:49,340
+ and if there is something related to setting in the search model itself you can turn on turn off
+
+32
+00:04:49,340 --> 00:05:19,100
+ so that I experimented next bullish and bearish click interaction that I shipped this week next couple of more things that I picked from other sources on github I found two repos one is slash brag and another one is slash agent reach slash brag in there I liked the kinetic
+
+33
+00:05:19,100 --> 00:05:48,860
+ text format which I am using in the video and agent reach is what helping out in searching for references and basically giving cloud and codex power to check social media then couple of tools new things that I'm going to be implementing in coming week one is fluid voice which I'm using for speech to text
+
+34
+00:05:48,860 --> 00:05:59,300
+ it is giving good I would say better results than whisper flow and plus it's open source so that is helping out a lot
+
+35
+00:05:59,300 --> 00:06:13,700
+ next OG video is something that on X and everywhere I'm seeing which I need to try out so that I'm working on and another one cool thing is I have this F1
+
+36
+00:06:13,700 --> 00:06:23,180
+ let me just remove this so I have this F1 car racing car which I am using as a mic holder
+
+37
+00:06:23,180 --> 00:06:33,360
+ yeah so with that this is what I have shipped in this week I will see you in the next one so keep working keep shipping
+
+38
+00:06:33,360 --> 00:06:35,200
+ and bye
+

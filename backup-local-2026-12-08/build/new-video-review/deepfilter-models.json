@@ -1,0 +1,114 @@
+[
+  {
+    "name": "DeepFilterNet.zip",
+    "path": "models/DeepFilterNet.zip",
+    "sha": "9dd8f5a0457fc40dcfc30df4313a18103327fae5",
+    "size": 6645650,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet.zip?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet.zip",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/9dd8f5a0457fc40dcfc30df4313a18103327fae5",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet.zip",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet.zip?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/9dd8f5a0457fc40dcfc30df4313a18103327fae5",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet.zip"
+    }
+  },
+  {
+    "name": "DeepFilterNet2.zip",
+    "path": "models/DeepFilterNet2.zip",
+    "sha": "fb5fd38afa5f27a75e1e8b56c69168f445ab3736",
+    "size": 8629708,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet2.zip?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet2.zip",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/fb5fd38afa5f27a75e1e8b56c69168f445ab3736",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet2.zip",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet2.zip?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/fb5fd38afa5f27a75e1e8b56c69168f445ab3736",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet2.zip"
+    }
+  },
+  {
+    "name": "DeepFilterNet2_onnx.tar.gz",
+    "path": "models/DeepFilterNet2_onnx.tar.gz",
+    "sha": "ac7c173509f2e6d6187ccbacc5fc7cfdd3f6a119",
+    "size": 8628375,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet2_onnx.tar.gz?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet2_onnx.tar.gz",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/ac7c173509f2e6d6187ccbacc5fc7cfdd3f6a119",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet2_onnx.tar.gz",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet2_onnx.tar.gz?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/ac7c173509f2e6d6187ccbacc5fc7cfdd3f6a119",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet2_onnx.tar.gz"
+    }
+  },
+  {
+    "name": "DeepFilterNet2_onnx_ll.tar.gz",
+    "path": "models/DeepFilterNet2_onnx_ll.tar.gz",
+    "sha": "823719f54ad42f1d3af3e06d2392c17754dbd49b",
+    "size": 8628785,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet2_onnx_ll.tar.gz?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet2_onnx_ll.tar.gz",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/823719f54ad42f1d3af3e06d2392c17754dbd49b",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet2_onnx_ll.tar.gz",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet2_onnx_ll.tar.gz?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/823719f54ad42f1d3af3e06d2392c17754dbd49b",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet2_onnx_ll.tar.gz"
+    }
+  },
+  {
+    "name": "DeepFilterNet3.zip",
+    "path": "models/DeepFilterNet3.zip",
+    "sha": "ea53bac00d064378451d0201d573f44f05f1d746",
+    "size": 7986207,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet3.zip?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet3.zip",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/ea53bac00d064378451d0201d573f44f05f1d746",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet3.zip",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet3.zip?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/ea53bac00d064378451d0201d573f44f05f1d746",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet3.zip"
+    }
+  },
+  {
+    "name": "DeepFilterNet3_ll_onnx.tar.gz",
+    "path": "models/DeepFilterNet3_ll_onnx.tar.gz",
+    "sha": "f30e825f523c4ef52e54aa3706bbee100cd6f719",
+    "size": 36359660,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet3_ll_onnx.tar.gz?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet3_ll_onnx.tar.gz",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/f30e825f523c4ef52e54aa3706bbee100cd6f719",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet3_ll_onnx.tar.gz",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet3_ll_onnx.tar.gz?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/f30e825f523c4ef52e54aa3706bbee100cd6f719",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet3_ll_onnx.tar.gz"
+    }
+  },
+  {
+    "name": "DeepFilterNet3_onnx.tar.gz",
+    "path": "models/DeepFilterNet3_onnx.tar.gz",
+    "sha": "1c4f4ffe1015fbb4541433cf291234ca32338871",
+    "size": 7983136,
+    "url": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet3_onnx.tar.gz?ref=main",
+    "html_url": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet3_onnx.tar.gz",
+    "git_url": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/1c4f4ffe1015fbb4541433cf291234ca32338871",
+    "download_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet3_onnx.tar.gz",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Rikorose/DeepFilterNet/contents/models/DeepFilterNet3_onnx.tar.gz?ref=main",
+      "git": "https://api.github.com/repos/Rikorose/DeepFilterNet/git/blobs/1c4f4ffe1015fbb4541433cf291234ca32338871",
+      "html": "https://github.com/Rikorose/DeepFilterNet/blob/main/models/DeepFilterNet3_onnx.tar.gz"
+    }
+  }
+]

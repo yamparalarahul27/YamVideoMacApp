@@ -1,0 +1,17 @@
+
+stateDiagram-v2
+  direction TB
+  accTitle: Offer states on dev
+  accDescr: A candidate who passes the final round is ready for an offer. The student accepts or declines the offer, or it expires. A new offer can go to a student who accepted.
+  state "Shortlisted (Ready for Offer)" as Ready
+  state "Offer Sent (Pending)" as Sent
+  state "Offer Accepted (Joined)" as Accepted
+  state "Offer Declined" as Declined
+  state "Auto-Rejected (Expired)" as Expired
+  [*] --> Ready: Pass in the final round
+  Ready --> Sent: Quick Offer, Custom Offer
+  Sent --> Accepted: the student accepts
+  Sent --> Declined: the student declines
+  Sent --> Expired: the deadline passes
+  Accepted --> Sent: Quick Offer again
+      

@@ -1,0 +1,200 @@
+{
+  "sessionID": "782E48F3-125F-49A2-9E70-F4533244B509",
+  "projectID": "35208775-D168-4029-8B36-1F836D1A07EF",
+  "expectedRevision": 0,
+  "label": "Add approved fictional worklog demo views",
+  "commands": [
+    {
+      "type": "removeGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "DC50591D-51AA-440F-9A11-8F6821FE6C8B"
+    },
+    {
+      "type": "removeGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "2AAA6250-C656-4064-BB2A-C47673356AF1"
+    },
+    {
+      "type": "removeGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "C4277F4D-DD6B-4025-BDAC-1FC6572E9A0C"
+    },
+    {
+      "type": "removeGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "3FBAEB8F-9789-48D1-BC9D-B5ACF3695CA9"
+    },
+    {
+      "type": "removeGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "E66B15FE-FC39-4ABC-A16E-1137137263EE"
+    },
+    {
+      "type": "updateGraphic",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "graphicID": "E67A65B3-0088-435A-8A09-22C4BE2B7B4D",
+      "graphic": {
+        "start": 197.1636333333333,
+        "end": 242.20506666666665,
+        "props": {
+          "fullPage": true,
+          "items": [
+            {
+              "text": "Timeline and module progress",
+              "state": "done"
+            },
+            {
+              "text": "Before and after views",
+              "state": "done"
+            }
+          ],
+          "pageTurn": true,
+          "pip": true,
+          "title": "Work log",
+          "variant": "weeklyProgress",
+          "presentation": "notebookToScreen",
+          "sidebarLabels": true,
+          "screenAt": 2.1,
+          "visuals": [
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/timeline-video.jpg",
+              "label": "Timeline \u00b7 Demo data",
+              "shortLabel": "Timeline",
+              "at": 0.4,
+              "aspect": 1.7777777777777777
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/modules-video.jpg",
+              "label": "Modules \u00b7 Demo data",
+              "shortLabel": "Modules",
+              "at": 16.136366666666703,
+              "aspect": 1.7777777777777777
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/module-detail-video.jpg",
+              "label": "Module detail \u00b7 Demo data",
+              "shortLabel": "Module detail",
+              "at": 23.53636666666668,
+              "aspect": 1.7777777777777777
+            },
+            {
+              "image": "/Users/yamparalarahul/Desktop/Yamparala Media/2026-10-25 Weekly Build Update/Files/Worklog-demo/before-after-video.jpg",
+              "label": "Before / after \u00b7 Demo data",
+              "shortLabel": "Before / after",
+              "at": 33.436366666666686,
+              "aspect": 1.7777777777777777
+            }
+          ],
+          "beats": [
+            {
+              "text": "Timeline view",
+              "at": 3.636366666666703,
+              "end": 5.03636666666668
+            },
+            {
+              "text": "Gantt chart",
+              "at": 12.636366666666703,
+              "end": 14.236366666666697
+            },
+            {
+              "text": "Modules",
+              "at": 16.636366666666703,
+              "end": 17.83636666666669
+            },
+            {
+              "text": "Before and after",
+              "at": 33.936366666666686,
+              "end": 35.83636666666669
+            },
+            {
+              "text": "UI changes",
+              "at": 37.03636666666668,
+              "end": 38.53636666666668
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "replaceLayouts",
+      "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8",
+      "layouts": [
+        {
+          "start": 4.6046000000000005,
+          "end": 15.3153,
+          "layout": "screen"
+        },
+        {
+          "start": 79.5795,
+          "end": 85.4854,
+          "layout": "screen"
+        },
+        {
+          "start": 93.49340000000001,
+          "end": 99.6996,
+          "layout": "screen"
+        },
+        {
+          "start": 108.14136666666667,
+          "end": 115.34856666666667,
+          "layout": "screen"
+        },
+        {
+          "start": 128.29483333333334,
+          "end": 132.59913333333333,
+          "layout": "screen"
+        },
+        {
+          "start": 152.11863333333335,
+          "end": 155.52203333333333,
+          "layout": "screen"
+        },
+        {
+          "start": 158.99216666666666,
+          "end": 169.93643333333333,
+          "layout": "screen"
+        },
+        {
+          "start": 175.50866666666667,
+          "end": 187.52066666666667,
+          "layout": "screen"
+        },
+        {
+          "start": 197.1636333333333,
+          "end": 242.20506666666665,
+          "layout": "screen"
+        },
+        {
+          "start": 242.20863333333332,
+          "end": 246.1459,
+          "layout": "screen"
+        },
+        {
+          "start": 266.6997666666667,
+          "end": 271.3711,
+          "layout": "screen"
+        },
+        {
+          "start": 274.70776666666666,
+          "end": 300.3333666666667,
+          "layout": "screen"
+        },
+        {
+          "start": 301.33436666666665,
+          "end": 306.7397666666667,
+          "layout": "screen"
+        },
+        {
+          "start": 307.8075,
+          "end": 321.78813333333335,
+          "layout": "screen"
+        },
+        {
+          "start": 323.2896333333333,
+          "end": 328.0944333333333,
+          "layout": "screen"
+        }
+      ]
+    }
+  ]
+}

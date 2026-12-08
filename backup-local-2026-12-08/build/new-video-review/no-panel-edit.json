@@ -1,0 +1,1 @@
+{"sessionID": "B9D84030-822A-417A-B364-83BC13848FF2", "projectID": "35208775-D168-4029-8B36-1F836D1A07EF", "expectedRevision": 1, "label": "Remove inset background panel", "commands": [{"type": "updateScreen", "clipID": "186D25E9-B6C0-4DF8-88E9-D8B91B5287F8", "screen": {"fullBleed": true}}]}

@@ -1,0 +1,43 @@
+
+  /* Before and After: the full-size viewer, and the links to the files in docs/ */
+  (() => {
+    const dialog = document.getElementById("ba-viewer");
+    const img = document.getElementById("ba-viewer-img");
+    const title = document.getElementById("ba-viewer-title");
+    const sides = dialog.querySelectorAll(".ba-seg button");
+    let pair = null;
+    const show = (side) => {
+      const source = pair.querySelector(`.ba-zoom[data-side="${side}"] img`);
+      if (!source) return; /* no shot on this side yet */
+      img.src = source.src;
+      img.alt = source.alt;
+      sides.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.side === side)));
+    };
+    document.querySelectorAll(".ba-zoom").forEach((button) => {
+      button.addEventListener("click", () => {
+        pair = button.closest(".ba-pair");
+        title.textContent = pair.dataset.title;
+        sides.forEach((b) => { b.disabled = !pair.querySelector(`.ba-zoom[data-side="${b.dataset.side}"]`); });
+        show(button.dataset.side);
+        dialog.showModal();
+      });
+    });
+    sides.forEach((b) => b.addEventListener("click", () => show(b.dataset.side)));
+    document.getElementById("ba-viewer-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show("before");
+      if (e.key === "ArrowRight") show("after");
+    });
+    /* Web and Mobile: each screen block switches its own view. */
+    document.querySelectorAll(".ba-screen").forEach((screen) => {
+      const tabs = screen.querySelectorAll(".ba-views button");
+      tabs.forEach((tab) => tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        screen.querySelectorAll(".ba-view").forEach((v) => { v.hidden = v.dataset.view !== tab.dataset.view; });
+      }));
+    });
+    /* Opened as a file, docs/ is next door. Served on port 3004, docs/ is on the docs server, port 3005. */
+    const base = location.protocol === "file:" ? "../docs/" : `${location.protocol}//${location.hostname}:3005/`;
+    document.querySelectorAll("a[data-doc]").forEach((a) => { a.href = base + a.dataset.doc; });
+  })();

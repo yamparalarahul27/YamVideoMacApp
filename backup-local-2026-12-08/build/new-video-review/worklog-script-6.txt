@@ -1,0 +1,17 @@
+
+      /* Diagrams: Pele draws each Mermaid text in the box before it. If Pele does not load, the text shows instead. */
+      (() => {
+        const texts = document.querySelectorAll('#view-flows script[type="text/x-mermaid"]');
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/pele@1.8.0/dist/pele.global.js';
+        s.integrity = 'sha384-O0f2P/Pw3prXhKY40670AJnzaxOfKSSWDrQd0uNfnc8gb0tCZeM+x8L5HixJKF9u';
+        s.crossOrigin = 'anonymous';
+        s.onload = () => texts.forEach((t, i) => pele.mount(t.previousElementSibling, t.textContent, { idPrefix: `fl-d${i}-` }));
+        s.onerror = () => texts.forEach((t) => {
+          const out = t.previousElementSibling;
+          out.textContent = t.textContent.trim();
+          out.dataset.failed = '';
+        });
+        document.head.append(s);
+      })();
+    

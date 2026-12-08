@@ -1,0 +1,443 @@
+### Page
+- Page URL: https://www.ultramock.io/
+- Page Title: Ultramock — Turn product screens into premium visuals
+- Console: 0 errors, 4 warnings
+### Snapshot
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e101]:
+    - generic [ref=e104]:
+      - button "Open menu" [ref=e106] [cursor=pointer]
+      - button "Viewport ratio" [ref=e110] [cursor=pointer]:
+        - generic [ref=e113]: Fill
+      - generic [ref=e116]:
+        - button "Info" [ref=e117] [cursor=pointer]
+        - button "Templates" [ref=e118] [cursor=pointer]
+        - button "Help" [ref=e122] [cursor=pointer]
+        - generic "3 of 3 captures remaining" [ref=e124]:
+          - generic [ref=e125]: Free captures
+          - generic [ref=e126]: "3"
+      - generic [ref=e132]:
+        - button "Save project (Pro)" [ref=e133] [cursor=pointer]: Save project
+        - button "Upgrade to Pro" [ref=e134] [cursor=pointer]:
+          - generic [ref=e135]: Upgrade
+        - button "Capture image" [ref=e136] [cursor=pointer]
+        - button "Export" [ref=e140] [cursor=pointer]
+    - generic [ref=e148]:
+      - separator "Resize timeline" [ref=e149]
+      - generic [ref=e151]:
+        - generic [ref=e152]:
+          - generic [ref=e153]:
+            - radiogroup "Timeline mode" [ref=e154]:
+              - radio "Simple" [ref=e155] [cursor=pointer]
+              - radio "Advanced" [checked] [ref=e156] [cursor=pointer]
+            - button "Presets" [ref=e2129] [cursor=pointer]
+            - button [ref=e2132] [cursor=pointer]
+          - generic [ref=e168]:
+            - button "Enable auto-keyframe recording" [ref=e170] [cursor=pointer]: Record keyframes
+            - generic "Playhead time" [ref=e172]:
+              - generic [ref=e173]: "00:"
+              - generic [ref=e174]: "12.53"
+              - generic [ref=e175]: /
+              - generic [ref=e176]: "00:"
+              - generic [ref=e177]: "16.00"
+            - textbox "Project length (minutes:seconds)" [ref=e182]: 0:16
+            - generic [ref=e183]:
+              - button "Back to start" [ref=e184] [cursor=pointer]
+              - button "Play" [ref=e187] [cursor=pointer]
+              - button "Enable loop" [ref=e190] [cursor=pointer]
+          - generic [ref=e196]:
+            - button "Add track" [ref=e197]
+            - button "Toggle center guides" [ref=e199] [cursor=pointer]
+            - slider "Timeline zoom" [ref=e206] [cursor=pointer]: "1"
+            - button "Minimize timeline" [ref=e207] [cursor=pointer]
+        - generic [ref=e213]:
+          - generic [ref=e217]:
+            - slider "Scrub timeline" [ref=e218]:
+              - generic:
+                - generic: 0s
+                - generic: 1s
+                - generic: 2s
+                - generic: 3s
+                - generic: 4s
+                - generic: 5s
+                - generic: 6s
+                - generic: 7s
+                - generic: 8s
+                - generic: 9s
+                - generic: 10s
+                - generic: 11s
+                - generic: 12s
+                - generic: 13s
+                - generic: 14s
+                - generic: 15s
+                - generic: 16s
+            - generic: "12.53"
+          - generic [ref=e219]:
+            - generic [ref=e220]:
+              - generic [ref=e221]:
+                - generic [ref=e223]:
+                  - button "Collapse layer" [expanded] [ref=e3594]
+                  - button "Drag to reorder Shot 1" [ref=e227]
+                  - generic "Double-click to rename" [ref=e235]: Shot 1
+                  - generic [ref=e236]: 3.0s
+                - generic [ref=e3595]:
+                  - button "Select all Pan X keyframes" [ref=e3596] [cursor=pointer]: Pan X
+                  - generic [ref=e3597]: "0.01"
+                - generic [ref=e3598]:
+                  - button "Select all Pan Y keyframes" [ref=e3599] [cursor=pointer]: Pan Y
+                  - generic [ref=e3600]: "-0.17"
+                - generic [ref=e3601]:
+                  - button "Select all X Axis keyframes" [ref=e3602] [cursor=pointer]: X Axis
+                  - generic [ref=e3603]: "-23.84"
+                - generic [ref=e3604]:
+                  - button "Select all Y Axis keyframes" [ref=e3605] [cursor=pointer]: Y Axis
+                  - generic [ref=e3606]: "-20.64"
+                - generic [ref=e1947]:
+                  - button "Expand layer" [disabled] [ref=e1948]
+                  - button "Drag to reorder Logo 1" [ref=e1951]
+                  - generic "Double-click to rename" [ref=e1959]: Logo 1
+                  - generic [ref=e1960]: 3.0s
+                - generic [ref=e1411]:
+                  - button "Expand layer" [disabled] [ref=e1412]
+                  - button "Drag to reorder Text 1" [ref=e1415]
+                  - generic "Double-click to rename" [ref=e1423]: Text 1
+                  - generic [ref=e1424]: 3.0s
+                - generic [ref=e237]:
+                  - button "Expand layer" [ref=e238]
+                  - button "Drag to reorder Shot 2" [ref=e241]
+                  - generic "Double-click to rename" [ref=e249]: Shot 2
+                  - generic [ref=e250]: 3.0s
+                - generic [ref=e2519]:
+                  - button "Collapse layer" [expanded] [ref=e3593]
+                  - button "Drag to reorder Shot 5" [ref=e2523]
+                  - generic "Double-click to rename" [ref=e2531]: Shot 5
+                  - generic [ref=e2532]: 4.0s
+                - generic [ref=e3756]:
+                  - button "Select all Y Axis keyframes" [ref=e3757] [cursor=pointer]: Y Axis
+                  - generic [ref=e3758]: "-22.00"
+                - generic [ref=e2416]:
+                  - button "Mute sample-audio.mp3" [ref=e2417]
+                  - generic "sample-audio.mp3" [ref=e2422]
+                  - generic [ref=e2423]: 2.0s
+              - button "Add track" [ref=e251]
+            - generic [ref=e255]:
+              - generic [ref=e257]:
+                - slider "Move Shot 1 on the timeline" [ref=e258]:
+                  - generic [ref=e259]:
+                    - button "Hard cut at the start — click to add a fade-in" [ref=e260] [cursor=pointer]
+                    - generic [ref=e264]: Shot 1
+                  - separator "Trim Shot 1 left edge" [ref=e265]
+                  - separator "Trim Shot 1 right edge" [ref=e267]
+                - button "Edit transition after Shot 1" [ref=e269] [cursor=pointer]
+              - generic [ref=e3609]:
+                - button "Edit easing between 0.00s and 3.48s" [ref=e3611] [cursor=pointer]
+                - slider "Pan X keyframe at 0.00s (value 0.060)" [ref=e3614]
+                - slider "Pan X keyframe at 3.48s (value 0.000)" [ref=e3615]
+              - generic [ref=e3618]:
+                - button "Edit easing between 0.00s and 3.48s" [ref=e3620] [cursor=pointer]
+                - slider "Pan Y keyframe at 0.00s (value -0.170)" [ref=e3623]
+                - slider "Pan Y keyframe at 3.48s (value -0.166)" [ref=e3624]
+              - generic [ref=e3627]:
+                - button "Edit easing between 0.00s and 3.00s" [ref=e3752] [cursor=pointer]
+                - slider "X Axis keyframe at 0.00s (value -23.836)" [ref=e3632]
+                - slider "X Axis keyframe at 3.00s (value -23.836)" [ref=e3754]
+                - slider "X Axis keyframe at 3.48s (value -25.207)" [ref=e3633]
+              - generic [ref=e3636]:
+                - button "Edit easing between 0.00s and 3.48s" [ref=e3638] [cursor=pointer]
+                - slider "Y Axis keyframe at 0.00s (value 48.139)" [ref=e3641]
+                - slider "Y Axis keyframe at 3.48s (value -31.635)" [ref=e3642]
+              - generic [ref=e1961]:
+                - slider "Move Logo 1 on the timeline" [ref=e1962]:
+                  - generic [ref=e1963]: Logo 1
+                  - separator "Trim Logo 1 left edge" [ref=e1965]
+                  - separator "Trim Logo 1 right edge" [ref=e1967]
+                - button "Edit transition after Logo 1" [ref=e1969] [cursor=pointer]
+              - generic [ref=e1425]:
+                - slider "Move Text 1 on the timeline" [ref=e1426]:
+                  - generic [ref=e1427]: Text 1
+                  - separator "Trim Text 1 left edge" [ref=e1429]
+                  - separator "Trim Text 1 right edge" [ref=e1431]
+                - button "Edit transition after Text 1" [ref=e1433] [cursor=pointer]
+              - generic [ref=e271]:
+                - slider "Move Shot 2 on the timeline" [ref=e272]:
+                  - generic [ref=e273]: Shot 2
+                  - separator "Trim Shot 2 left edge" [ref=e279]
+                  - separator "Trim Shot 2 right edge" [ref=e281]
+                - button "Edit transition after Shot 2" [ref=e2533] [cursor=pointer]
+              - slider "Move Shot 5 on the timeline" [ref=e2536]:
+                - generic [ref=e2537]:
+                  - generic [ref=e2538]: Shot 5
+                  - button "Hard cut at the end — click to add a fade-out" [ref=e2539] [cursor=pointer]
+                - separator "Trim Shot 5 left edge" [ref=e2543]
+                - separator "Trim Shot 5 right edge" [ref=e2545]
+              - slider "Y Axis keyframe at 0.53s (value -22.000)" [ref=e3762]
+              - button "Audio clip sample-audio.mp3" [ref=e2426]:
+                - generic [ref=e2431]: sample-audio.mp3
+  - region "Notifications alt+T"
+  - alert [ref=e294]
+  - generic [ref=e2142]:
+    - generic [ref=e2143]:
+      - button "Reset all" [ref=e2146] [cursor=pointer]
+      - button "Switch to dark mode" [ref=e2151] [cursor=pointer]
+    - generic [ref=e2155]:
+      - generic [ref=e2156]:
+        - generic [ref=e2157]:
+          - generic [ref=e2158]: Source
+          - generic [ref=e2159]: Shot 5
+        - button "Replace media" [ref=e2547] [cursor=pointer]:
+          - img "Source preview"
+          - button "Clear media" [ref=e2548]
+          - button "Crop media" [ref=e2551]:
+            - generic [ref=e2555]: Crop
+      - generic [ref=e2169]:
+        - generic [ref=e2170] [cursor=pointer]: Scene
+        - generic [ref=e2579]:
+          - button "Change scene" [ref=e2580] [cursor=pointer]:
+            - generic [ref=e2585]:
+              - generic [ref=e2586]: Custom scene
+              - generic [ref=e2587]: Custom lighting + background
+            - generic [ref=e2588]: Change
+          - generic [ref=e2589]:
+            - button "Lighting Default" [ref=e2767] [cursor=pointer]:
+              - generic [ref=e2768]: Lighting
+              - generic [ref=e2769]: Default
+            - generic [ref=e2773]:
+              - generic [ref=e2775]:
+                - generic [ref=e2776] [cursor=pointer]: Light Rotation X
+                - textbox [ref=e2777]: "0"
+              - button "Add keyframe at playhead" [ref=e2778] [cursor=pointer]
+            - generic [ref=e2781]:
+              - generic [ref=e2783]:
+                - generic [ref=e2784] [cursor=pointer]: Light Rotation Y
+                - textbox [ref=e2785]: "263"
+              - button "Add keyframe at playhead" [ref=e2786] [cursor=pointer]
+            - generic [ref=e2789]: Contact Shadow
+            - button "Background Color" [ref=e3003] [cursor=pointer]:
+              - generic [ref=e2626]: Background
+              - generic [ref=e2627]: Color
+            - generic [ref=e3005]:
+              - generic [ref=e3006]: Bg Color
+              - generic [ref=e3007]:
+                - generic [ref=e3008]: "#F2F2F2"
+                - generic "Pick color" [ref=e3009] [cursor=pointer]:
+                  - textbox [ref=e3010]: "#f2f2f2"
+      - generic [ref=e2240]:
+        - generic [ref=e2241] [cursor=pointer]: Mockup
+        - generic [ref=e2794]:
+          - button "Change mockup" [ref=e2795] [cursor=pointer]:
+            - generic [ref=e2797]:
+              - generic [ref=e2798]: iPhone 17
+              - generic [ref=e2799]: 1,206 × 2,622
+            - generic [ref=e2800]: Change
+          - generic [ref=e2801]:
+            - button "Finish White" [ref=e2804] [cursor=pointer]:
+              - generic [ref=e2805]: Finish
+              - generic [ref=e2806]: White
+            - generic [ref=e2811]:
+              - generic [ref=e2812] [cursor=pointer]: Reflection
+              - textbox [ref=e2813]: "0.99"
+            - generic [ref=e2816]:
+              - generic: Border Radius
+              - textbox [ref=e2817]: "0.000"
+            - generic [ref=e2818]:
+              - generic [ref=e2820]:
+                - generic [ref=e2821] [cursor=pointer]: Rotate Y
+                - textbox [ref=e2822]: "0"
+              - button "Add keyframe at playhead" [ref=e2823] [cursor=pointer]
+            - generic [ref=e2826]:
+              - generic [ref=e2828]:
+                - generic [ref=e2829] [cursor=pointer]: Rotate X
+                - textbox [ref=e2830]: "0"
+              - button "Add keyframe at playhead" [ref=e2831] [cursor=pointer]
+      - generic [ref=e2290]:
+        - generic [ref=e2292] [cursor=pointer]:
+          - generic [ref=e2293]: Camera
+          - button "Reset Camera" [ref=e2296]
+        - generic [ref=e2302]:
+          - generic [ref=e2303]:
+            - button "Manual" [ref=e2304] [cursor=pointer]
+            - button "Presets" [ref=e2305] [cursor=pointer]
+          - generic [ref=e3017]:
+            - generic [ref=e3019]:
+              - generic [ref=e3020] [cursor=pointer]:
+                - generic:
+                  - text: X Axis
+                  - generic: Drag
+              - textbox [ref=e3021]: "26"
+            - button "Add keyframe at playhead" [ref=e3763] [cursor=pointer]
+          - generic [ref=e3025]:
+            - generic [ref=e3027]:
+              - generic [ref=e3028] [cursor=pointer]:
+                - generic:
+                  - text: Y Axis
+                  - generic: Drag
+              - textbox [ref=e3029]: "-22"
+            - button "Remove keyframe at playhead" [pressed] [ref=e3764] [cursor=pointer]
+          - generic [ref=e3033]:
+            - generic [ref=e3035]:
+              - generic [ref=e3036] [cursor=pointer]: Z Axis
+              - textbox [ref=e3037]: "1"
+            - button "Add keyframe at playhead" [ref=e3038] [cursor=pointer]
+          - generic [ref=e3041]:
+            - generic [ref=e3043]:
+              - generic [ref=e3044] [cursor=pointer]: FOV
+              - textbox [ref=e3045]: "45"
+            - button "Add keyframe at playhead" [ref=e3046] [cursor=pointer]
+          - generic [ref=e3049]:
+            - generic [ref=e3051]:
+              - generic [ref=e3052] [cursor=pointer]:
+                - generic:
+                  - text: Zoom
+                  - generic: Scroll
+              - textbox [ref=e3053]: "0.80"
+            - button "Add keyframe at playhead" [ref=e3054] [cursor=pointer]
+          - generic [ref=e3057]:
+            - generic [ref=e3059]:
+              - generic [ref=e3060] [cursor=pointer]:
+                - generic:
+                  - text: Pan X
+                  - generic: Space Drag
+              - textbox [ref=e3061]: "-0.30"
+            - button "Add keyframe at playhead" [ref=e3062] [cursor=pointer]
+          - generic [ref=e3065]:
+            - generic [ref=e3067]:
+              - generic [ref=e3068] [cursor=pointer]:
+                - generic:
+                  - text: Pan Y
+                  - generic: Space Drag
+              - textbox [ref=e3069]: "-0.40"
+            - button "Add keyframe at playhead" [ref=e3070] [cursor=pointer]
+      - generic [ref=e2362]:
+        - generic [ref=e2364] [cursor=pointer]:
+          - generic [ref=e2365]: Blur
+          - button "Reset Blur" [ref=e2368]
+        - generic [ref=e3074]:
+          - button "Mode Lens" [ref=e3765] [cursor=pointer]:
+            - generic [ref=e3078]: Mode
+            - generic [ref=e3079]: Lens
+          - radiogroup "Focus mode" [ref=e3767]:
+            - radio "Auto" [ref=e3768] [cursor=pointer]
+            - radio "Manual" [checked] [ref=e3775] [cursor=pointer]
+          - generic [ref=e3779]:
+            - generic [ref=e3781]:
+              - generic [ref=e3782] [cursor=pointer]: Strength
+              - textbox [ref=e3783]: "7.5"
+            - button "Add keyframe at playhead" [ref=e3784] [cursor=pointer]
+          - generic [ref=e3787]:
+            - generic [ref=e3789]:
+              - generic [ref=e3790] [cursor=pointer]: Focus Distance
+              - textbox [ref=e3791]: "2.30"
+            - button "Add keyframe at playhead" [ref=e3792] [cursor=pointer]
+          - generic [ref=e3795]:
+            - generic [ref=e3797]:
+              - generic [ref=e3798] [cursor=pointer]: Focus Range
+              - textbox [ref=e3799]: "0.80"
+            - button "Add keyframe at playhead" [ref=e3800] [cursor=pointer]
+          - button "Set focus" [ref=e3803] [cursor=pointer]
+      - generic [ref=e2373]:
+        - generic [ref=e2374] [cursor=pointer]:
+          - generic [ref=e2375]: Effects
+          - button "Add effect" [ref=e2377]
+        - generic [ref=e3356]:
+          - generic [ref=e3357]:
+            - generic [ref=e3358]:
+              - button "Glass Border" [expanded] [ref=e3359] [cursor=pointer]
+              - generic [ref=e3368]:
+                - button "Hide Glass Border" [ref=e3369] [cursor=pointer]
+                - button "Remove Glass Border" [ref=e3373] [cursor=pointer]
+            - generic [ref=e3376]:
+              - generic:
+                - generic: Width
+                - generic [ref=e3377] [cursor=pointer]: "3"
+          - generic [ref=e3379]:
+            - generic [ref=e3387] [cursor=pointer]:
+              - generic: Sharpen
+              - generic [ref=e3388]: "0.00"
+            - generic [ref=e3389]:
+              - button "Hide Sharpen" [ref=e3390] [cursor=pointer]
+              - button "Remove Sharpen" [ref=e3394] [cursor=pointer]
+          - generic [ref=e3397]:
+            - generic [ref=e3406] [cursor=pointer]:
+              - generic: Vignette
+              - generic [ref=e3407]: "0.00"
+            - generic [ref=e3408]:
+              - button "Hide Vignette" [ref=e3409] [cursor=pointer]
+              - button "Remove Vignette" [ref=e3413] [cursor=pointer]
+          - generic [ref=e3416]:
+            - generic [ref=e3431] [cursor=pointer]:
+              - generic: Grain
+              - generic [ref=e3432]: "0.00"
+            - generic [ref=e3433]:
+              - button "Hide Grain" [ref=e3434] [cursor=pointer]
+              - button "Remove Grain" [ref=e3438] [cursor=pointer]
+          - generic [ref=e3441]:
+            - generic [ref=e3451] [cursor=pointer]:
+              - generic: Fish Eye
+              - generic [ref=e3452]: "0.00"
+            - generic [ref=e3453]:
+              - button "Hide Fish Eye" [ref=e3454] [cursor=pointer]
+              - button "Remove Fish Eye" [ref=e3458] [cursor=pointer]
+          - generic [ref=e3461]:
+            - generic [ref=e3470] [cursor=pointer]:
+              - generic: Pixel Grid
+              - generic [ref=e3471]: "0.00"
+            - generic [ref=e3472]:
+              - button "Hide Pixel Grid" [ref=e3473] [cursor=pointer]
+              - button "Remove Pixel Grid" [ref=e3477] [cursor=pointer]
+          - generic [ref=e3480]:
+            - generic [ref=e3489] [cursor=pointer]:
+              - generic: Chromatic Abb.
+              - generic [ref=e3490]: "0.00"
+            - generic [ref=e3491]:
+              - button "Hide Chromatic Abb." [ref=e3492] [cursor=pointer]
+              - button "Remove Chromatic Abb." [ref=e3496] [cursor=pointer]
+          - generic [ref=e3498]:
+            - generic [ref=e3499]:
+              - button "Bloom" [expanded] [ref=e3500] [cursor=pointer]
+              - generic [ref=e3509]:
+                - button "Hide Bloom" [ref=e3510] [cursor=pointer]
+                - button "Remove Bloom" [ref=e3514] [cursor=pointer]
+            - generic [ref=e3516]:
+              - generic [ref=e3518] [cursor=pointer]:
+                - generic: Strength
+                - generic [ref=e3519]: "1.00"
+              - generic [ref=e3521] [cursor=pointer]:
+                - generic: Threshold
+                - generic [ref=e3522]: "0.35"
+              - generic [ref=e3524] [cursor=pointer]:
+                - generic: Radius
+                - generic [ref=e3525]: "0.50"
+          - generic [ref=e3526]:
+            - generic [ref=e3527]:
+              - button "Screen Fade" [expanded] [ref=e3528] [cursor=pointer]
+              - generic [ref=e3537]:
+                - button "Hide Screen Fade" [ref=e3538] [cursor=pointer]
+                - button "Remove Screen Fade" [ref=e3542] [cursor=pointer]
+            - generic [ref=e3544]:
+              - generic [ref=e3546] [cursor=pointer]:
+                - generic: Fade Angle
+                - generic [ref=e3547]: "135"
+              - generic [ref=e3549] [cursor=pointer]:
+                - generic: Fade Intensity
+                - generic [ref=e3550]: "0.45"
+              - generic [ref=e3552] [cursor=pointer]:
+                - generic: Fade Softness
+                - generic [ref=e3553]: "0.50"
+          - generic [ref=e3554]:
+            - generic [ref=e3555]:
+              - button "Liquid Glass" [expanded] [ref=e3556] [cursor=pointer]
+              - generic [ref=e3566]:
+                - button "Hide Liquid Glass" [ref=e3567] [cursor=pointer]
+                - button "Remove Liquid Glass" [ref=e3571] [cursor=pointer]
+            - generic [ref=e3573]:
+              - button "Applies to Frame" [ref=e3575] [cursor=pointer]:
+                - generic [ref=e3576]: Applies to
+                - generic [ref=e3577]: Frame
+              - generic [ref=e3582] [cursor=pointer]:
+                - generic: Strength
+                - generic [ref=e3583]: "0.50"
+              - generic [ref=e3585] [cursor=pointer]:
+                - generic: Shine
+                - generic [ref=e3586]: "0.30"
+```

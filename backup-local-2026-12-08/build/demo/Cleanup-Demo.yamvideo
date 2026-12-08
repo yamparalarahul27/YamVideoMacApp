@@ -1,0 +1,166 @@
+{
+  "clips" : [
+    {
+      "aspectLabel" : "Free",
+      "blurRegions" : [
+
+      ],
+      "crop" : [
+        [
+          0,
+          0
+        ],
+        [
+          1280,
+          720
+        ]
+      ],
+      "id" : "E095CB11-801B-4C45-BB46-ACD0C836AAF9",
+      "includedInMovie" : true,
+      "info" : {
+        "audioCodec" : "aac",
+        "duration" : 12,
+        "fps" : 30,
+        "fpsExpression" : "30\/1",
+        "height" : 720,
+        "rotation" : 0,
+        "videoCodec" : "h264",
+        "width" : 1280
+      },
+      "segments" : [
+        {
+          "end" : 12,
+          "id" : "4F2469A4-2386-4BE5-A602-AF6A85D7051F",
+          "speed" : 1,
+          "start" : 1.8
+        },
+        {
+          "end" : 1.8,
+          "id" : "E095CB11-801B-4C45-BB46-ACD0C836AAF9",
+          "speed" : 1,
+          "start" : 0.7
+        }
+      ],
+      "url" : "file:\/\/\/Users\/yamparalarahul\/Desktop\/YamVideo\/build\/demo\/Timeline-Demo.mp4",
+      "zoomShots" : [
+        {
+          "hold" : 2,
+          "id" : "E626A78E-383B-4D2D-ADF7-367F28110447",
+          "level" : 2,
+          "start" : 2.279690956858407,
+          "target" : [
+            640,
+            360
+          ]
+        }
+      ]
+    },
+    {
+      "aspectLabel" : "Free",
+      "blurRegions" : [
+
+      ],
+      "crop" : [
+        [
+          0,
+          0
+        ],
+        [
+          960,
+          540
+        ]
+      ],
+      "id" : "6FD3B1FF-A6D2-43D6-8A59-5D220BAAA4E9",
+      "includedInMovie" : true,
+      "info" : {
+        "duration" : 12,
+        "fps" : 24,
+        "fpsExpression" : "24\/1",
+        "height" : 540,
+        "rotation" : 0,
+        "videoCodec" : "h264",
+        "width" : 960
+      },
+      "url" : "file:\/\/\/Users\/yamparalarahul\/Desktop\/YamVideo\/build\/demo\/Zoom-Activity-Demo.mp4",
+      "zoomShots" : [
+        {
+          "hold" : 2,
+          "id" : "5AFD2DCA-7FC5-4DD9-BE3D-9401F0FA1246",
+          "level" : 1.5,
+          "start" : 7.65,
+          "target" : [
+            393.76846403266484,
+            316.9220607661823
+          ]
+        }
+      ]
+    },
+    {
+      "aspectLabel" : "Free",
+      "blurRegions" : [
+
+      ],
+      "crop" : [
+        [
+          0,
+          0
+        ],
+        [
+          960,
+          540
+        ]
+      ],
+      "id" : "0B575CA4-8F03-4D67-AAFE-028E920E1C5B",
+      "includedInMovie" : true,
+      "info" : {
+        "audioCodec" : "aac",
+        "duration" : 6,
+        "fps" : 30,
+        "fpsExpression" : "30\/1",
+        "height" : 540,
+        "rotation" : 0,
+        "videoCodec" : "h264",
+        "width" : 960
+      },
+      "segments" : [
+        {
+          "end" : 2.1666666666666665,
+          "id" : "0B575CA4-8F03-4D67-AAFE-028E920E1C5B",
+          "speed" : 2,
+          "start" : 0
+        },
+        {
+          "end" : 6,
+          "id" : "F023994D-B5AC-4E5C-99F7-C0970DD45753",
+          "speed" : 1,
+          "start" : 3.8333333333333335
+        }
+      ],
+      "url" : "file:\/\/\/Users\/yamparalarahul\/Desktop\/YamVideo\/build\/demo\/Cleanup-Source.mp4",
+      "zoomShots" : [
+
+      ]
+    }
+  ],
+  "movieSettings" : {
+    "canvas" : "firstClip"
+  },
+  "selection" : "0B575CA4-8F03-4D67-AAFE-028E920E1C5B",
+  "settings" : {
+    "audio" : "aac",
+    "blurStrength" : 24,
+    "blurStyle" : "blur",
+    "encoder" : "x264",
+    "format" : "mp4",
+    "frameRate" : 15,
+    "gifColors" : 256,
+    "gifDither" : "bayer",
+    "loopForever" : true,
+    "preset" : "medium",
+    "quality" : 70,
+    "sizeLimit" : 0,
+    "suffix" : "-converted",
+    "webpLossless" : false
+  },
+  "version" : 2
+}

@@ -1,0 +1,540 @@
+
+(() => {
+  const DATA = JSON.parse(document.getElementById("worklog-data").textContent);
+  const S = DATA.statuses;
+  const ORDER = Object.keys(S);
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  const utc = (d) => new Date(d + "T00:00:00Z");
+  const iso = (x) => x.toISOString().slice(0, 10);
+  const addDays = (d, n) => { const x = utc(d); x.setUTCDate(x.getUTCDate() + n); return iso(x); };
+  const day = (d) => { const x = utc(d); return x.getUTCDate() + " " + MONTHS[x.getUTCMonth()]; };
+  const long = (d) => day(d) + " " + utc(d).getUTCFullYear();
+  const monday = (d) => addDays(d, -((utc(d).getUTCDay() + 6) % 7));
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+  const small = new Set(["a", "an", "and", "of", "on", "to", "or", "the", "in"]);
+  const title = (s) => s.split(" ").map((w, i) => (i && small.has(w) ? w : w.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase()))).join(" ");
+  const prUrl = (n) => `${DATA.repos.fe}/pull/${n}`;
+  const prWhere = (p) => {
+    if (p.s === "live") return `into ${p.base}, merged ${day(p.dev)}, live ${day(p.prod)}`;
+    if (p.s === "dev" && p.devlocal) return `into ${p.base}, merged ${day(p.devlocal)}, on the dev site ${day(p.dev)}`;
+    if (p.s === "dev" || p.s === "devlocal") return `into ${p.base}, merged ${day(p.dev || p.devlocal)}`;
+    if (p.s === "closed") return `was for ${p.base}, closed`;
+    return `into ${p.base}, not merged yet`;
+  };
+  const byBase = (list) => Object.entries(list.reduce((m, p) => ((m[p.base] = m[p.base] || []).push("#" + p.n), m), {})).map(([b, ns]) => `${ns.join(" ")} into ${b}`).join(", ");
+  const CHEV = `<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  /* stages: how far a piece of work went. One blue hue, darker is further. */
+  const STAGE = { live: 4, dev: 3, devlocal: 3, open: 2, pushed: 1, parked: 1, progress: 1, design: 0, closed: 0 };
+  const STAGE_NAME = { 1: "Not in a PR yet", 2: "In review", 3: "Merged, not live", 4: "Live", 0: "Design files or closed" };
+  const pill = (key) => `<span class="pill"><span class="dot s${STAGE[key]}"></span>${esc(S[key].label)}</span>`;
+
+  const today = new Date().toLocaleDateString("en-CA");
+  const items = DATA.items.map((it) => {
+    const all = it.log.map((l) => l.d).sort();
+    const own = it.log.filter((l) => !l.by).map((l) => l.d).sort();
+    const w = own.length ? own : all;
+    return { ...it, first: all[0], last: all[all.length - 1], ws: w[0], we: w[w.length - 1], days: [...new Set(w)] };
+  }).sort((a, b) => b.last.localeCompare(a.last) || b.id.localeCompare(a.id));
+  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+  const prs = items.flatMap((it) => (it.prs || []).map((p) => ({ ...p, item: it })));
+  /* threads: every question to a person, and every PR as a request to review and merge */
+  const askThreads = items.flatMap((it) => (it.asks || []).map((a) => ({ ...a, it, events: a.events || [] })));
+  const at = (stamp) => ({ d: stamp.slice(0, 10), time: stamp.slice(11) });
+  const prThreads = prs.filter((p) => p.s !== "closed" && p.opened).map((p) => ({
+    who: p.by || "Nitin", kind: "wait", it: p.item, pr: p.n, t: `Review and merge #${p.n}: ${p.t}.`,
+    events: [{ ...at(p.opened), type: "opened" }, ...(p.events || []),
+      ...(p.merged ? [{ ...at(p.merged), type: "merged", by: p.by, t: `Merged #${p.n} into ${p.base}.` }] : []),
+      ...(p.live ? [{ ...at(p.live), type: "live", t: `#${p.n} is on the live site.` }] : [])]
+  }));
+  const threads = [...askThreads, ...prThreads];
+  const closedT = (c) => c.events.some((e) => e.type === "answered" || e.type === "merged");
+  const checks = threads.filter((c) => !closedT(c));
+  const answeredT = threads.filter(closedT);
+  const askedOn = (c) => (c.events.find((e) => e.type === "asked" || e.type === "opened") || {}).d;
+  const whoIn = (list) => [...DATA.people, ...new Set(list.map((c) => c.who).filter((w) => !DATA.people.includes(w)))].filter((w) => list.some((c) => c.who === w));
+  const slug = (w) => "team-" + w.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const ago = (d) => { const n = Math.round((utc(today) - utc(d)) / 864e5); return n <= 0 ? "today" : plural(n, "day", "days") + " ago"; };
+  const count = (s) => prs.filter((p) => p.s === s).length;
+  const merged = prs.filter((p) => ["live", "dev", "devlocal"].includes(p.s));
+  const lastDay = [today, ...items.map((i) => i.last)].sort().pop();
+
+  /* tooltip: one for the page. Text goes in with textContent. */
+  const tip = $("tip");
+  const showTip = (lines, x, y) => {
+    tip.replaceChildren(...lines.map((t, i) => { const e = document.createElement(i ? "span" : "b"); e.textContent = t; return e; }));
+    tip.classList.add("on");
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + "px";
+    tip.style.top = (y + h + 22 > innerHeight ? y - h - 12 : y + 16) + "px";
+  };
+  const hideTip = () => tip.classList.remove("on");
+  const bindTip = (root, sel, linesFor) => {
+    root.addEventListener("pointermove", (e) => { const el = e.target.closest(sel); el ? showTip(linesFor(el), e.clientX, e.clientY) : hideTip(); });
+    root.addEventListener("pointerleave", hideTip);
+    root.addEventListener("focusin", (e) => { const el = e.target.closest(sel); if (!el) return; const r = el.getBoundingClientRect(); showTip(linesFor(el), r.left, r.bottom); });
+    root.addEventListener("focusout", hideTip);
+  };
+
+  /* masthead */
+  $("title").textContent = "Work log";
+  $("meta").textContent = `${long(DATA.since)} to ${long(lastDay)}. Updated ${long(DATA.updated)}. All dates are India time (IST).`;
+
+  /* tiles */
+  const tiles = [
+    { k: "In production", v: count("live"), u: "PRs", href: "#production" },
+    { k: "Merged by the team", v: merged.length, u: "PRs", href: "#work", f: "all" },
+    { k: "In review", v: count("open"), u: "PRs", href: "#work", f: "open" },
+    { k: "To check with the team", v: checks.length, u: "items", href: "#team" }
+  ];
+  $("tiles").innerHTML = tiles.map((t) => `<a class="tile" href="${t.href}"${t.f ? ` data-filter="${t.f}"` : ""}><div class="k">${esc(t.k)}</div><div class="v">${t.v}<span class="u">${esc(t.v === 1 ? t.u.replace(/s$/, "") : t.u)}</span></div></a>`).join("");
+
+  /* what I added */
+  /* Each card folds: closed, it is the number and its label; opened, the facts behind them. */
+  $("value-cards").innerHTML = DATA.value.map((v) => `<details class="card vcard">
+    <summary><span><span class="n">${v.facts.length}</span><span class="lbl">${esc(v.label)}</span></span>${CHEV}</summary>
+    <ul class="facts">${v.facts.map((f) => `<li><span class="ft">${rich(f.t)}</span><a href="#${f.item}" aria-label="Open ${esc(byId[f.item].title)}">${pill(f.pr ? prs.find((p) => p.n === f.pr).s : byId[f.item].status)}</a></li>`).join("")}</ul>
+  </details>`).join("");
+
+  /* timeline */
+  const STAGE_ORDER = [1, 2, 3, 4, 0];
+  $("tl-legend").innerHTML = STAGE_ORDER.map((s) => `<span class="pill"><span class="dot s${s}"></span>${STAGE_NAME[s]}</span>`).join("");
+  (() => {
+    const d0 = monday(DATA.since), d1 = addDays(lastDay, 1);
+    const W = 900, L = 112, R = 6, T = 30, ROW = 15, BAR = 10, GAP = 9, AX = 22;
+    const span = utc(d1) - utc(d0);
+    const x = (d) => L + ((utc(d) - utc(d0)) / span) * (W - L - R);
+    const areas = [];
+    for (const it of [...items].sort((a, b) => a.ws.localeCompare(b.ws) || a.id.localeCompare(b.id))) {
+      let a = areas.find((z) => z.name === it.area);
+      if (!a) areas.push(a = { name: it.area, rows: [] });
+      let r = a.rows.find((row) => row.end < it.ws);
+      if (!r) a.rows.push(r = { end: "", items: [] });
+      r.items.push(it); r.end = it.we;
+    }
+    let y = T, body = "";
+    const bars = [];
+    areas.forEach((a, ai) => {
+      if (ai) body += `<line class="tl-sep" x1="${L - 104}" x2="${W - R}" y1="${y - GAP / 2}" y2="${y - GAP / 2}"/>`;
+      body += `<text class="tl-lane" x="${L - 10}" y="${y + BAR - 1}" text-anchor="end">${esc(a.name)}</text>`;
+      a.rows.forEach((r) => {
+        r.items.forEach((it) => {
+          const x1 = x(it.ws), x2 = x(addDays(it.we, 1)), fill = `var(--stage-${STAGE[it.status]})`;
+          const runs = [];
+          for (const d of it.days) {
+            const r = runs[runs.length - 1];
+            if (r && addDays(r[1], 1) === d) r[1] = d; else runs.push([d, d]);
+          }
+          bars.push(`<g class="tl-bar" tabindex="0" role="button" data-id="${it.id}" aria-label="${esc(it.title)}, ${esc(S[it.status].label)}">
+            <rect x="${x1 - 2}" y="${y - 3}" width="${x2 - x1 + 4}" height="${BAR + 6}" fill="transparent"/>
+            ${runs.length > 1 ? `<line x1="${x1}" x2="${x2}" y1="${y + BAR / 2}" y2="${y + BAR / 2}" stroke="${fill}" stroke-width="1.5" opacity=".55"/>` : ""}
+            ${runs.map(([a, b]) => `<rect class="m" x="${x(a) + 1}" y="${y}" width="${Math.max(x(addDays(b, 1)) - x(a) - 2, 5)}" height="${BAR}" rx="3" fill="${fill}"/>`).join("")}</g>`);
+        });
+        y += ROW;
+      });
+      y += GAP;
+    });
+    const H = y + AX;
+    let grid = "", axis = "";
+    for (let d = d0; d < d1; d = addDays(d, 7)) {
+      grid += `<line class="tl-grid" x1="${x(d)}" x2="${x(d)}" y1="${T - 8}" y2="${y - GAP}"/>`;
+      axis += `<text class="tl-axis" x="${x(d) + 3}" y="${y - GAP + 16}">${day(d)}</text>`;
+    }
+    const live = prs.filter((p) => p.prod).map((p) => p.prod).sort();
+    let marks = "";
+    if (live.length) {
+      const lx = x(live[0]);
+      marks += `<line class="tl-mark" x1="${lx}" x2="${lx}" y1="${T - 12}" y2="${y - GAP}"/>`;
+      marks += `<text class="tl-note" x="${lx - 4}" y="${T - 16}" text-anchor="end">${plural(live.length, "PR", "PRs")} go live, ${day(live[0])}${live[0] !== live[live.length - 1] ? " to " + day(live[live.length - 1]) : ""}</text>`;
+    }
+    const tx = x(addDays(today, 1)) - 1;
+    marks += `<line class="tl-today" x1="${tx}" x2="${tx}" y1="${T - 12}" y2="${y - GAP}"/><text class="tl-note" x="${tx}" y="${T - 16}" text-anchor="end" fill="var(--muted)">Today</text>`;
+    $("tl").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Timeline of the work by product area">${grid}${marks}${body}${bars.join("")}${axis}</svg>`;
+  })();
+  const spanText = (it) => (it.ws === it.we ? day(it.ws) : `${day(it.ws)} to ${day(it.we)}`);
+  bindTip($("tl"), ".tl-bar", (el) => {
+    const it = byId[el.dataset.id];
+    const pr = byBase((it.prs || []).filter((p) => p.s !== "closed"));
+    return [it.title, `${S[it.status].label}. ${it.area}.`, `${plural(it.days.length, "day", "days")} of work, ${spanText(it)}`, ...(pr ? [`PRs: ${pr}`] : [])];
+  });
+  $("tl").addEventListener("click", (e) => { const b = e.target.closest(".tl-bar"); if (b) openItem(b.dataset.id); });
+  $("tl").addEventListener("keydown", (e) => { const b = e.target.closest(".tl-bar"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openItem(b.dataset.id); } });
+
+  /* PRs from open to live */
+  const opened = prs.filter((p) => p.s !== "closed");
+  const live = prs.filter((p) => p.s === "live");
+  const steps = [
+    { k: "Opened", list: opened, s: 2 },
+    { k: "Merged", list: merged, s: 3 },
+    { k: "Live", list: live, s: 4 }
+  ];
+  $("funnel").innerHTML = steps.map((st, i) => `<div class="fl">${st.k}</div>
+    <div class="track" data-i="${i}" tabindex="0"><div class="bar s${st.s}" style="width:${(st.list.length / opened.length) * 82}%"></div><span class="fv">${st.list.length}</span></div>`).join("");
+  const closedN = prs.filter((p) => p.s === "closed").length + DATA.extraClosedPrs.length;
+  $("funnel-note").textContent = `${count("open")} PRs are in review now. I also closed ${closedN} PRs, and moved their work into the PRs above.`;
+  bindTip($("funnel"), ".track", (el) => { const st = steps[+el.dataset.i]; return [`${st.k}: ${st.list.length} PRs`, byBase([...st.list].sort((a, b) => a.n - b.n))]; });
+
+  /* commits each week */
+  const weeksC = Object.entries(DATA.commitsPerWeek).sort();
+  const maxC = Math.max(...weeksC.map(([, n]) => n));
+  const mergedIn = (w) => merged.filter((p) => monday(p.devlocal || p.dev) === w);
+  const liveIn = (w) => live.filter((p) => monday(p.prod) === w);
+  const nowWeek = monday(today);
+  $("weekly").innerHTML = `<div class="cols" style="--n:${weeksC.length}">${weeksC.map(([w, n]) => {
+      const lv = liveIn(w).length;
+      return `<div class="colw" data-w="${w}" tabindex="0">${lv ? `<span class="tag">${lv} live</span>` : ""}<span class="cv">${n}</span><div class="cb" style="height:${Math.max(3, (n / maxC) * 130)}px"></div></div>`;
+    }).join("")}</div>
+    <div class="base"></div>
+    <div class="cols x" style="--n:${weeksC.length}">${weeksC.map(([w]) => `<div>${day(w)}${w === nowWeek ? "<br>so far" : ""}<b>${plural(mergedIn(w).length, "PR", "PRs")}<br>merged</b></div>`).join("")}</div>`;
+  bindTip($("weekly"), ".colw", (el) => {
+    const w = el.dataset.w, m = mergedIn(w), lv = liveIn(w);
+    return [`Week of ${day(w)}: ${DATA.commitsPerWeek[w]} commits`,
+      m.length ? `Merged: ${byBase(m)}` : "No PR merged",
+      ...(lv.length ? [`Live: ${lv.map((p) => "#" + p.n).join(", ")}`] : [])];
+  });
+
+  /* in production */
+  $("prod-rows").innerHTML = live.sort((a, b) => a.prod.localeCompare(b.prod) || a.n - b.n).map((p) => `<tr>
+      <td class="m" data-label="PR"><a href="${prUrl(p.n)}">#${p.n}</a></td>
+      <td data-label="Work"><span>${esc(p.t)}<a class="item-ref" href="#${p.item.id}">${esc(p.item.title)}</a></span></td>
+      <td class="m" data-label="On dev site" data-short="Dev site">${p.dev ? day(p.dev) : "-"}</td>
+      <td class="m" data-label="On live site" data-short="Live site">${day(p.prod)}</td>
+    </tr>`).join("");
+
+  /* check with the team: one row for each person. Open: "wait" items first, then the oldest. */
+  const TYPE = {
+    asked: ["Asked", "plain", 1], opened: ["Opened PR", "plain", 1], followup: ["Follow-up", "plain", 1], changed: ["Changed", "plain", 1],
+    reply: ["Reply", "plain", 0], answered: ["Answered", "ok", 0], merged: ["Merged", "ok", 0], live: ["Live", "ok", 0], done: ["Done after", "accent", 1],
+    error: ["Error", "warn", 0], fixed: ["Fixed", "ok", 1], rule: ["Workflow", "accent", 1]
+  };
+  const actor = (e, c) => (TYPE[e.type][2] ? "Me" : e.type === "live" ? "Team" : e.by || c.who);
+  const evLine = (e, c) => `<li><span class="st ${TYPE[e.type][1]}">${TYPE[e.type][0]}</span><time>${day(e.d)}${e.time ? " " + e.time : ""}</time><span class="by">${esc(actor(e, c))}</span>${e.t ? `<span>${rich(e.t)}</span>` : ""}</li>`;
+  const KIND = { wait: { label: "I wait for this", tone: "warn" }, ask: { label: "Open item", tone: "plain" } };
+  const forPerson = (w) => checks.filter((c) => c.who === w).sort((a, b) => (a.kind === "wait" ? 0 : 1) - (b.kind === "wait" ? 0 : 1) || (askedOn(a) || "9").localeCompare(askedOn(b) || "9") || a.it.id.localeCompare(b.it.id));
+  const doneFor = (w) => answeredT.filter((c) => c.who === w).sort((a, b) => (askedOn(b) || "").localeCompare(askedOn(a) || ""));
+  let teamTab = "open";
+  const renderTeam = () => {
+    $("team-tabs").innerHTML = [["open", "Open", checks.length], ["answered", "Answered", answeredT.length]].map(([k, l, n]) =>
+      `<button type="button" class="chip" data-tab="${k}" aria-pressed="${k === teamTab}">${l}<span class="n">${n}</span></button>`).join("");
+    const open = teamTab === "open";
+    $("people").innerHTML = whoIn(open ? checks : answeredT).map((w) => {
+      const list = open ? forPerson(w) : doneFor(w), waits = list.filter((c) => c.kind === "wait").length;
+      const asked = list.map(askedOn).filter(Boolean).sort(), notAsked = list.length - asked.length;
+      const head = open
+        ? `<span class="cnt">${plural(list.length, "item", "items")}</span>${waits ? `<span class="st warn">${waits} ${waits === 1 ? "blocks" : "block"} my work</span>` : ""}${asked.length ? `<span class="cnt">Oldest: ${ago(asked[0])}</span>` : ""}${notAsked ? `<span class="cnt">${notAsked} not asked yet</span>` : ""}`
+        : `<span class="cnt">${plural(list.length, "item", "items")} answered or merged</span>`;
+      return `<div class="person" id="${slug(w)}">
+        <details><summary>${CHEV}<span class="who">${esc(w)}</span>${head}</summary>
+        <ul class="checks">${list.map((c) => {
+          const a = askedOn(c);
+          return `<li>
+          <span class="t">${open ? `<span class="st ${KIND[c.kind].tone}">${KIND[c.kind].label}</span>` : ""}${rich(c.t)}</span>
+          <span class="about">For <a href="#${c.it.id}">${esc(c.it.title)}</a> &middot; ${esc(S[c.it.status].label)}</span>
+          <span class="when">${a ? `Asked ${day(a)}, ${ago(a)}` : "Not asked yet"}</span>
+          ${c.events.length > 1 || !open ? `<ol class="evs">${c.events.map((e) => evLine(e, c)).join("")}</ol>` : ""}
+        </li>`; }).join("")}</ul></details>
+        ${open ? `<button class="btn" type="button" data-who="${esc(w)}">Copy for ${esc(w)}</button>` : ""}
+      </div>`;
+    }).join("") || `<p class="empty">Nothing here.</p>`;
+  };
+  $("team-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { teamTab = b.dataset.tab; renderTeam(); } });
+  renderTeam();
+
+  /* errors and fixes */
+  const ES = DATA.errorStates;
+  const errs = DATA.errors || [], rules = DATA.rules || [];
+  const stamp = (x) => utc(x.d).getTime() + (x.time ? (+x.time.slice(0, 2) * 60 + +x.time.slice(3)) * 6e4 : 0);
+  const span = (ms) => { const h = Math.round(ms / 36e5); return h < 1 ? "less than 1 hour" : h < 24 ? plural(h, "hour", "hours") : plural(Math.round(h / 24), "day", "days"); };
+  const timeToFix = (e) => {
+    if (e.fixed) {
+      if (e.fixed.time && e.reported.time) return span(stamp(e.fixed) - stamp(e.reported));
+      const days = Math.round((utc(e.fixed.d) - utc(e.reported.d)) / 864e5);
+      return days <= 0 ? "the same day" : plural(days, "day", "days");
+    }
+    const days = Math.round((utc(today) - utc(e.reported.d)) / 864e5);
+    return days <= 0 ? "Not fixed yet. Reported today." : `Not fixed yet. Open for ${plural(days, "day", "days")}.`;
+  };
+  const when = (x) => `${day(x.d)}${x.time ? " " + x.time : ""}`;
+  $("err-cnt").textContent = `${plural(errs.length, "error", "errors")} reported, ${errs.filter((e) => e.state === "fixed").length} fixed`;
+  $("err-list").innerHTML = errs.map((e) => `<article class="err" id="${e.id}">
+    <div class="err-top"><span class="id">${e.id}</span><h3>${esc(e.title)}</h3><span class="st ${ES[e.state].tone}">${esc(ES[e.state].label)}</span>
+      <span class="prs">${e.prs.map((n) => `<a href="${prUrl(n)}">#${n}</a>`).join("")}</span></div>
+    <dl>
+      <dt>Reported</dt><dd>${when(e.reported)}, by ${esc(e.reported.by)}</dd>
+      <dt>Screen</dt><dd>${esc(e.screen)}</dd>
+      <dt>Cause</dt><dd>${rich(e.cause)}</dd>
+      <dt>Fixed</dt><dd>${e.fixed ? `${when(e.fixed)}${e.fixed.pr ? ` in <a href="${prUrl(e.fixed.pr)}">#${e.fixed.pr}</a>` : ""}. ${rich(e.fixed.t || "")}` : "Not yet"}</dd>
+      <dt>Time to fix</dt><dd>${timeToFix(e)}</dd>
+      <dt>Work item</dt><dd><a href="#${e.item}">${esc(byId[e.item].title)}</a></dd>
+      ${e.rule ? `<dt>Workflow</dt><dd><a href="#${e.rule}">${e.rule}</a>: ${esc((rules.find((r) => r.id === e.rule) || {}).title || "")}</dd>` : ""}
+    </dl>
+  </article>`).join("") || `<p class="empty">No errors reported.</p>`;
+  $("rule-list").innerHTML = rules.map((r) => `<article class="err rule" id="${r.id}">
+    <div class="err-top"><span class="id">${r.id}</span><h3>${esc(r.title)}</h3><span class="st accent">${when(r)}</span></div>
+    <dl><dt>Where</dt><dd>${esc(r.where)}</dd><dt>Came from</dt><dd>${r.from.map((x) => `<a href="#${x}">${x}</a>`).join(", ")}</dd></dl>
+    <ol>${r.points.map((x) => `<li>${rich(x)}</li>`).join("")}</ol>
+  </article>`).join("");
+
+  /* team timeline: all events of all threads, by day. An event without a time keeps its place in its thread. */
+  const ref = (c) => (c.ref || (c.pr ? "#" + c.pr : (c.t.match(/\(((?:BE|ONB|APP|CFG)-\d+)\)/) || [])[1]));
+  let flat = threads.flatMap((c, ti) => {
+    let lastDay = "", lastTime = "00:00";
+    return c.events.map((e, ei) => {
+      if (e.d !== lastDay) { lastDay = e.d; lastTime = "00:00"; }
+      if (e.time) lastTime = e.time;
+      return { e, c, key: `${e.d} ${lastTime} ${String(ti).padStart(3, "0")} ${String(ei).padStart(2, "0")}` };
+    });
+  });
+  /* errors and workflow changes are steps with the team too */
+  const errItem = { id: "errors", title: "Errors and fixes" };
+  (DATA.errors || []).forEach((e, i) => {
+    const c = { who: e.reported.by, it: byId[e.item], t: e.title, ref: e.id };
+    flat.push({ e: { d: e.reported.d, time: e.reported.time, type: "error", by: e.reported.by, t: `${e.title} (${e.id})` }, c, key: `${e.reported.d} ${e.reported.time || "00:00"} 9${String(i).padStart(2, "0")} 00` });
+    if (e.fixed) flat.push({ e: { d: e.fixed.d, time: e.fixed.time, type: "fixed", t: `${e.title} (${e.id})` }, c, key: `${e.fixed.d} ${e.fixed.time || "23:59"} 9${String(i).padStart(2, "0")} 01` });
+  });
+  (DATA.rules || []).forEach((r, i) => flat.push({ e: { d: r.d, time: r.time, type: "rule", t: `${r.title} (${r.id})` }, c: { who: "Me", it: errItem, t: r.title, ref: r.id }, key: `${r.d} ${r.time || "23:59"} 8${String(i).padStart(2, "0")} 00` }));
+  flat.sort((a, b) => b.key.localeCompare(a.key));
+  let ttWho = "all";
+  const rowText = (g) => {
+    const { e, c } = g[0];
+    if (g.length > 1) return `${TYPE[e.type][0]}: ${g.map((x) => ref(x.c)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(", ")}`;
+    if (e.type === "opened") return `#${c.pr} ${c.t.replace(/^Review and merge #\d+: /, "")}`;
+    if (e.type === "asked") return c.t;
+    return (e.t || c.t) + (ref(c) && !(e.t || "").includes(ref(c)) ? ` (${ref(c)})` : "");
+  };
+  const renderTT = () => {
+    const ppl = whoIn([...threads.filter((c) => c.events.length), ...(DATA.errors || []).map((e) => ({ who: e.reported.by }))]);
+    $("tt-filter").innerHTML = ["all", ...ppl].map((w) => `<button type="button" class="chip" data-who-f="${esc(w)}" aria-pressed="${w === ttWho}">${w === "all" ? "All" : esc(w)}</button>`).join("");
+    const list = flat.filter((x) => ttWho === "all" || x.c.who === ttWho);
+    /* one row for the same step, by the same person, at the same time: "Live: #101, #103" */
+    const rows = [];
+    for (const x of list) {
+      const r = rows[rows.length - 1], y = r && r[0];
+      if (y && y.e.d === x.e.d && y.e.type === x.e.type && actor(y.e, y.c) === actor(x.e, x.c) && (y.e.time || "") === (x.e.time || "") && ref(y.c) && ref(x.c) && !["done", "answered", "reply", "error", "fixed", "rule"].includes(x.e.type)) r.push(x);
+      else rows.push([x]);
+    }
+    const weeks = [];
+    for (const g of rows) {
+      const w = monday(g[0].e.d);
+      if (!weeks.length || weeks[weeks.length - 1].w !== w) weeks.push({ w, rows: [] });
+      weeks[weeks.length - 1].rows.push(g);
+    }
+    $("tt").innerHTML = weeks.map((wk, i) => {
+      let dayNow = "", body = "";
+      for (const g of wk.rows) {
+        const { e, c } = g[0];
+        if (e.d !== dayNow) { dayNow = e.d; body += `<div class="tt-day">${day(e.d)}</div>`; }
+        body += `<div class="tt-row"><time>${e.time || ""}</time><span><span class="st ${TYPE[e.type][1]}">${TYPE[e.type][0]}</span></span><span class="p">${esc(actor(e, c))}</span><span class="x">${rich(rowText(g))}${new Set(g.map((x) => x.c.it.id)).size === 1 ? ` <a href="#${c.it.id}">${esc(c.it.title)}</a>` : ""}</span></div>`;
+      }
+      return `<details class="tt-week"${i === 0 ? " open" : ""}><summary>${CHEV}<h3>Week of ${day(wk.w)}</h3><span class="cnt">${plural(wk.rows.length, "step", "steps")}</span></summary>${body}</details>`;
+    }).join("") || `<p class="empty">No steps for this person.</p>`;
+  };
+  $("tt-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-who-f]"); if (b) { ttWho = b.dataset.whoF; renderTT(); } });
+  renderTT();
+
+  /* all work */
+  let filter = "all";
+  let query = "";
+  const counts = Object.fromEntries(ORDER.map((k) => [k, items.filter((i) => i.status === k).length]));
+  const renderChips = () => {
+    const keys = ["all", ...ORDER.filter((k) => counts[k])];
+    $("chips").innerHTML = keys.map((k) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === filter}">${k === "all" ? "All" : `<span class="dot s${STAGE[k]}"></span>${esc(title(S[k].label))}`}<span class="n">${k === "all" ? items.length : counts[k]}</span></button>`).join("");
+  };
+  const haystack = (it) => [it.id, it.title, it.area, it.summary, it.branch, it.where, ...(it.prs || []).map((p) => "#" + p.n + " " + p.t), ...it.log.map((l) => l.t), ...(it.asks || []).map((a) => a.who + " " + a.t), ...(it.ui || []), ...(it.ux || [])].join(" ").toLowerCase();
+  const visible = () => items.filter((it) => (filter === "all" || it.status === filter) && (!query || haystack(it).includes(query)));
+  const itemHtml = (it) => {
+    const open = (it.prs || []).filter((p) => p.s !== "closed");
+    const waitsOn = [...new Set((it.asks || []).filter((a) => a.kind === "wait").map((a) => a.who))];
+    const kv = [];
+    if (it.prs) kv.push(`<li><span class="k2">PRs</span><span class="prs">${it.prs.map((p) => `<span><a href="${prUrl(p.n)}">#${p.n}</a> ${pill(p.s)} <span class="pw">${esc(prWhere(p))}</span></span>`).join("")}</span></li>`);
+    if (it.links) kv.push(`<li><span class="k2">Links</span>${it.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(", ")}</li>`);
+    if (it.next) kv.push(`<li><span class="k2">Next</span>${rich(it.next)}</li>`);
+    if (it.asks) kv.push(`<li><span class="k2">Check with</span>${[...new Set(it.asks.map((a) => a.who))].map((w) => `<a href="#${slug(w)}">${esc(w)}</a>`).join(", ")}</li>`);
+    const tech = [it.branch && "Branch: " + it.branch, it.where && "Files: " + it.where, it.size && "Size: " + it.size].filter(Boolean).join(" · ");
+    return `<details class="row" id="${it.id}">
+      <summary>${CHEV}<span class="pillcell">${pill(it.status)}</span>
+        <span class="main"><span class="ttl">${esc(it.title)}</span><span class="sub2">${esc(it.area)} &middot; ${it.first === it.last ? day(it.first) : `${day(it.first)} to ${day(it.last)}`}</span></span>
+        <span class="right">${waitsOn.map((w) => `<span class="st warn">Waits on ${esc(w)}</span>`).join("")}${esc(byBase(open))}</span>
+      </summary>
+      <div class="inner">
+        <p>${rich(it.summary)}</p>
+        ${it.ui || it.ux ? `<div class="split">
+          <div><h4><span class="k ui">UI</span>What looks different</h4><ul>${(it.ui || []).map((x) => `<li>${rich(x)}</li>`).join("")}</ul></div>
+          <div><h4><span class="k ux">UX</span>What works better</h4><ul>${(it.ux || []).map((x) => `<li>${rich(x)}</li>`).join("")}</ul></div>
+        </div>` : ""}
+        <ul class="kv">${kv.join("")}</ul>
+        <span class="k2">Steps</span>
+        <ul class="log">${it.log.map((l) => `<li${l.by ? ' class="team"' : ""}><time datetime="${l.d}">${day(l.d)}</time>${rich(l.t)}</li>`).join("")}</ul>
+        ${tech ? `<p class="tech">${esc(tech)}</p>` : ""}
+      </div>
+    </details>`;
+  };
+  const renderItems = () => {
+    const list = visible();
+    $("items").innerHTML = list.length ? list.map(itemHtml).join("") : `<p class="empty">No work matches this filter.</p>`;
+  };
+  const setFilter = (k) => { filter = k; query = ""; $("q").value = ""; renderChips(); renderItems(); };
+  $("chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) setFilter(b.dataset.k); });
+  $("q").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderItems(); });
+  $("tiles").addEventListener("click", (e) => { const t = e.target.closest("[data-filter]"); if (t) setFilter(t.dataset.filter); });
+
+  /* open one work item: clear a filter that hides it, open it, and show it */
+  function openItem(id) {
+    if (!byId[id]) return;
+    showView("log");
+    if (!document.getElementById(id)) setFilter("all");
+    const el = document.getElementById(id);
+    el.open = true;
+    el.scrollIntoView({ block: "start" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  }
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    if (window.__docsRoute && window.__docsRoute(id)) return;
+    if (id === "flows" || (el && el.closest("#view-flows"))) { showView("flows"); if (el && id !== "flows") el.scrollIntoView(); return; }
+    if (id === "compare" || (el && el.closest("#view-compare"))) { showView("compare"); if (el && id !== "compare") el.scrollIntoView(); return; }
+    if (id === "modules" || (el && el.closest("#view-modules"))) { showView("modules"); if (el && id !== "modules") el.scrollIntoView(); return; }
+    if (byId[id]) { openItem(id); return; }
+    if (el && el.closest("#view-log")) showView("log");
+    if (id.startsWith("team-") && el && el.querySelector("details")) el.querySelector("details").open = true;
+  };
+  window.addEventListener("hashchange", fromHash);
+
+  /* week by week */
+  const lines = items.flatMap((it) => it.log.map((l) => ({ ...l, it }))).sort((a, b) => b.d.localeCompare(a.d) || a.it.id.localeCompare(b.it.id));
+  const weeks = [];
+  for (const l of lines) {
+    const w = monday(l.d);
+    if (!weeks.length || weeks[weeks.length - 1].w !== w) weeks.push({ w, lines: [] });
+    weeks[weeks.length - 1].lines.push(l);
+  }
+  $("weeks-cnt").textContent = plural(weeks.length, "week", "weeks");
+  $("week-list").innerHTML = weeks.map((wk, i) => `<div class="week">
+    <div class="week-head"><h3>Week of ${day(wk.w)}<span class="n">${plural(wk.lines.length, "line", "lines")}</span></h3>
+      <button class="btn" type="button" data-week="${i}">Copy Week</button></div>
+    <ul class="lines">${wk.lines.map((l) => `<li${l.by ? ' class="team"' : ""}><time datetime="${l.d}">${day(l.d)}</time><span class="area"><a href="#${l.it.id}">${esc(l.it.area)}</a></span><span class="t">${rich(l.t)}</span></li>`).join("")}</ul>
+  </div>`).join("");
+
+  /* status legend */
+  $("legend").innerHTML = ORDER.map((k) => `<tr><td>${pill(k)}</td><td>${esc(S[k].note)}</td></tr>`).join("");
+
+  /* copy as plain text, for a message */
+  const prText = (it) => byBase((it.prs || []).filter((p) => p.s !== "closed"));
+  const listText = () => {
+    const head = `Work since ${long(DATA.since)}` + (filter === "all" ? "" : ` (${S[filter].label})`) + `, updated ${long(DATA.updated)}`;
+    return [head, ...visible().map((it) => { const pr = prText(it); return `- ${it.title}${pr ? " (" + pr + ")" : ""}: ${S[it.status].label}. ${it.summary}` + (it.ui ? `\n  UI: ${it.ui.join(" ")}` : "") + (it.ux ? `\n  UX: ${it.ux.join(" ")}` : "") + (it.next ? `\n  Next: ${it.next}` : ""); })].join("\n");
+  };
+  const personText = (w) => [`Open items for ${w}, ${long(today)}:`, ...forPerson(w).map((c, i) => `${i + 1}. ${c.it.title}: ${c.t}${askedOn(c) ? ` I asked on ${day(askedOn(c))}.` : ""}`)].join("\n");
+  const weekText = (wk) => [`Week of ${long(wk.w)}`, ...wk.lines.slice().reverse().map((l) => `- ${day(l.d)}, ${l.it.area}: ${l.t}`)].join("\n");
+  const copy = async (text, btn) => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    const label = btn.textContent;
+    btn.textContent = ok ? "Copied" : "Copy Failed";
+    btn.classList.toggle("done", ok);
+    $("live").textContent = ok ? "Copied to the clipboard." : "The copy failed.";
+    setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1600);
+  };
+  $("copy-list").addEventListener("click", (e) => copy(listText(), e.currentTarget));
+  $("people").addEventListener("click", (e) => { const b = e.target.closest("[data-who]"); if (b) copy(personText(b.dataset.who), b); });
+  $("week-list").addEventListener("click", (e) => { const b = e.target.closest("[data-week]"); if (b) copy(weekText(weeks[+b.dataset.week]), b); });
+
+  /* theme: System follows the computer; Light and Dark stay in this browser */
+  const setTheme = (t) => {
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+  };
+  let theme = "system";
+  try { theme = localStorage.getItem("worklog-theme") || "system"; } catch (e) {}
+  setTheme(theme);
+  document.querySelector(".theme").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-set]");
+    if (!b) return;
+    setTheme(b.dataset.themeSet);
+    try { localStorage.setItem("worklog-theme", b.dataset.themeSet); } catch (err) {}
+  });
+
+  /* views: Work Log, UI/UX by Module and Before and After; the last one opened is kept in this browser */
+  const showView = (v) => {
+    document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+    $("view-log").hidden = v !== "log";
+    $("view-modules").hidden = v !== "modules";
+    $("view-compare").hidden = v !== "compare";
+    $("view-flows").hidden = v !== "flows";
+    $("view-pr").hidden = v !== "pr";
+    $("view-docs").hidden = v !== "docs";
+    try { localStorage.setItem("worklog-view", v); } catch (e) {}
+  };
+  window.__showView = showView;
+  document.querySelector(".viewtabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view]");
+    if (b) { showView(b.dataset.view); window.scrollTo({ top: 0 }); }
+  });
+  let view = "log";
+  try { const saved = localStorage.getItem("worklog-view"); view = saved === "modules" || saved === "compare" || saved === "flows" || saved === "pr" || saved === "docs" ? saved : "log"; } catch (e) {}
+  showView(view);
+
+  /* UI/UX by Module: "Not merged yet", built from the work items so it never falls behind the Work Log */
+  (() => {
+    const ORDER = ["open", "pushed", "parked", "progress"];
+    const REPO = "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE";
+    const pending = items.filter((it) => ORDER.includes(it.status))
+      .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || b.last.localeCompare(a.last));
+    const list = (k, head, lines) => `<div><h4><span class="k ${k}">${k.toUpperCase()}</span>${head}</h4><ul>${lines.map((l) => `<li>${rich(l)}</li>`).join("")}</ul></div>`;
+    $("mv-pending-n").textContent = plural(pending.length, "piece of work", "pieces of work");
+    $("mv-pending").innerHTML = pending.map((it) => {
+      const open = (it.prs || []).filter((p) => p.s === "open");
+      const chips = open.length
+        ? open.map((p) => `<a class="pr dev" href="${REPO}/pull/${p.n}">#${p.n} <i>in review</i></a>`).join("")
+        : `<span class="pr html">${esc(S[it.status].label)}</span>`;
+      const ui = it.ui || [], ux = it.ux || [];
+      const body = ui.length || ux.length
+        ? `<div class="split">${ui.length ? list("ui", "What looks different", ui) : ""}${ux.length ? list("ux", "What works better", ux) : ""}</div>`
+        : `<p class="area">${rich(it.summary || "")}</p>`;
+      return `<article class="mod">
+        <div><h3><a href="#${it.id}">${esc(it.title)}</a></h3><p class="area">${esc(it.area)}${it.branch ? ` · <code>${esc(it.branch)}</code>` : ""}${it.size ? ` · ${esc(it.size)}` : ""}</p></div>
+        <div class="prs">${chips}</div>
+        ${body}
+      </article>`;
+    }).join("");
+  })();
+
+  /* UI/UX by Module: Copy as Text reads the lists from the tab */
+  (() => {
+    const root = $("view-modules");
+    const clean = (el) => el.textContent.replace(/\s+/g, " ").trim();
+    const build = () => {
+      const out = [clean(root.querySelector("h1")) + ". " + clean(root.querySelector(".meta")), ""];
+      root.querySelectorAll("section[id]").forEach((sec) => {
+        const h2 = sec.querySelector("h2"), n = h2.querySelector(".n");
+        out.push(h2.firstChild.textContent.trim() + (n ? ": " + clean(n) : ""));
+        sec.querySelectorAll(".mod").forEach((m) => {
+          out.push(`- ${clean(m.querySelector("h3"))} (${[...m.querySelectorAll(".pr")].map(clean).join(", ")})`);
+          m.querySelectorAll(".split > div").forEach((col) => out.push(`  ${col.querySelector(".k").textContent}: ` + [...col.querySelectorAll("li")].map(clean).join(" ")));
+        });
+        sec.querySelectorAll(".none li, .none:not(:has(li))").forEach((x) => out.push("- " + clean(x)));
+        out.push("");
+      });
+      return out.join("\n").trim();
+    };
+    const btn = $("mv-copy"), msg = $("mv-copied");
+    btn.addEventListener("click", async () => {
+      await copy(build(), btn);
+      msg.textContent = btn.classList.contains("done") ? "The list is on the clipboard." : "Select the text on the page to copy it.";
+    });
+  })();
+
+  renderChips(); renderItems(); fromHash();
+})();

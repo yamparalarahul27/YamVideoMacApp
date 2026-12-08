@@ -1,0 +1,993 @@
+
+{
+  "updated": "2026-10-22",
+  "since": "2026-09-08",
+  "repos": {"fe": "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE", "design": "https://github.com/yamparalarahul27/SimplifyingLearn"},
+  "people": ["Avinash", "Nitin", "Sid", "Sadia", "Manas", "Manila", "Dev team", "Backend", "ET team"],
+  "statuses": {
+    "live": {"label": "In production", "tone": "ok", "note": "Users see it on the live site, prod.simplifyingskills.com. The dev site has it too."},
+    "dev": {"label": "On the dev site", "tone": "accent", "note": "The team sees it on dev.simplifyingskills.com. It is not on the live site yet."},
+    "devlocal": {"label": "On dev-local", "tone": "accent", "note": "It is in dev-local, a team branch. No site shows it. It goes to the dev site when the team merges dev-local into dev."},
+    "open": {"label": "In review", "tone": "warn", "note": "The PR is open and ready to merge. It waits for a review."},
+    "pushed": {"label": "On GitHub, no PR", "tone": "plain", "note": "The work is saved on GitHub. I did not open a PR yet."},
+    "parked": {"label": "Parked", "tone": "plain", "note": "Kept for later on its own branch on GitHub, with no PR, by my choice. It changes no screen."},
+    "progress": {"label": "In progress", "tone": "warn", "note": "I started this work. Nothing is on GitHub yet."},
+    "design": {"label": "My design files", "tone": "plain", "note": "Research, reports and test designs in my own repo. They are not part of the product."},
+    "closed": {"label": "Closed, moved", "tone": "plain", "note": "I closed the PR without a merge. Another PR has the work now."}
+  },
+  "errorStates": {
+    "open": {"label": "Cause not found", "tone": "plain"},
+    "waiting": {"label": "Waits for details", "tone": "plain"},
+    "fixing": {"label": "Fix in progress", "tone": "warn"},
+    "fixed": {"label": "Fixed", "tone": "ok"}
+  },
+  "errors": [
+    {"id": "ERR-01", "title": "Two scroll bars in the HPC activity editor", "screen": "Super Admin: Content Hub, the HPC activity editor (Activity Content). The Activity Library preview had the same problem.", "item": "WL-22", "prs": [173, 191], "state": "fixed", "reported": {"d": "2026-10-16", "by": "Sid"}, "cause": "A hidden file input in the upload box of the editor sat about 1,660px down the page, so the window scrolled too. It came from #173. The Activity Library preview had a second cause: #191 shows every bar, and the page behind the preview kept its bar.", "rule": "R-01", "fixed": {"d": "2026-10-16", "time": "15:16", "pr": 210, "t": "Priyanshu merged #210 into dev-local on 17 Oct at 15:49."}},
+    {"id": "ERR-02", "title": "White screen on a document upload", "screen": "Super Admin: Content Hub, the HPC activity editor, the Document drop area", "item": "WL-22", "prs": [173], "state": "fixed", "reported": {"d": "2026-10-16", "by": "Sid"}, "cause": "The same hidden file input. A click focused it, and the window scrolled 895px, so the app moved out of view. There was no JavaScript error.", "rule": "R-01", "fixed": {"d": "2026-10-16", "time": "15:16", "pr": 210, "t": "Priyanshu merged #210 into dev-local on 17 Oct at 15:49."}},
+    {"id": "ERR-03", "title": "4 console errors on Back from course edit", "screen": "Content Hub: course edit", "item": "WL-15", "prs": [173], "state": "waiting", "reported": {"d": "2026-10-16", "by": "Sadia"}, "cause": "Not known yet. #173 changed the course edit screen. I listed the likely causes, for example failed requests and duplicate keys on the course page. I wait for the errors to confirm one.", "rule": "R-01"}
+  ],
+  "rules": [
+    {"id": "R-01", "d": "2026-10-16", "time": "14:33", "title": "Critical rules: preserve existing backend and routing", "where": "CLAUDE.md, the first section. Committed on 16 Oct at 14:48 (9406b5f4).", "from": ["ERR-01", "ERR-02", "ERR-03"], "points": ["Do not remove or replace an API call, a route, auth, middleware or business logic without my approval.", "Do not replace a real API with mock data or hardcoded data.", "Before a change, find the page, its components, its API calls and its routes.", "For a UI task, change only the presentation.", "After a change, read the full diff. Check that no API call, route or handler is gone, and run the type and lint checks.", "If a change can affect existing behaviour, ask first. Do not guess."]}
+  ],
+  "extraClosedPrs": [91, 93, 94, 95, 96, 97, 98, 99, 100],
+  "commitsPerWeek": {"2026-09-07": 32, "2026-09-14": 155, "2026-09-21": 173, "2026-09-28": 126, "2026-10-05": 59, "2026-10-12": 117, "2026-10-19": 40},
+  "value": [
+    {"label": "bugs fixed in team code", "facts": [
+      {"t": "Certificate page: a student name could run as code (an XSS risk).", "item": "WL-18"},
+      {"t": "Interviews tab: names in the code did not exist, so saves and offers failed.", "item": "WL-18"},
+      {"t": "Candidate pipeline: round results never loaded, because of a missing import.", "item": "WL-18"},
+      {"t": "Candidate stages: the type picker gave an error, so no stage was added.", "item": "WL-18"},
+      {"t": "Drives: delete asked two times, and proctoring showed success after a failure.", "item": "WL-18"},
+      {"t": "Content Hub: four icons were not imported.", "item": "WL-15", "pr": 173},
+      {"t": "Scroll bars did not show on a Mac in Chrome.", "item": "WL-19"},
+      {"t": "Governance: the setup guide counted clicks, not real records.", "item": "WL-03"},
+      {"t": "Onboarding Center: the teacher search crashed the list.", "item": "WL-20"},
+        {"t": "Student portal header: 528 px wide on a 375 px phone, so the page scrolled sideways.", "item": "WL-26"},
+        {"t": "Student job page: the job description was 2,385 px wide and ran under the Apply card.", "item": "WL-26"},
+        {"t": "Apply page: on a wide screen the page shrank to 509 px.", "item": "WL-26"},
+        {"t": "Mock drive progress: two step labels ran into each other.", "item": "WL-26"},
+        {"t": "Coding test room: on a phone, Submit Exam and the timer were off the screen.", "item": "WL-26"},
+        {"t": "Coding test room: the difficulty badge had no colour, so it was hard to read.", "item": "WL-26"}
+    ]},
+    {"label": "screens changed from sample data to real data", "facts": [
+      {"t": "Placement readiness: no invented roll numbers, and no fixed AI text.", "item": "WL-18"},
+      {"t": "AI interview review: a keyword estimate does not show as an AI score.", "item": "WL-18"},
+      {"t": "Content Hub courses: no fake board and no fake course code.", "item": "WL-15", "pr": 173},
+      {"t": "Content Hub Academic tab: no dummy University or College data.", "item": "WL-15", "pr": 173},
+      {"t": "Teacher reports: real CSV downloads, no sample lists.", "item": "WL-17"},
+      {"t": "Teacher dashboard: real attendance, not fixed sample numbers.", "item": "WL-17", "pr": 186},
+      {"t": "School admin dashboard: every number is live data.", "item": "WL-16"},
+      {"t": "Institute onboarding: no made-up IDs or password. An empty value says Not returned.", "item": "WL-20"}
+    ]},
+    {"label": "setup flows with a next step on every screen", "facts": [
+      {"t": "Governance: the setup guide shows the real progress.", "item": "WL-03"},
+      {"t": "Programme and blueprint: one flow from the programme to publish.", "item": "WL-09"},
+      {"t": "Curriculum: years, semesters, the Semester Builder, then publish.", "item": "WL-09"},
+      {"t": "Outcomes: Save & Next through all six steps.", "item": "WL-12"},
+      {"t": "Operations: each step links to the next step.", "item": "WL-13"}
+    ]}
+  ],
+  "items": [
+    {
+      "id": "WL-01",
+      "title": "Governance research",
+      "area": "Research",
+      "status": "design",
+      "links": [
+        {"label": "SimplifyingLearn PR #4", "href": "https://github.com/yamparalarahul27/SimplifyingLearn/pull/4"}
+      ],
+      "where": "docs/governance-teardown.html, governance-findings.html, framework-register.html, framework-ux.html",
+      "summary": "I studied the governance screens on the dev site. I wrote down how they work, what is wrong and how to fix it. The result is four HTML documents.",
+      "log": [
+        {"d": "2026-09-09", "t": "I checked the governance screens on the dev site, without a change to the data. I wrote a report on how the screens work, and a list of problems."},
+        {"d": "2026-09-09", "t": "I wrote down the design rules for the project. Every screen must work on a phone. No value is fixed in the code. A super admin can change the settings."},
+        {"d": "2026-09-10", "t": "I wrote a proposal for one list of all frameworks, and a study of the six main tasks. I saved the research in my design repo."}
+      ]
+    },
+    {
+      "id": "WL-02",
+      "title": "Governance test design",
+      "area": "Test design",
+      "status": "design",
+      "branch": "feat/governance-console",
+      "summary": "I built the governance screens in my own test app, with realistic sample data. I used it to find the flow gaps and design the setup guide, before I built the screens in the product.",
+      "log": [
+        {"d": "2026-09-10", "t": "I built the governance screens with realistic sample data. I added a login screen and a clear 404 page."},
+        {"d": "2026-09-10", "t": "I added a sidebar that opens when the pointer moves over it, a governance menu, and new checkbox, radio and date fields."},
+        {"d": "2026-09-11", "t": "I joined the data of all governance screens, and closed five flow gaps. I added a setup guide that leads the user to the next step."},
+        {"d": "2026-09-11", "t": "The governance tables show as cards on a phone. The user defines a framework and its regulators in one side panel."},
+        {"d": "2026-09-12", "t": "The user makes a calendar and its events in one place. A framework can start from the regulators of the institute. The setup guide has a clear end."},
+        {"d": "2026-09-13", "t": "Every governance form opens from the right. The user can open a published framework from the list."},
+        {"d": "2026-09-14", "t": "A framework has its own page, not a panel on top of the list."}
+      ]
+    },
+    {
+      "id": "WL-03",
+      "title": "Governance screens in the product",
+      "area": "Governance",
+      "status": "live",
+      "prs": [
+        {"n": 101, "t": "Governance screens and the academic menu", "s": "live", "base": "dev", "dev": "2026-09-16", "prod": "2026-10-08", "opened": "2026-09-16 00:46", "merged": "2026-09-16 12:12", "by": "Nitin", "live": "2026-10-08 02:43"}
+      ],
+      "branch": "feat/governance-complete",
+      "size": "84 files, +8,754 / −1,296",
+      "summary": "I moved the new governance design into the product. This covers frameworks, regulators, sessions, calendars, the NCrF ladder and credit policy. Each screen shows a full list. Forms open in a side panel. The setup guide shows the real progress.",
+      "ui": [
+        "All governance screens use the new design system.",
+        "Create and edit forms open in a side panel beside the list, not in a pop-up on top of it.",
+        "Module and page switchers in the top bar, and a search (Ctrl+K) over all academic screens."
+      ],
+      "ux": [
+        "The setup guide reads the real records. Before, it counted clicked links and said \"Step 5 of 7\" with nothing created.",
+        "A framework and its regulators are set in one step, not on two screens.",
+        "Each framework has its own page, so the user can share a link to it."
+      ],
+      "log": [
+        {"d": "2026-09-15", "t": "I opened the work as nine small PRs (#91, #93 to #100)."},
+        {"d": "2026-09-15", "t": "I joined the nine PRs into one PR, #101, so that the team reviews it one time. I closed the nine small PRs."},
+        {"d": "2026-09-16", "t": "The team merged #101 into dev.", "by": "team"},
+        {"d": "2026-10-08", "t": "The work is on the live site. The team merged dev into main.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-04",
+      "title": "Curriculum screens",
+      "area": "Curriculum",
+      "status": "live",
+      "prs": [
+        {"n": 103, "t": "Curriculum screens and the academic menu", "s": "live", "base": "dev", "dev": "2026-09-16", "prod": "2026-10-08", "opened": "2026-09-16 14:30", "merged": "2026-09-16 17:56", "by": "Nitin", "live": "2026-10-08 02:43"}
+      ],
+      "branch": "feat/academic-curriculum",
+      "size": "472 files, +7,853 / −7,011",
+      "summary": "I moved nine curriculum screens to the standard components. The screens are the hub, Course Categories, Course Library, Curriculums, Academic Years, Semesters, the Semester Builder, Prerequisites and Co-requisites. I also changed the academic menu.",
+      "ui": [
+        "Nine curriculum screens use the standard toolbar, search, filters, side panels and confirm dialogs.",
+        "On a phone, the lists show as cards.",
+        "A filter that showed as a long stretched pill is now a normal dropdown."
+      ],
+      "ux": [
+        "The academic menu stops at the module. The screens of a module are tabs on its page, not three levels deep in the sidebar.",
+        "An empty list says \"nothing yet\" or \"nothing matches\", so the user knows which one it is.",
+        "A failed load shows an error. Before, it showed as an empty library."
+      ],
+      "log": [
+        {"d": "2026-09-16", "t": "I opened #103. The team merged it into dev on the same day."},
+        {"d": "2026-10-08", "t": "The work is on the live site.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-05",
+      "title": "School governance and the Scheduler",
+      "area": "Governance",
+      "status": "closed",
+      "prs": [
+        {"n": 109, "t": "School governance and the Scheduler", "s": "closed", "base": "dev"}
+      ],
+      "branch": "feat/school-ui",
+      "size": "58 commits, 153 files",
+      "summary": "I moved the school governance screens to the standard components, and I rebuilt the Scheduler. I closed this PR. The governance work went into #128 and #129. The Scheduler did not merge, and it is only on this branch.",
+      "log": [
+        {"d": "2026-09-17", "t": "I opened #109. The Scheduler has its own item in the sidebar. An admin archives a framework now, and cannot delete it. A save error shows next to its field."},
+        {"d": "2026-09-22", "t": "I closed #109. Almost all of its work was already in the new university governance branch."}
+      ]
+    },
+    {
+      "id": "WL-06",
+      "title": "University governance: errors and lists",
+      "area": "Governance",
+      "status": "live",
+      "prs": [
+        {"n": 128, "t": "Red marks on fields with errors, and two policy tabs back", "s": "live", "base": "dev", "dev": "2026-09-23", "prod": "2026-10-08", "opened": "2026-09-22 21:04", "merged": "2026-09-23 12:54", "by": "Nitin", "live": "2026-10-08 02:43"},
+        {"n": 129, "t": "All frameworks in one list on each governance screen", "s": "live", "base": "dev", "dev": "2026-09-24", "prod": "2026-10-08", "opened": "2026-09-22 21:04", "merged": "2026-09-24 11:37", "by": "Nitin", "live": "2026-10-08 02:43"}
+      ],
+      "branch": "feat/governance-ux-groundwork, feat/governance-ux-screens",
+      "size": "#128: 6 files. #129: 35 files.",
+      "summary": "When a save fails, the field with the problem shows a red mark. Each governance screen shows all frameworks in one list. Before, the user selected one framework at a time, on five screens.",
+      "ui": [
+        "A field with an error gets a red mark, on text fields, dropdowns and date pickers.",
+        "Grading Scheme and Examination Policy are back in the Governance tabs."
+      ],
+      "ux": [
+        "One list shows all frameworks. Before, the user picked one framework at a time, on five screens.",
+        "A framework opens to its own sub-tabs, so its records are one click away.",
+        "An error says what happened in plain words, and offers Retry.",
+        "The setup guide closes after it sends the user to a step."
+      ],
+      "log": [
+        {"d": "2026-09-18", "t": "I added the grading scheme and the examination policy as setup steps. I made the framework form show dates, errors and publish more clearly."},
+        {"d": "2026-09-21", "t": "I continued the governance setup through steps 5, 6 and 7. Grading Scheme shows all frameworks in one list."},
+        {"d": "2026-09-22", "t": "I opened #128 (the base changes) and #129 (the screens). #129 needs #128."},
+        {"d": "2026-09-23", "t": "The team merged #128 into dev.", "by": "team"},
+        {"d": "2026-09-24", "t": "The team merged #129 into dev.", "by": "team"},
+        {"d": "2026-10-08", "t": "The work is on the live site.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-07",
+      "title": "Standard form fields on all screens",
+      "area": "Shared design",
+      "status": "pushed",
+      "branch": "feat/university-governance",
+      "summary": "I changed the form fields on almost all screens to the standard components: text fields, dropdowns, checkboxes, radio buttons and date fields. The AI-WI screens are not done. They have 568 fields in 92 files.",
+      "ui": [
+        "Form fields on almost all screens use the standard text fields, dropdowns, checkboxes, radio buttons and date fields.",
+        "Text fields and dropdowns got a text weight option, so each screen keeps its look."
+      ],
+      "ux": [
+        "Fields look and work the same on every screen, so a user learns them one time."
+      ],
+      "next": "Decide if I open a PR for this work. The branch is old, so it needs the latest dev first.",
+      "log": [
+        {"d": "2026-09-22", "t": "I changed the form fields on the institute, admin, student, catalog, Content Hub, question editor and competition screens."},
+        {"d": "2026-09-22", "t": "I added a text weight option to the text fields and dropdowns. I fixed two bugs in AI-WI. I wrote down what stops this change in AI-WI."}
+      ]
+    },
+    {
+      "id": "WL-08",
+      "title": "Design backlog",
+      "area": "Research",
+      "status": "design",
+      "where": "DesignBacklog.md",
+      "summary": "A list of problems from feedback on the screens. Each entry gives the cause and the place in the code. The list has 11 entries.",
+      "log": [
+        {"d": "2026-09-22", "t": "I started the list. The first entry is a tooltip that the framework panel cuts off."},
+        {"d": "2026-10-06", "t": "I saved the list in my design repo."}
+      ]
+    },
+    {
+      "id": "WL-09",
+      "title": "Programme, blueprint and curriculum flows",
+      "area": "Programme",
+      "status": "live",
+      "prs": [
+        {"n": 137, "t": "Programme screens on the standard components", "s": "live", "base": "dev", "dev": "2026-09-28", "prod": "2026-10-08", "opened": "2026-09-25 09:11", "merged": "2026-09-28 14:35", "by": "Nitin", "live": "2026-10-08 02:43"},
+        {"n": 138, "t": "The blueprint as one step-by-step flow", "s": "live", "base": "dev", "dev": "2026-09-28", "prod": "2026-10-08", "opened": "2026-09-25 09:11", "merged": "2026-09-28 14:58", "by": "Nitin", "live": "2026-10-08 02:43"},
+        {"n": 141, "t": "The curriculum as one step-by-step flow", "s": "live", "base": "dev", "dev": "2026-09-29", "prod": "2026-10-08", "opened": "2026-09-25 17:24", "merged": "2026-09-29 13:34", "by": "Nitin", "live": "2026-10-08 02:43"}
+      ],
+      "branch": "feat/programme-ux-screens, feat/programme-ux-blueprint, feat/curriculum-ux",
+      "summary": "The programme form opens in a side panel, with Save as Draft and Save & Publish. The blueprint is one step-by-step flow, from components to publish. The curriculum is one step-by-step flow: years, semesters, the Semester Builder, publish, then Outcomes.",
+      "ui": [
+        "The programme and blueprint forms open in a wide side panel, so no field label wraps.",
+        "A page description shows under its title, not behind an info icon (16 screens).",
+        "The Semester Builder shows the course library and the chosen semester side by side, with an arrow from one to the other.",
+        "One Publish check on the blueprint, curriculum and outcome previews, with the answer first as a badge."
+      ],
+      "ux": [
+        "Save as Draft and Save & Publish are in one panel. A save names the missing fields and marks them in red.",
+        "The blueprint is one guided flow: components, credit distribution, delivery modes, publish, then Curriculums.",
+        "The curriculum is one guided flow: create, add years (\"1 of 3 years added\"), semesters, Semester Builder, publish, then Outcomes.",
+        "The Semester Builder warns when credits go over the blueprint, and stops an add past the total.",
+        "A search with no result offers to create that course, then comes back to the builder."
+      ],
+      "next": "Delete or archive my test data on the dev backend. It is programme ZZTEST-01, its blueprint, and a draft curriculum for 5555 v1.",
+      "asks": [
+        {"who": "Dev team", "kind": "ask", "t": "Can one programme version have more than one blueprint? The answer decides the next change to Define Blueprint.", "events": [{"d": "2026-09-24", "type": "asked"}]}
+      ],
+      "log": [
+        {"d": "2026-09-23", "t": "I moved all the programme work into one copy of the code and one branch."},
+        {"d": "2026-09-24", "t": "When a save fails, the form names the missing fields and marks them in red. Short pop-up messages replace the banners on the lists. All outcome forms open in a side panel."},
+        {"d": "2026-09-24", "t": "I tested programme create and publish on the dev backend. The backend needed no changes."},
+        {"d": "2026-09-25", "t": "I opened #137 and #138. I built the curriculum flow and opened #141, which needs #138."},
+        {"d": "2026-09-28", "t": "The team merged #137 and #138 into dev.", "by": "team"},
+        {"d": "2026-09-29", "t": "The team merged #141 into dev.", "by": "team"},
+        {"d": "2026-10-08", "t": "The work is on the live site.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-10",
+      "title": "ET NRO result report",
+      "area": "Reports",
+      "status": "design",
+      "branch": "design/nro-report",
+      "where": "nro-report/",
+      "summary": "The result report for the National Reasoning Olympiad, an exam by The Economic Times. It is an editable HTML template in three editions: Combined, Parent and Student. A short four-page story report uses the team's feedback from 19 Sep.",
+      "ui": [
+        "A detailed template with controls for fonts, spacing and graphics.",
+        "A four-page story report in dark and light, with one visual idea: five zones from Building to Summit."
+      ],
+      "ux": [
+        "Three editions for three readers: Combined, Parent and Student.",
+        "The story report cuts the parent report to one line for each point, from the team's feedback of 19 Sep.",
+        "Nine sample PDFs for review."
+      ],
+      "log": [
+        {"d": "2026-09-21", "t": "I built the detailed template, with controls for the edition, fonts, spacing and graphics."},
+        {"d": "2026-09-21", "t": "I built the four-page story report from the team's feedback of 19 Sep, in dark and light."},
+        {"d": "2026-09-21", "t": "I exported 9 sample PDFs, and saved the templates in my design repo."}
+      ]
+    },
+    {
+      "id": "WL-11",
+      "title": "ET NIT result report",
+      "area": "Reports",
+      "status": "design",
+      "where": "et-nit/",
+      "summary": "The result report for the ET National Intelligence Test, for one student and the parents. It has six pages. They show the result and a certificate, how the student thinks, the IQ, Aptitude and AI sections, and next steps with a QR code.",
+      "ui": [
+        "Six A4 pages with ET branding, and a page for each section: IQ, Aptitude and AI.",
+        "Page 2 shows the student's thinking style as a card, in the Bleed layout that the team chose.",
+        "A QR code on page 6 that scans."
+      ],
+      "ux": [
+        "The result reads plainly for parents, for example \"Finished ahead of 59 students in every 100\", with state and India ranks.",
+        "Two pages of card designs and a vote page let the team choose the card.",
+        "Long names wrap and stay on the page."
+      ],
+      "asks": [
+        {"who": "ET team", "kind": "wait", "t": "Send the real India averages for Aptitude and AI. The report shows placeholders, 16.2 and 12.4. Only the IQ average, 14.6, is real.", "events": []},
+        {"who": "ET team", "kind": "ask", "t": "Confirm the tier thresholds: 65, 72, 80 and 88 percent, rank 10 and rank 1. They are assumptions now.", "events": []},
+        {"who": "ET team", "kind": "ask", "t": "Can we host the SangBleu Versailles web font? Without a licence, the ET Retail font preset falls back to Playfair Display.", "events": []}
+      ],
+      "log": [
+        {"d": "2026-09-28", "t": "I started the ET NIT report: six A4 pages from one student's data."},
+        {"d": "2026-09-29", "t": "I made two pages of card designs for page 2, and a vote page where the team picks a card and copies the vote."},
+        {"d": "2026-09-29", "t": "Page 2 got the Bleed card layout with four thinking-style colours. Page 6 got a QR code that scans. Long names wrap and stay on the page."},
+        {"d": "2026-10-06", "t": "I saved the report and the studies in my design repo."}
+      ]
+    },
+    {
+      "id": "WL-12",
+      "title": "Outcomes flow",
+      "area": "Outcomes",
+      "status": "live",
+      "prs": [
+        {"n": 153, "t": "Outcomes as one step-by-step flow", "s": "live", "base": "dev", "dev": "2026-10-14", "prod": "2026-10-19", "opened": "2026-09-30 21:04", "merged": "2026-10-14 11:39", "by": "Nitin", "live": "2026-10-19 20:26", "events": [{"d": "2026-10-14", "time": "11:08", "type": "done", "t": "I updated it with its base branch, so it is ready to merge."}, {"d": "2026-10-14", "type": "followup", "t": "I asked Nitin to review and merge it."}]}
+      ],
+      "branch": "feat/academic-screens-ux",
+      "size": "30 files, +2,278 / −1,100",
+      "summary": "Outcomes is one step-by-step flow: Graduate Attributes, PEOs, Programme Outcomes, Course Outcomes, Lesson Outcomes and the Mapping Matrix. Save & Next takes the user to the next step. The lists work on a phone. Course Library rows link to Units, Prerequisites and Corequisites.",
+      "ui": [
+        "Each step opens with a status card: To do, Done or Optional, with a count.",
+        "Standard dropdowns everywhere, the Mapping Matrix cells too. Cards on a phone, on all six lists.",
+        "Short pop-up messages replace the banners, and sit above the buttons of a side panel."
+      ],
+      "ux": [
+        "Graduate Attributes come first, because each PEO maps to them.",
+        "Save & Next goes through the whole cycle, for example to the next course without outcomes.",
+        "The Mapping Matrix shows the gaps first.",
+        "Publish leads on to Operations. The dashboard shows a Start button on the next empty step.",
+        "Course Library rows open the Units and Prerequisites of that course."
+      ],
+      "log": [
+        {"d": "2026-09-30", "t": "I built the Outcomes flow. Each step shows a status card: To do, Done or Optional. Save & Next goes to the next missing item."},
+        {"d": "2026-09-30", "t": "I made the six Outcomes lists work on a phone. I opened #153 into dev."},
+        {"d": "2026-10-14", "t": "I updated #153 with the latest dev, and fixed three small conflicts. It is ready to merge."},
+        {"d": "2026-10-14", "t": "Nitin merged #153 into dev. The deploy passed at 11:52, so #153 is on the dev site now.", "by": "team"},
+        {"d": "2026-10-19", "t": "The team released dev to the live site. The deploy finished at 20:26, so #153 is live now.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-13",
+      "title": "Operations setup flow",
+      "area": "Operations",
+      "status": "live",
+      "prs": [
+        {"n": 154, "t": "Operations setup flow", "s": "live", "base": "dev", "dev": "2026-10-14", "prod": "2026-10-19", "opened": "2026-09-30 21:05", "merged": "2026-10-14 12:09", "by": "Nitin", "live": "2026-10-19 20:26", "events": [{"d": "2026-10-14", "time": "11:16", "type": "done", "t": "I updated it with its base branch, so it is ready to merge."}, {"d": "2026-10-14", "type": "followup", "t": "I asked Nitin to review and merge it."}]}
+      ],
+      "branch": "feat/operations-ux",
+      "size": "55 files, +5,458 / −3,341",
+      "summary": "The Operations setup steps use the standard components. Each step shows its status and the next step. When a list is empty, it links to the screen that fixes it. Pop-up windows are side panels now.",
+      "ui": [
+        "The setup screens use the standard components, with a status card on each step.",
+        "Pop-up windows are side panels. Registration rules read in words, for example \"Up to 2 electives\"."
+      ],
+      "ux": [
+        "Each step says what comes next. An empty list links to the screen that fixes it, not to a disabled button.",
+        "One press does two steps: \"Start and advance\", \"Create and build\", \"Create and continue\".",
+        "The Catalog Builder works one semester at a time, with an Add All button.",
+        "The Course Offerings step is removed, because it linked nowhere."
+      ],
+      "log": [
+        {"d": "2026-09-30", "t": "I rebuilt the eleven setup screens with the standard components. I opened #154, which needs #153."},
+        {"d": "2026-10-14", "t": "I updated #154 with the latest dev. It is ready to merge. Where both of us changed a screen, I kept the dev team's version."},
+        {"d": "2026-10-14", "t": "The dev team moved Faculty Assignment, Student Assignment and the batch detail page to Batch Management. My changes to those screens are not in #154 now."},
+        {"d": "2026-10-14", "t": "The Operations dashboard has 6 steps now. Cohorts goes on to Registration Windows."},
+        {"d": "2026-10-14", "t": "Registration Windows goes on to Preview & Publish now. Seats are set for each section, and sections are not in this flow now."},
+        {"d": "2026-10-14", "t": "Nitin merged #154 into dev. The deploy passed at 12:23, so #154 is on the dev site now.", "by": "team"},
+        {"d": "2026-10-19", "t": "The team released dev to the live site. The deploy finished at 20:26, so #154 is live now.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-14",
+      "title": "Batch list",
+      "area": "Batches",
+      "status": "pushed",
+      "branch": "feat/batch-management-ux (backup repo)",
+      "summary": "The course batch list uses the standard components and works on a phone. Batch screens that are not built yet say so clearly.",
+      "ui": [
+        "The course batch list uses the standard components, with cards on a phone."
+      ],
+      "ux": [
+        "Batch screens that are not built yet say so in an empty state, not on a blank page."
+      ],
+      "next": "No PR yet. It needs the latest dev first.",
+      "asks": [
+        {"who": "Dev team", "kind": "ask", "t": "Decide the Batch Management layout. It has two tabs that are the same, and three empty tabs. The create and detail pages are only under Operations.", "events": [{"d": "2026-09-30", "type": "asked"}]}
+      ],
+      "log": [
+        {"d": "2026-09-30", "t": "I built the batch list on its own branch."},
+        {"d": "2026-10-01", "t": "I saved a backup of the branch in my private repo."}
+      ]
+    },
+    {
+      "id": "WL-15",
+      "title": "Content Hub",
+      "area": "Content Hub",
+      "status": "live",
+      "prs": [
+        {"n": 171, "t": "Content Hub (split into #173 and #174)", "s": "closed", "base": "dev"},
+        {"n": 173, "t": "Content Hub: Courses and Library", "s": "live", "base": "dev", "dev": "2026-10-14", "prod": "2026-10-19", "opened": "2026-10-07 12:00", "merged": "2026-10-14 12:49", "by": "Nitin", "live": "2026-10-19 20:26", "events": [{"d": "2026-10-14", "time": "11:08", "type": "done", "t": "I updated it with its base branch, so it is ready to merge."}, {"d": "2026-10-14", "type": "followup", "t": "I asked Nitin to review and merge it."}]},
+        {"n": 174, "t": "Content Hub: Templates and Question Bank", "s": "live", "base": "dev-local", "devlocal": "2026-10-15", "opened": "2026-10-07 12:00", "merged": "2026-10-15 11:10", "by": "Nitin", "events": [{"d": "2026-10-14", "time": "11:08", "type": "done", "t": "I updated it with its base branch, so it is ready to merge."}, {"d": "2026-10-14", "type": "followup", "t": "I asked Nitin to review and merge it."}, {"d": "2026-10-15", "type": "followup", "t": "I asked Nitin for an update."}, {"d": "2026-10-15", "type": "reply", "by": "Nitin", "t": "He will merge it."}, {"d": "2026-10-15", "time": "10:38", "type": "changed", "t": "I changed the target from dev to dev-local."}], "dev": "2026-10-17", "prod": "2026-10-19", "live": "2026-10-19 20:26"}
+      ],
+      "branch": "feat/content-hub-courses-library, feat/content-hub-templates-question-bank",
+      "size": "#173: 37 files. #174: 11 files.",
+      "summary": "I improved the four Content Hub tabs for super admins: Courses, Library, Templates and Question Bank. The Academic tab is three clear steps. Question bank forms open in a side panel. Bulk upload has two steps and a preview.",
+      "ui": [
+        "The four tabs use the standard header, buttons, filters and pop-up messages.",
+        "One step bar for every wizard, and option cards for pick-one choices.",
+        "Question bank forms open in side panels. Templates are in two groups, with colours."
+      ],
+      "ux": [
+        "The Academic tab is three clear steps, institute, board and hierarchy, that lead to the topic.",
+        "No fake board or course code when data is missing.",
+        "HPC activity and the authoring studio say what to do next.",
+        "Bulk upload has two steps, with a preview, and takes more than one question type at a time.",
+        "A failed load shows a Retry button."
+      ],
+      "asks": [
+        {"who": "Nitin", "kind": "wait", "t": "Merge dev-local into dev on Monday, 19 Oct. Then #174, #186 and #191 are on the dev site.", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "reply", "by": "Nitin", "t": "It is planned for Monday, 19 Oct."}, {"d": "2026-10-17", "time": "14:51", "type": "answered", "by": "Vishant", "t": "Vishant merged dev-local into dev on 17 Oct, before Monday. The deploy passed at 15:47, after a build fix."}]},
+        {"who": "Backend", "kind": "ask", "t": "Can a course get the status \"archived\"? Archive replaces Delete for courses.", "events": [{"d": "2026-10-06", "type": "asked"}]},
+        {"who": "Backend", "kind": "ask", "t": "The save of a section gave a 500 error for one topic and template. Is it fixed?", "events": [{"d": "2026-10-06", "type": "asked"}, {"d": "2026-10-06", "type": "reply", "by": "Backend", "t": "The team shipped a fix on the backend."}, {"d": "2026-10-06", "type": "followup", "t": "I tested again. It still failed."}]},
+        {"who": "Sid", "kind": "wait", "t": "Send the exact clicks for the white screen, and the red error from the browser console. (ERR-02)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "answered", "by": "Sid", "t": "He sent the URL: the HPC activity editor in Content Hub, not Activity Library."}]},
+        {"who": "Sadia", "kind": "wait", "t": "Send the 4 console errors from Back on course edit. (ERR-03)", "events": []}
+      ],
+      "log": [
+        {"d": "2026-10-01", "t": "The team moved the UX work to Content Hub. I rebuilt all the listed screens with the standard components."},
+        {"d": "2026-10-02", "t": "Templates are in two groups and have colours. The template builder has a header. The authoring screen tells the user the next step."},
+        {"d": "2026-10-03", "t": "All wizards use one step bar. The level pickers go down the page in order. Bulk upload has two steps."},
+        {"d": "2026-10-05", "t": "An HPC activity shows who assesses it."},
+        {"d": "2026-10-06", "t": "The Academic tab is three steps with option cards. I removed Delete Course, because the team chose archive."},
+        {"d": "2026-10-07", "t": "I opened #171. On the same day I closed it, and split it by tab into #173 and #174."},
+        {"d": "2026-10-14", "t": "I updated #173 with the latest dev, and #174 with #173. There were no conflicts. Both are ready to merge."},
+        {"d": "2026-10-14", "t": "Nitin merged #173 into dev. The deploy passed at 13:02, so the Courses and Library tabs are on the dev site now. #174 waits for its review.", "by": "team"},
+        {"d": "2026-10-15", "t": "I asked Nitin for an update on #174. He said that he will merge it.", "by": "note"},
+        {"d": "2026-10-15", "t": "I changed the target of #174 from dev to dev-local.", "by": "note"},
+        {"d": "2026-10-15", "t": "Nitin merged #174 into dev-local at 11:10. No site shows dev-local. The Templates and Question Bank tabs reach the dev site when the team merges dev-local into dev.", "by": "team"},
+        {"d": "2026-10-15", "t": "The team plans to merge dev-local into dev on Monday, 19 Oct.", "by": "note"},
+        {"d": "2026-10-16", "t": "Sid reported a white screen on a document upload (ERR-02), and 4 console errors on Back from course edit (ERR-03).", "by": "team"},
+        {"d": "2026-10-17", "t": "Vishant merged dev-local into dev at 14:51. The first deploy failed. After a build fix by Priyanshu, the deploy passed at 15:47. The Templates and Question Bank tabs are on the dev site now.", "by": "team"},
+        {"d": "2026-10-19", "t": "The dev team said that the inline add of units, chapters and topics in the Content Hub picker is wrong for the flow.", "by": "team"},
+        {"d": "2026-10-19", "t": "The team released dev to the live site. The deploy finished at 20:26, so all four Content Hub tabs are live now.", "by": "team"},
+        {"d": "2026-10-21", "t": "Divya asked if subject addition and theme-based curriculum came from my work. No: the dev team built both.", "by": "note"}
+      ]
+    },
+    {
+      "id": "WL-16",
+      "title": "School admin dashboard",
+      "area": "School admin",
+      "status": "live",
+      "prs": [
+        {"n": 178, "t": "A dashboard for school admins", "s": "live", "base": "dev", "dev": "2026-10-08", "prod": "2026-10-09", "opened": "2026-10-08 15:11", "merged": "2026-10-08 16:15", "by": "Nitin", "live": "2026-10-09 01:45"}
+      ],
+      "branch": "feat/school-admin-ux",
+      "size": "8 files, +1,567 / −15",
+      "summary": "School admins see a dashboard for their school on the Institute Admin home page. All numbers are real data. When a panel has no data, it says so and links to the step that adds the data.",
+      "ui": [
+        "KPI cards in the team design: icon, value, label and trend.",
+        "Panels for workload, exams, fees and admissions show only when they have data. Without data, they fold into one line.",
+        "One column on a phone, with no sideways scroll."
+      ],
+      "ux": [
+        "Every number is live data. No sample data.",
+        "\"Needs attention\" lists the setup gaps, for example students without a grade, each with a link to the fix.",
+        "A status chip shows if payment, notifications and setup work, with Check Again.",
+        "Quick actions, and the hubs of the school with seats and renewal dates."
+      ],
+      "asks": [
+        {"who": "Backend", "kind": "ask", "t": "Add an endpoint for student counts. Now the page downloads the full student list (1.8 MB).", "events": [{"d": "2026-10-08", "type": "asked"}]},
+        {"who": "Backend", "kind": "ask", "t": "Add data on logins and use, for daily logins, use by grade and student engagement.", "events": [{"d": "2026-10-08", "type": "asked"}]},
+        {"who": "Backend", "kind": "ask", "t": "GET /notifications gives a 404 error.", "events": [{"d": "2026-10-08", "type": "asked"}]}
+      ],
+      "log": [
+        {"d": "2026-10-07", "t": "I started the school admin screens. I built the \"Today at school\" view with real data."},
+        {"d": "2026-10-08", "t": "I changed the cards to the team's KPI design. Panels with no data fold into one line. I opened #178, and the team merged it into dev."},
+        {"d": "2026-10-09", "t": "The work is on the live site.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-17",
+      "title": "Teacher portal",
+      "area": "Teacher portal",
+      "status": "live",
+      "prs": [
+        {"n": 186, "t": "Teacher portal on real data", "s": "live", "base": "dev-local", "devlocal": "2026-10-15", "opened": "2026-10-09 11:38", "merged": "2026-10-15 15:56", "by": "Nitin", "events": [{"d": "2026-10-14", "time": "11:10", "type": "done", "t": "I updated it with its base branch, so it is ready to merge."}, {"d": "2026-10-14", "type": "followup", "t": "I asked Nitin to review and merge it."}, {"d": "2026-10-15", "time": "13:24", "type": "done", "t": "I fixed its 2 new conflicts with the latest dev-local."}], "dev": "2026-10-17", "prod": "2026-10-19", "live": "2026-10-19 20:26"}
+      ],
+      "branch": "feat/student-teacher-ux",
+      "size": "28 files, +1,379 / −1,664",
+      "summary": "I changed the teacher portal to match the Teacher_School_B2B design, with real data only. This covers the sidebar, the KPI cards, the profile menu, notifications, attendance, Faculty Development Programs, and reports with CSV downloads.",
+      "ui": [
+        "The sidebar, header and dashboard follow the Teacher_School_B2B design.",
+        "One Attendance page with tiles, a 6-month trend and a section for each month (cards on a phone).",
+        "A notifications panel with filters and Mark All Read."
+      ],
+      "ux": [
+        "Real data only. Sample data that looked real is removed.",
+        "The avatar menu links to Profile and Help & Support, which had no link before. Logout asks to confirm.",
+        "Each KPI card explains its number in a tooltip.",
+        "Reports download real CSV files.",
+        "A failed attendance load shows an error, not an empty month."
+      ],
+      "asks": [
+        {"who": "Dev team", "kind": "ask", "t": "Add test data for teacher classes, student lists, attendance and notifications.", "events": [{"d": "2026-10-07", "type": "asked"}]},
+        {"who": "Dev team", "kind": "ask", "t": "Add links to the pages that #186 lists under \"Dev needs to link\".", "events": [{"d": "2026-10-09", "type": "asked"}]}
+      ],
+      "log": [
+        {"d": "2026-10-07", "t": "I rebuilt the teacher sidebar, KPI cards, profile menu, notifications, attendance page and class overview."},
+        {"d": "2026-10-09", "t": "I added Faculty Development Programs, and reports with CSV downloads. I opened #186 into dev-local."},
+        {"d": "2026-10-14", "t": "I updated #186 with the latest dev-local. It is ready to merge. The dev team rebuilt the teacher batch page, so my class overview and student ID search are not in #186 now."},
+        {"d": "2026-10-15", "t": "dev-local has 111 new commits since 14 Oct. A test merge of #186 gives 2 conflicts, in the teacher sidebar and the nav items.", "by": "note"},
+        {"d": "2026-10-15", "t": "#186 is in progress, and it will be merged.", "by": "note"},
+        {"d": "2026-10-15", "t": "I updated #186 with the latest dev-local. Both conflicts take the team's teacher sidebar, as Nitin chose. My visual changes stay."},
+        {"d": "2026-10-15", "t": "A dev-local page still read a sample student list that #186 had removed, so the build failed. I brought the list back, and the build works."},
+        {"d": "2026-10-15", "t": "Nitin merged #186 into dev-local at 15:56. It reaches the dev site on Monday, 19 Oct.", "by": "team"},
+        {"d": "2026-10-17", "t": "Vishant merged dev-local into dev at 14:51. The first deploy failed. After a build fix by Priyanshu, the deploy passed at 15:47. The teacher portal is on the dev site now.", "by": "team"},
+        {"d": "2026-10-19", "t": "At 12:58 Siddharth put back the three-card Attendance hub on the teacher attendance page.", "by": "team"},
+        {"d": "2026-10-19", "t": "The team released dev to the live site. The deploy finished at 20:26, so the teacher portal is live now.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-18",
+      "title": "University Placement hub",
+      "area": "Placement",
+      "status": "parked",
+      "links": [
+        {"label": "Avinash's PR #200", "href": "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE/pull/200"}
+      ],
+      "branch": "feat/university-placement-hub",
+      "size": "57 new commits, 43 files",
+      "summary": "I rebuilt the placement drive screens for super admins, university admins and corporate admins. This covers the drive list, the drive overview, rounds and test builders, candidates, offer letters, readiness and the interview review. All screens show real data.",
+      "ui": [
+        "The drive list has status tiles that filter, and a cards or table view.",
+        "Rounds show as a numbered timeline to the Offer Zone. The Candidate Pipeline is a funnel with drop-off.",
+        "The candidate review opens in a side panel. Tiles use the team's KPI colours, with no borders on surfaces.",
+        "Skills show in full-width rows for technical and soft skills. Each row shows two lines, then Show All.",
+        "The test builders have the standard look. The question form, Filter Questions and Select Questions open in side panels.",
+        "Scoring help is one side panel, How Scoring Works. The ATS Logic page is light, like the rest."
+      ],
+      "ux": [
+        "Real data only: fixed AI text, invented roll numbers and false success messages are removed.",
+        "A drive guide shows the admin the next step.",
+        "Links open a drive, its tab or its form directly. The form asks before the user leaves with unsaved changes.",
+        "The AI interview review says when a score is only a keyword estimate.",
+        "A click on a skill opens a menu with named actions, so the admin knows what each one does.",
+        "Each admin role sees its own rules. A corporate admin's list and form speak only of live drives.",
+        "The drive guide and the form agree on a drive saved with no location.",
+        "The three coming-soon pages (Item Bank Creation, Paper Creation, Analytics) are one plain card; on a phone Back is on the first screen."
+      ],
+      "next": "The PR waits until the dev team builds the agreed flow items. After shots: 6 wait for sign-ins (ZZTEST corporate admin; an institute admin on a university still on dev, with new Before shots too).",
+      "asks": [
+        {"who": "Avinash", "kind": "wait", "t": "Tell me when PR #200 merges. My placement branch changes 9 of the same files.", "events": [{"d": "2026-10-14", "type": "asked"}, {"d": "2026-10-14", "time": "16:56", "type": "answered", "by": "Nitin", "t": "Nitin merged #200 into dev-local."}]},
+        {"who": "Avinash", "kind": "ask", "t": "The AI review shows the same fixed scores (82, strong hire) for every candidate. Can it show the real scores?", "events": [{"d": "2026-10-09", "type": "asked"}, {"d": "2026-10-09", "type": "reply", "by": "Dev team", "t": "Check with Avinash."}]},
+        {"who": "Avinash", "kind": "ask", "t": "Admins must be able to change the offer defaults (8.5 LPA, the role, the notice terms). Where can the defaults come from?", "events": [{"d": "2026-10-09", "type": "asked"}, {"d": "2026-10-09", "type": "reply", "by": "Dev team", "t": "The defaults must be configurable. Avinash decides how."}]},
+        {"who": "Dev team", "kind": "ask", "t": "Sign off the 23 placement issues (13 flow changes, 10 bugs) in Placement Sign-off."},
+        {"who": "Dev team", "kind": "ask", "t": "4 placement proposals were not discussed on 21 Oct: P-04, P-11, P-12 and P-13. Is each one possible?"},
+        {"who": "Avinash", "kind": "ask", "t": "5 placement rows add UX and are not in the 23 issues: PC-06, PC-07, PC-16, PC-45, PC-47. Keep them?"},
+        {"who": "Dev team", "kind": "wait", "t": "Build the 6 agreed placement flow changes: P-01, P-02, P-03, P-06, P-09, P-10. My PR waits for them."},
+        {"who": "Dev team", "kind": "ask", "t": "4 placement questions left open on 21 Oct: drive start and end, a Completed status, one round for mock drives, the end of a mock drive."},
+        {"who": "Dev team", "kind": "wait", "t": "Ashish checks that certificates are gone from dev (P-07). I checked on 21 Oct: not yet. The code on dev and on main still has the Readiness tab with Download Certificate. Our Rounds label still says Readiness and Certificates.", "events": [{"d": "2026-10-21", "time": "20:35", "type": "followup", "t": "I checked the code. Not removed yet: dev (f0fd4e42, unchanged since 19 Oct) and main (8ffa34e0, 21 Oct) both still have the mock drive tab \"Placement Readiness & Certificate Hub\" with a Download Certificate button for each student (MockReadinessHub.tsx). Our branch keeps it too, restyled, and says \"Readiness and Certificates\"."}]}
+      ],
+      "log": [
+        {"d": "2026-09-30", "t": "First version: I rebuilt the drive list and the drive header. I split the job form into clear sections."},
+        {"d": "2026-10-09", "t": "I started a new branch from dev and added the 30 Sep work. Status tiles filter the drive list. The user can select cards or a table."},
+        {"d": "2026-10-09", "t": "I rebuilt the drive tabs: Overview, Rounds as a timeline, Candidate Pipeline as a funnel, Candidate Stages, Offer Letters and Readiness."},
+        {"d": "2026-10-09", "t": "I rebuilt the candidate review as a side panel, and the AI interview review. Super admins can hide the sidebar. I saved the branch on GitHub."},
+        {"d": "2026-10-12", "t": "I added a drive guide that shows the next step. Admins set the rounds before they publish a live drive. Skills are in technical and soft groups, with one scoring guide."},
+        {"d": "2026-10-13", "t": "Links open a drive, its tab or its form directly. A drive has one pass score. The form asks before the user leaves with unsaved changes."},
+        {"d": "2026-10-14", "t": "My branch depends on Avinash's PR #200. Both change 9 of the same files. I wait for #200 to merge, and then I update my branch."},
+        {"d": "2026-10-14", "t": "Avinash's PR #200 merged into dev-local at 16:56. My branch can take it now.", "by": "team"},
+        {"d": "2026-10-14", "t": "#200 also added skill groups to the job form, and a university selection for corporate admins. My branch must take both.", "by": "team"},
+        {"d": "2026-10-19", "t": "Nitin merged Avinash's PR #220 into dev-local at 13:34. It changes teacher attendance only, so my branch does not need it.", "by": "team"},
+        {"d": "2026-10-21", "t": "I started on Placement again. My branch is 259 commits behind dev, and a test merge gives 11 files with conflicts."},
+        {"d": "2026-10-21", "t": "I started to update my branch with the latest dev. I open no PR yet, because the work continues."},
+        {"d": "2026-10-21", "t": "At 10:59 the merge was done. I fixed all 11 files, and the type check has no errors. It is on my Mac only."},
+        {"d": "2026-10-21", "t": "I took the dev team's form changes into my form: a rich text description, skill types and corporate drives."},
+        {"d": "2026-10-21", "t": "I checked the drive pages on real dev data. I fixed 3 faults, for example a description that ran under the next column."},
+        {"d": "2026-10-21", "t": "The skill chips were confusing. Now a click on a skill opens a menu with named actions."},
+        {"d": "2026-10-21", "t": "I took 9 Before screenshots of the drive screens from dev. The After shots come with the PR."},
+        {"d": "2026-10-21", "t": "I put the skills in full-width rows. Each row shows two lines of skills, then a Show All button."},
+        {"d": "2026-10-21", "t": "At 12:02 I put my 4 new commits on GitHub. My branch now has all of dev. I opened no PR."},
+        {"d": "2026-10-21", "t": "I checked my branch against dev, file by file. 30 changes to the flow, data or routes went back to dev."},
+        {"d": "2026-10-21", "t": "My work now changes only the UI and the UX. The flow changes are 13 proposals for the dev team, in the Flows tab."},
+        {"d": "2026-10-21", "t": "I took 9 Before shots of the test builders, before any change to them."},
+        {"d": "2026-10-21", "t": "I met the team about placement. Of the 13 flow proposals, 6 are agreed, 3 changed or in review, and 4 not discussed."},
+        {"d": "2026-10-21", "t": "New rules from the team: a drive needs one round at least, nothing changes while it runs, and certificates go."},
+        {"d": "2026-10-21", "t": "The offer status definitions and the list of 23 issues are ready in Placement Sign-off. I have not sent them yet."},
+        {"d": "2026-10-21", "t": "I hold the test builder UI work for now."},
+        {"d": "2026-10-21", "t": "I sent the offer status definitions to Manila. I wait for her answer.", "by": "note"},
+        {"d": "2026-10-21", "t": "I gave the coding test header and Exam Setup our standard look. It is on my Mac only."},
+        {"d": "2026-10-21", "t": "The coding questions now have a clean list, and the question form opens in a side panel."},
+        {"d": "2026-10-21", "t": "The multiple-choice test builder has our standard look. Filter and Select Questions open in side panels."},
+        {"d": "2026-10-21", "t": "At 15:25 I put my 4 new commits on GitHub: the flow put back to dev, and the test builder screens. I opened no PR."},
+        {"d": "2026-10-21", "t": "I took 3 Before shots of the ATS Logic page. Then I made it light, like the rest of the console. It is on my Mac only."},
+        {"d": "2026-10-21", "t": "Scoring help is now one side panel, How Scoring Works. The ATS Logic button that opened a new tab is gone."},
+        {"d": "2026-10-21", "t": "At 15:52 I put the ATS Logic and scoring panel commits on GitHub. I opened no PR."},
+        {"d": "2026-10-21", "t": "I parked the placement branch. The PR waits for the dev team's flow changes. The message to the team and the PR text are drafted."},
+        {"d": "2026-10-21", "t": "I checked the placement screens as an institute admin. One fix: the status tiles now fit in that console."},
+        {"d": "2026-10-21", "t": "The team said a super admin can make a corporate admin. I onboarded ZZTEST Corporate Placement for the check.", "by": "note"},
+        {"d": "2026-10-21", "t": "I checked the placement screens as a corporate admin. The drive list and the form now fit that role."},
+        {"d": "2026-10-21", "t": "At 17:04 I put the institute and corporate admin fixes on GitHub. I opened no PR."},
+        {"d": "2026-10-21", "t": "Divya answered the offer statuses: leave the corporate flow for now, they matter only for corporate drives.", "by": "team"},
+        {"d": "2026-10-21", "t": "After shots from the pushed head 39c36557 as Super Admin: 15 of the 27 in group 10 (drive list to Exam Setup). The dev session ended before the coding questions and ATS Logic; the institute admin and corporate shots need those sign-ins. Seen while shooting: the drive guide says \"Missing: Location\" for mern 2, which dev shows as Remote. To check."},
+        {"d": "2026-10-21", "t": "Group 10 After shots: 21 of 27 done (coding questions and ATS Logic added). The \"Missing: Location\" guide on mern 2: dev now saves that drive with an empty location, which the form (dev's parseLocationData) treats as Remote; our guide did not. The guide now reads it the same way (b901effa, local). Shots 2 to 6 retaken."},
+        {"d": "2026-10-21", "t": "Group 10 After shots 16 to 21 added (coding questions, ATS Logic): 21 of 27 done. Coming-soon pages (Item Bank Creation, Paper Creation, Analytics): Before shots, UI pass, After shots; committed locally (ccec155d). Card 453 px on a phone (was 763), Back on the first screen."},
+        {"d": "2026-10-21", "time": "20:16", "t": "Pushed 39c36557..ccec155d to origin/feat/university-placement-hub (the guide fix and the coming-soon pages). 0 behind dev. No PR (Rahul asked)."},
+        {"d": "2026-10-21", "time": "20:35", "t": "Certificates (P-07): still in the code on dev and on main (the Readiness tab and Download Certificate). The team said they are out of production; the code on main still has them, so Ashish's check stays open."},
+        {"d": "2026-10-21", "time": "20:55", "t": "Group 10: 25 of 31 pairs have both sides. The 3 corporate pairs need the ZZTEST corporate admin sign-in. The 3 institute admin pairs need an institute admin on a university that is still on dev (Amity is gone), and both sides must be taken again. As Super Admin the institute admin page picks up an institute left in the browser (ZZTEST Corporate), so it cannot stand in."}
+      ]
+    },
+    {
+      "id": "WL-19",
+      "title": "Scroll bars that always show",
+      "area": "Shared design",
+      "status": "live",
+      "prs": [
+        {"n": 191, "t": "Scroll bars that always show", "s": "live", "base": "dev-local", "devlocal": "2026-10-12", "opened": "2026-10-12 13:52", "merged": "2026-10-12 18:09", "by": "Nitin", "dev": "2026-10-17", "prod": "2026-10-19", "live": "2026-10-19 20:26"}
+      ],
+      "branch": "fix/always-visible-scrollbars",
+      "size": "35 files, +105 / −87",
+      "summary": "Scroll bars now always show. Before, on a Mac, they showed only during a scroll. So users did not know that a panel had more content.",
+      "ui": [
+        "Scroll bars always show on every scroll area, thin and with a round thumb."
+      ],
+      "ux": [
+        "Users see that a panel or list has more content. Before, on a Mac, the bar showed only during a scroll."
+      ],
+      "log": [
+        {"d": "2026-10-12", "t": "I opened #191 into dev-local. The team merged it on the same day."},
+        {"d": "2026-10-16", "t": "Sid reported two scroll bars in Activity Library (ERR-01). The cause is this PR: every scroll area shows its bar. A fix is in progress.", "by": "team"},
+        {"d": "2026-10-17", "t": "Vishant merged dev-local into dev at 14:51. The first deploy failed. After a build fix by Priyanshu, the deploy passed at 15:47. The scroll bars are on the dev site now.", "by": "team"},
+        {"d": "2026-10-19", "t": "The team released dev to the live site. The deploy finished at 20:26, so the scroll bars are live now.", "by": "team"}
+      ],
+      "asks": [
+        {"who": "Sid", "kind": "wait", "t": "Send the URL or a screenshot of the two scroll bars: the Activity Library preview, or step 2 of Activity Creation? (ERR-01)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "answered", "by": "Sid", "t": "He sent the URL: the HPC activity editor in Content Hub, not Activity Library."}]}
+      ]
+    },
+    {
+      "id": "WL-20",
+      "title": "Onboarding and profiles",
+      "area": "Onboarding",
+      "status": "open",
+      "prs": [
+        {"n": 217, "t": "Onboarding Center: Add and Edit Teacher, Add Student and Bulk Upload", "s": "open", "base": "dev", "opened": "2026-10-19 11:22"},
+        {"n": 218, "t": "Institute onboarding and the Institute Profile", "s": "open", "base": "dev", "opened": "2026-10-19 11:50"}
+      ],
+      "branch": "feat/onboarding-teacher-ux, feat/institute-onboarding-ux",
+      "where": "docs/onboarding-findings.html, docs/backend-requirements.html, docs/institute-onboarding-flow.html",
+      "size": "#217: 20 files, +2,867 / -2,303, 37 commits. #218: 30 files, +1,600 / -2,010, 10 commits.",
+      "summary": "I rebuilt the super admin flow that adds a new institute, and the institute Profile. I rebuilt Add Teacher, Add Student and Add Trainer in side panels. I logged the problems and the backend questions that I found.",
+      "ui": [
+        "The onboarding form shows the step on the left and a live preview of the institute on the right.",
+        "Board Setup selects boards like a multi-select, with a mark and a class range for each board.",
+        "Add Teacher, Add Student and Add Trainer open in side panels. The institute Profile has tabs and a completion ring.",
+        "The institutes list uses the standard components, with cards on a phone.",
+        "The Enrolled list in the Onboarding Center is open from the start, with its totals.",
+        "Delete on the Institutes list asks in the standard confirm dialog.",
+        "Bulk Upload is its own page, with steps, a progress bar, live counts, and results in tabs.",
+        "On Bulk Upload, the institute comes first, in one row with the title. The switch has icons."
+      ],
+      "ux": [
+        "Errors show under their fields. The PIN code fills State and District.",
+        "Create says what it does and what it costs before the user confirms.",
+        "A super admin selects the institute in place, with search.",
+        "No made-up IDs or password. An empty value says Not returned.",
+        "Bulk upload gives the real reason when it cannot run.",
+        "Each error in the wizard shows under its field, and focus goes to the first wrong field.",
+        "Bulk upload keeps the temporary passwords hidden until the admin shows them.",
+        "The institute picker shows the chosen institute in about 2 seconds. It does not load every institute first.",
+        "Add Teacher and Add Student show the sign-in details at once. The section saves finish after.",
+        "Add Teacher lists the subjects of the Academic Structure. Class Teacher Of also sets the class teacher in Batch Management.",
+        "The Institutes list pages through all institutes. Each type count is the real total.",
+        "The Profile looks up a PIN code only on the Address tab, one time for each PIN.",
+        "A large upload goes on when the admin changes pages. A small panel shows its progress.",
+        "Log Out asks first while an upload runs or its sign-in details are not downloaded."
+      ],
+      "next": "Wait for the review of #217 and #218, Manila's feedback and the team's answer on CMP-01. Decide two backend items: BE-01 and BE-13.",
+      "asks": [
+        {"who": "Sid", "kind": "ask", "t": "Which fields of the create response can be missing? (BE-07)", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "answered", "by": "Sid", "t": "All fields are always filled, the password too. Only paymentId can be empty."}, {"d": "2026-10-15", "time": "13:07", "type": "done", "t": "Empty values say Not returned. No made-up IDs or password."}]},
+        {"who": "Sid", "kind": "ask", "t": "Can the create request take the name of the admin? (BE-08)", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "answered", "by": "Sid", "t": "Yes, admin.name is accepted."}, {"d": "2026-10-15", "time": "13:05", "type": "done", "t": "The form asks for the Admin Full Name."}]},
+        {"who": "Sid", "kind": "ask", "t": "What are all the onboarding status values? (BE-09)", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "answered", "by": "Sid", "t": "Six lowercase values: pending, in_progress, completed, payment_pending, payment_failed and refunded."}, {"d": "2026-10-15", "time": "13:08", "type": "done", "t": "The status values match the API. payment_pending shows in amber."}]},
+        {"who": "Sid", "kind": "ask", "t": "What does the partnership flag change? (BE-10)", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "answered", "by": "Sid", "t": "It records a partnership or MOU. It does not limit features."}, {"d": "2026-10-15", "time": "13:08", "type": "done", "t": "The partnership hint says what the flag is."}]},
+        {"who": "Sid", "kind": "ask", "t": "Is there an endpoint for a PIN code lookup? (BE-11)", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "answered", "by": "Sid", "t": "No. Use the India Post API, or a new proxy (BE-22)."}, {"d": "2026-10-15", "time": "16:12", "type": "done", "t": "In the Profile, the PIN fills State and District, with India Post."}]},
+        {"who": "Sid", "kind": "ask", "t": "In which format are phone numbers and PIN codes stored? (BE-12)", "events": [{"d": "2026-10-15", "type": "asked"}, {"d": "2026-10-15", "type": "answered", "by": "Sid", "t": "Phone as 10 digits without +91. PIN as a 6-digit string."}, {"d": "2026-10-15", "time": "13:06", "type": "done", "t": "The admin phone is checked, and cleaned to 10 digits."}]},
+        {"who": "Manas", "kind": "wait", "t": "A Super Admin gets a 403 on the license list. Can the license list and the grant take an institute ID? (BE-01)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend replied. A decision or a build is still open."}]},
+        {"who": "Manas", "kind": "wait", "t": "Is the teacher-onboarding endpoint live? Can the sign-in say that the teacher profile is complete? (BE-02)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend replied. A decision or a build is still open."}]},
+        {"who": "Manas", "kind": "wait", "t": "Which API lists the sections of a school, for Class Teacher Of? Who makes the subjects of a school? (BE-04)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend replied. A decision or a build is still open."}]},
+        {"who": "Manas", "kind": "wait", "t": "Which institute types can have students, teachers and trainers? A Corporate institute cannot add anyone today. (BE-05)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend replied. A decision or a build is still open."}]},
+        {"who": "Manas", "kind": "wait", "t": "Can dev have test phone numbers that create the account but send no SMS? (BE-06)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend replied. A decision or a build is still open."}]},
+        {"who": "Manas", "kind": "wait", "t": "The app cannot read back the guardians of a student, or change them. (BE-24)", "events": []},
+        {"who": "Manas", "kind": "ask", "t": "How many guardians can a student have, and who gets the SMS? (BE-23)", "events": []},
+        {"who": "Backend", "kind": "ask", "t": "Build the PIN code lookup proxy, so the app does not call India Post from the browser. (BE-22)", "events": []},
+        {"who": "Backend", "kind": "ask", "t": "Give the institute Profile its option lists from configuration. (BE-25)", "events": []},
+        {"who": "Manas", "kind": "ask", "t": "Can the admin and the teacher write one teacher record? Can the profile return the work details? (BE-03)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend replied. A decision or a build is still open."}]},
+        {"who": "Backend", "kind": "ask", "t": "9 more questions, BE-13 to BE-21, are in `docs/backend-requirements.html`. They are about configured lists and logos.", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "8 replies, each with a decision still open. BE-19 is answered."}]},
+        {"who": "Dev team", "kind": "ask", "t": "Step 1 of the onboarding form never shows a required-field error. Agree the fix for the validator (ONB-01).", "events": []},
+        {"who": "Dev team", "kind": "ask", "t": "Can OptionCard move to components/ui, so that other screens can use it?", "events": []},
+        {"who": "Dev team", "kind": "ask", "t": "A page reload sends a signed-in user to the sign-in page. (APP-01)", "events": []},
+        {"who": "Backend", "kind": "ask", "t": "How many entries can each Profile list hold? (BE-26)", "events": []},
+        {"who": "Backend", "kind": "ask", "t": "The Profile has its own regulatory bodies, and governance has regulators. Should they be one list? (BE-27)", "events": []},
+        {"who": "Backend", "kind": "ask", "t": "Create Teacher trusts the institute type and ID in the request. It must take them from the sign-in. (BE-28, P1)", "events": [{"d": "2026-10-16", "type": "asked"}, {"d": "2026-10-16", "type": "reply", "by": "Backend", "t": "The backend found this security gap in its own answers."}]},
+        {"who": "Manas", "kind": "ask", "t": "A section can be in a grade that the school does not run. Which grades are valid for a section? (BE-29)", "events": []},
+        {"who": "Manas", "kind": "ask", "t": "Which subjects must Add Teacher list, and what must the #217 section saves write? (Q-11, Q-12)", "events": [{"d": "2026-10-19", "type": "asked"}, {"d": "2026-10-19", "time": "15:06", "type": "answered", "by": "Manas", "t": "Use the Academic Structure subjects. Keep both section saves, and also write the class teacher row, as Batch Management does."}, {"d": "2026-10-19", "time": "15:19", "type": "done", "t": "I built the answers into #217. A school with no subjects links to Batch Management. The Employee ID can be changed."}]},
+        {"who": "Manila", "kind": "wait", "t": "Review the screen recordings of #217 and #218, and send feedback.", "events": [{"d": "2026-10-19", "type": "asked"}, {"d": "2026-10-23", "type": "reply", "by": "Manila", "t": "Liked the new Bulk Upload design (217-7)."}]},
+        {"who": "Dev team", "kind": "ask", "t": "CMP-01: for a Super Admin, the shared useInstituteId hook first gives a placeholder institute. So academic screens load twice and can show wrong empty states. #217 already fixes the hook. Can #217 change the shared hook, or do you want a separate PR?", "events": [{"d": "2026-10-20", "type": "asked"}]},
+        {"who": "Backend", "kind": "ask", "t": "Search the institute list on the server. Dev has 26,916 institutes, and the list ignores every search parameter. (BE-30)", "events": []},
+        {"who": "Dev team", "kind": "ask", "t": "Why was the Affiliated College card removed from onboarding (Siddharth, c8e17677, 13 Oct, on dev through #200 on 14 Oct)? Is a college now onboarded as University or as Institute? The form still accepts college in a few places: remove them?"},
+        {"who": "Dev team", "kind": "ask", "t": "The Institute type (coaching, training, skill, vocational): what does it get after create (products, boards, teachers)? Does the backend accept type institute now (it refused it on 16 Oct)? The School card also says \"training institute\", so the two overlap (Q-08)."},
+        {"who": "Manas", "kind": "wait", "t": "Who on the team reviews #218 (Institute onboarding and Profile), screen by screen?", "events": [{"d": "2026-10-23", "type": "asked"}, {"d": "2026-10-23", "type": "answered", "t": "Manas does not handle #218. Sid reviews it."}]},
+        {"who": "Sid", "kind": "wait", "t": "Are the #218 screens OK, one at a time (218-1 to 218-7)?", "events": [{"d": "2026-10-23", "type": "asked", "t": "218-1, the Institutes list."}, {"d": "2026-10-23", "type": "reply", "by": "Sid", "t": "218-1 is OK."}, {"d": "2026-10-23", "type": "followup", "t": "218-2, Onboard Institute: Details."}]}
+      ],
+      "log": [
+        {"d": "2026-10-14", "t": "I started the work, and chose the institute form as the first screen. Then I paused it to update my open PRs."},
+        {"d": "2026-10-14", "t": "I added a button that folds the super admin sidebar, with the same pattern as the placement hub. The onboarding form sits on the page, not in a card."},
+        {"d": "2026-10-14", "t": "The onboarding form shows the step on the left and a live preview of the institute on the right. The preview shows the sidebar and the modules of the new admin."},
+        {"d": "2026-10-14", "t": "Details: State comes before City, the PIN code is checked, and errors show under their fields. Create says what it does and what it costs."},
+        {"d": "2026-10-14", "t": "Board Setup: the user selects school boards like a multi-select, with a mark and a class range for each board. Pop-ups fill the screen."},
+        {"d": "2026-10-14", "t": "I rebuilt the super admin institutes list with the standard components. The sidebar now folds when the window gets narrow."},
+        {"d": "2026-10-14", "t": "A super admin selects the institute in place, with search. Each institute shows its mark, type, code and email."},
+        {"d": "2026-10-14", "t": "Add Teacher and Bulk Upload open in side panels. Bulk upload gives the real reason when it cannot run."},
+        {"d": "2026-10-14", "t": "I wrote the onboarding findings (33 entries) and the backend requirements (21 questions) in my design repo."},
+        {"d": "2026-10-15", "t": "I asked Sid my questions about the teacher onboarding.", "by": "note"},
+        {"d": "2026-10-15", "t": "The Onboarding Center tabs are a pill, like the standard segmented control. The student and teacher lists have the standard toolbar and page controls."},
+        {"d": "2026-10-15", "t": "Export is off when there is nothing to export, and it says why. The teacher search does not crash the list now. An empty cell shows a hyphen."},
+        {"d": "2026-10-15", "t": "Add Student and Add Trainer open in the side panel. Add Student shows each problem under its field, and each class one time."},
+        {"d": "2026-10-15", "t": "Phone and Aadhaar fields take digits only. Phones follow the mobile rule. Errors from the backend read plainly."},
+        {"d": "2026-10-15", "t": "In Add Student, the license choice sits under the sign-in details, not in a pop-up on top of them."},
+        {"d": "2026-10-15", "t": "Sid answered 6 backend questions, BE-07 to BE-12. I recorded the answers in the onboarding findings.", "by": "team"},
+        {"d": "2026-10-15", "t": "From the answers: the admin gets an Admin Full Name, and the admin phone is checked. An empty value says Not returned. The status values match the API."},
+        {"d": "2026-10-15", "t": "The institute Profile has one header, tabs on top and a full-width form. Completion shows as a ring beside the name of the institute."},
+        {"d": "2026-10-15", "t": "The Profile logo is a box with a preview, not a bare URL field. Fields use a dropdown where the app already has the list."},
+        {"d": "2026-10-15", "t": "I logged 4 new backend items (BE-22 to BE-25) and a new configuration item (CFG-08)."},
+        {"d": "2026-10-15", "t": "In the Profile, the PIN code fills State and District. It uses the public India Post lookup until the backend proxy (BE-22) exists."},
+        {"d": "2026-10-15", "t": "The onboarding form uses the same PIN lookup as the Profile, so the PIN fills the state there too."},
+        {"d": "2026-10-15", "t": "I logged two Profile findings: regulatory bodies overlap with governance regulators (PRF-03), and the Profile lists have no limits (PRF-04)."},
+        {"d": "2026-10-15", "t": "The backend requirements log has 27 items now. 6 are answered, and 21 are not asked yet."},
+        {"d": "2026-10-15", "t": "At 17:30 I pushed the onboarding branch to GitHub. There is no PR yet."},
+        {"d": "2026-10-16", "t": "Priyanshu does not work on the onboarding module. I will ask Manas the teacher and student questions.", "by": "note"},
+        {"d": "2026-10-16", "t": "Class Teacher Of lists the real sections of the school. Add Teacher sets the class teacher of that section."},
+        {"d": "2026-10-16", "t": "Add Teacher's subjects come from the school's framework. Edit Teacher opens the same side panel, filled in. A new school starts on Principal."},
+        {"d": "2026-10-16", "t": "The backend replied to the teacher and configuration questions. Most replies leave a decision open. They also found a security gap in Create Teacher (BE-28, P1).", "by": "team"},
+        {"d": "2026-10-16", "t": "Add Student's Section and Board come from the school, and Add Student is built like Add Teacher."},
+        {"d": "2026-10-16", "t": "I logged 3 new student findings (STU-02 to STU-04)."},
+        {"d": "2026-10-19", "t": "Bulk upload keeps the temporary passwords hidden until the admin shows them."},
+        {"d": "2026-10-19", "t": "I put the institute onboarding work on the latest dev wizard and Profile. I kept every dev rule, field and request, and put the new layout on top."},
+        {"d": "2026-10-19", "t": "I opened #217 (Onboarding Center) at 11:22 and #218 (Institute onboarding and Profile) at 11:50, both into dev."},
+        {"d": "2026-10-19", "t": "I answered the automatic review of #218. The Institutes list filters Institute and Corporate too. Save is off while the Profile saves."},
+        {"d": "2026-10-19", "t": "I mapped the institute onboarding flow for the dev team and Manila: 7 stages, 21 steps and 12 questions."},
+        {"d": "2026-10-19", "t": "I checked #217 and #218 against the flow on dev. Both keep the same create calls and routes."},
+        {"d": "2026-10-19", "t": "I sent the team my questions on the #217 subjects and section saves.", "by": "note"},
+        {"d": "2026-10-19", "t": "Manas answered: use the Academic Structure subjects, and also write the class teacher row.", "by": "team"},
+        {"d": "2026-10-19", "t": "I built the answers into #217. Class Teacher Of now also sets the class teacher in Batch Management."},
+        {"d": "2026-10-19", "t": "I made a 51-second review video of Add Teacher, with captions, for Manila."},
+        {"d": "2026-10-19", "t": "#217 made the institute picker load every institute: about 270 requests, 1 to 2 minutes. I fixed it to about 2 seconds."},
+        {"d": "2026-10-19", "t": "I checked all that #217 and #218 add for slow steps. Add Teacher and Add Student now show the result at once."},
+        {"d": "2026-10-19", "t": "The Profile looks up a PIN only on the Address tab. The Enrolled list is open from the start."},
+        {"d": "2026-10-19", "t": "The Institutes list pages through all institutes, with 20, 50 or 100 rows. Each type count is the real total."},
+        {"d": "2026-10-19", "t": "Delete on the Institutes list asks in the standard confirm dialog. Before, some browsers blocked the question, so Delete did nothing."},
+        {"d": "2026-10-19", "t": "I pushed all of it to #217 and #218. The last push was at 18:52."},
+        {"d": "2026-10-19", "t": "I shared the screen recordings of #217 and #218 with Manila.", "by": "note"},
+        {"d": "2026-10-20", "t": "I found CMP-01 while I made the before and after shots. #217 already fixes it: on Cohorts, 76 requests become 38."},
+        {"d": "2026-10-20", "t": "I sent CMP-01 to the team. I asked if #217 can change the shared hook.", "by": "note"},
+        {"d": "2026-10-21", "t": "I parked the school side of this work (School Board Setup). #217 and #218 wait for Manila's flow review."},
+        {"d": "2026-10-22", "t": "Manila asked what goes under Institute. Answered from the code: dev's type for coaching, training, skill and vocational institutes, with an Institute Category list. Then asked why College was removed: dev left no reason (commit c8e17677, 13 Oct). Both questions are now asks for the dev team. Rahul kept the #218 description as it is."},
+        {"d": "2026-10-22", "t": "Manas asked for a better Bulk Upload. I made it a page with progress, results in tabs and a panel on other pages."},
+        {"d": "2026-10-23", "t": "Manila liked the new Bulk Upload design, so screen 217-7 is confirmed. The shots are in Before and After, group 8."},
+        {"d": "2026-10-23", "t": "I moved Upload above the fold. The upload now stays when the admin changes pages, and Log Out asks first."},
+        {"d": "2026-10-23", "t": "I updated #218 with the latest dev on my machine, and took web and phone shots of 7 screens. I wait for Manas: who reviews #218."},
+        {"d": "2026-10-23", "t": "Sid confirmed screen 218-1, the Institutes list. I showed him 218-2 next."}
+      ]
+    },
+    {
+      "id": "WL-21",
+      "title": "UI/UX report for my manager",
+      "area": "Reports",
+      "status": "design",
+      "links": [
+        {"label": "UI/UX changes by module", "href": "https://claude.ai/artifact/T5QZNomkAuMv7bj5nSGVQD"}
+      ],
+      "summary": "My reporting manager asked for the modules where my UI/UX changes are merged into dev or dev-local. I made a page by user group, with the UI and UX changes of each module, the PRs and the 2 ET exam reports.",
+      "log": [
+        {"d": "2026-10-15", "t": "I made the page: 10 modules and 14 PRs, by user group, with a table of where each PR is now."},
+        {"d": "2026-10-15", "t": "I split each module into UI and UX points, and added the 2 ET exam reports and a theme switcher."},
+        {"d": "2026-10-15", "t": "I added the page as a second tab in this work log, UI/UX by Module."},
+        {"d": "2026-10-20", "t": "I updated the UI/UX by Module tab: all 15 merged PRs are live now. The online copy is not updated, because my pages stay on my computer."}
+      ]
+    },
+    {
+      "id": "WL-22",
+      "title": "Fixes for Sid's bug report",
+      "area": "Bug fixes",
+      "status": "live",
+      "prs": [
+        {"n": 210, "t": "Fix the HPC editor white screen and the double scroll bars", "s": "live", "base": "dev-local", "devlocal": "2026-10-17", "dev": "2026-10-19", "prod": "2026-10-19", "opened": "2026-10-16 15:03", "merged": "2026-10-17 15:49", "by": "Priyanshu", "live": "2026-10-19 20:26"}
+      ],
+      "branch": "fix/activity-preview-scrollbar",
+      "size": "5 files, +39 / -5",
+      "summary": "Two errors from Sid had one cause: a hidden file input in the HPC activity editor sat far down the page. I fixed it. The Activity Library preview now also locks the page behind it.",
+      "ui": [
+        "The file input of the HPC editor stays inside its upload box, so the page shows one scroll bar.",
+        "The Activity Library preview locks the page behind it, so only the preview scrolls."
+      ],
+      "ux": [
+        "A click on the Document area no longer scrolls the app out of view. Before, the screen looked white.",
+        "The bulk upload panel got the same fix."
+      ],
+      "log": [
+        {"d": "2026-10-16", "t": "I fixed the double scroll bar behind the Activity Library preview: the preview locks the page behind it."},
+        {"d": "2026-10-16", "t": "Sid sent the URL of his report: the HPC activity editor.", "by": "note"},
+        {"d": "2026-10-16", "t": "I found one cause for both errors. A hidden file input sat about 1,660px down the page, so the window scrolled, and a click on it scrolled the app out of view."},
+        {"d": "2026-10-16", "t": "I opened #210 into dev-local at 15:03, and added the HPC fix to it at 15:16. You checked it on a review server and said it is good."},
+        {"d": "2026-10-17", "t": "Priyanshu merged #210 into dev-local at 15:49. That was 1 minute after the merge of dev-local into dev, so #210 waits for the next one.", "by": "team"},
+        {"d": "2026-10-19", "t": "#210 reached dev at 09:36, with Priyanshu's PR #216. The fixes are on the dev site.", "by": "team"},
+        {"d": "2026-10-19", "t": "The team released dev to the live site. The deploy finished at 20:26, so both fixes are live now.", "by": "team"}
+      ]
+    },
+    {
+      "id": "WL-23",
+      "title": "Before and after of my PRs",
+      "area": "Reports",
+      "status": "design",
+      "where": "docs/before-after.html, and the Before and After tab of this page",
+      "summary": "Screenshots of the main screens that my PRs changed, before and after each PR. It covers 9 groups, 13 PRs and 16 screens, with the changes in short points.",
+      "ui": [
+        "Each screen shows before and after side by side, and opens at full size with a switch.",
+        "One column on a phone."
+      ],
+      "ux": [
+        "After is the screen right after the merge, so later team changes do not count as mine.",
+        "Both sides use the same dev data and the same institute, so only the screen is different."
+      ],
+      "log": [
+        {"d": "2026-10-20", "t": "I ran two copies of the app, before and after each PR, on the same dev data."},
+        {"d": "2026-10-20", "t": "I took 32 screenshots of 16 screens in 9 groups, and wrote what changed on each screen."},
+        {"d": "2026-10-20", "t": "I logged 5 findings, CMP-01 to CMP-05. CMP-01 went to the team."},
+        {"d": "2026-10-20", "t": "I added the page as a third tab in this work log, Before and After."},
+        {"d": "2026-10-21", "t": "I added group 10, Placement drives, with 9 Before shots. The After shots come with the PR."},
+        {"d": "2026-10-21", "t": "I put the newest work at the top, on the page and in the tab. Group 10 is first now."}
+      ]
+    },
+    {
+      "id": "WL-24",
+      "title": "School Board Setup",
+      "area": "Onboarding",
+      "status": "parked",
+      "branch": "park/school-board-setup",
+      "size": "1 commit, 2 files",
+      "summary": "The Board Setup step for schools, from my onboarding work. On 17 Oct the dev team took Board Setup out of the onboarding wizard, so it did not go into #218. I parked it, because the team works on the school side, and nothing may break before the demo.",
+      "ui": [
+        "Board cards tick like a multi-select, with a mark for each board.",
+        "One Expand All or Collapse All toggle, and cards that fit a phone."
+      ],
+      "ux": [
+        "Each board starts from its own saved stages and classes.",
+        "A failed board list shows the real error and Try Again, not made-up boards.",
+        "Unticking a board that has no changes asks nothing."
+      ],
+      "next": "Wait until the team decides where a school sets its boards. Then use this step again.",
+      "log": [
+        {"d": "2026-10-21", "t": "I parked the school Board Setup work on its own branch, with no PR. The team works on the school side now, and nothing may break before the demo."},
+        {"d": "2026-10-21", "t": "I pushed the branch at 10:26. Nothing on dev uses these files, so it changes no screen."}
+      ]
+    },
+    {
+      "id": "WL-25",
+      "title": "Schedule screens",
+      "area": "Scheduling",
+      "status": "progress",
+      "links": [
+        {"label": "Manas's open PR #222", "href": "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE/pull/222"},
+        {"label": "Bhavya's PR #160", "href": "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE/pull/160"},
+        {"label": "My closed PR #109", "href": "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE/pull/109"}
+      ],
+      "summary": "New work on the schedule screens. Manas owns the Scheduler Suite, and his PR #222 for school timetables is open. My 17 Sep Scheduler rebuild (#109) did not merge, so I start again from dev.",
+      "next": "Select the screens to change first. Then tell Manas, and do not change the files in #222 until it merges.",
+      "asks": [
+        {"who": "Manas", "kind": "ask", "t": "I start work on the schedule screens. Which screens can I change while your PR #222 is open?"}
+      ],
+      "log": [
+        {"d": "2026-10-21", "t": "I started on Schedule. I checked my earlier work, dev, dev-local and the open PRs before I change a screen."},
+        {"d": "2026-10-21", "t": "Two team PRs are near this work. Bhavya's #160 added school sessions and calendars. Manas's open #222 adds school timetables."},
+        {"d": "2026-10-21", "t": "My Scheduler rebuild from #109 is only on an old branch, 895 commits behind dev. So the new work starts from dev."}
+      ]
+    },
+    {
+      "id": "WL-26",
+      "title": "Student placement screens",
+      "area": "Placement",
+      "status": "pushed",
+      "links": [{"label": "Branch on GitHub", "href": "https://github.com/skillsphere-simplifyingskills/Microservice_Simplifing_skill_FE/tree/feat/student-placement-ux"}],
+      "branch": "feat/student-placement-ux",
+      "size": "11 commits, 14 files (the last 5 are local)",
+      "summary": "The placement screens a student sees: the placement chooser, the jobs list, the job page and the resume check on the Apply page. It has its own branch and PR, because its files are not the admin screens' files.",
+      "ui": [
+        "The Jobs list uses the app's standard page header, stat pills, toolbar, cards, empty states and buttons.",
+        "Drive cards look like the admin drive list: facts on one line, grey skill chips, the pass score and one button.",
+        "The candidate header fits on a phone: the tabs take a second row, and they show the drive counts.",
+        "The placement chooser has white cards with a tinted icon tile, in place of four gradient tiles.",
+        "The job page has the admin drive page's sections: title and facts, Job description, Skills, Screening.",
+        "Practice exam chips match the Exam track and Category selects; a chosen exam is light blue with a check, not solid black.",
+        "The Apply page has the job page's frame and white cards. The screening questions open in the app's side panel, and the result shows the score as a ring.",
+        "The job page's pipeline card has the left column's card shape, a house status badge and house buttons, and no emoji.",
+        "The Mock Tests exam chips match the Practice chips.",
+        "The coding round opens on a light instructions card, like the rest of the candidate portal; the code editor stays dark."
+      ],
+      "ux": [
+        "On a phone the page no longer scrolls sideways. On dev the header was 528 px wide at 375 px.",
+        "One Mock and Live switch, in the header. The copy on the page repeated it.",
+        "The Practice pages no longer mark Live Drives as the current page.",
+        "A search with no result offers Clear Filters, and a load error offers Try Again.",
+        "On a phone the chooser shows all four cards on the first screen. On dev only one and a half showed.",
+        "Coding shows Coming Soon. On dev it was a link that did nothing.",
+        "The job description fits its column. On dev it was 2,385 px wide, ran under the Apply card, and the page scrolled sideways.",
+        "On a phone the job page shows the Apply card right under the title. On dev it was 5,263 px down.",
+        "The Apply page is 768 px wide at 1024 px. On dev it was 509 px.",
+        "The resume result shows the skills found and not found in the resume. The API sent both lists; no page showed them.",
+        "The resume drop zone opens with the keyboard (Tab, then Enter or Space). On a phone the screening questions take the full screen.",
+        "The mock drive progress labels stay in their own slot. On dev two of them ran into each other (CMP-24).",
+        "The Mock Tests card buttons are 44 px on a touch screen. On dev they were 36.",
+        "On a phone the coding test room fits the screen: the question sits above the editor, and Submit Exam stays visible. On dev the room was 559 px wide.",
+        "The coding timer shows minutes and seconds, not milliseconds, and the difficulty badge has its colour."
+      ],
+      "next": "On GitHub at f81a22fe; five commits are local and on hold (Rahul, 22 Oct), not pushed: 06e749a1 (Apply), dc75ea78 (pipeline dots), 055fc718 (pipeline card), 9c77126a (Mock Tests), ac15c04e (coding round). No PR: Rahul says when to raise it (draft in docs/student-placement-pr-description.md, which does not list the Apply page yet). Mock Drives and Mock Tests are done, and the pipeline card is restyled; its offer blocks stay dev's until P-08. Coding Assessment is done too: every area on Rahul's 22 Oct list is covered.",
+      "asks": [
+        {"who": "Dev team", "kind": "ask", "t": "A school student can open the university candidate portal and press View and Apply (CMP-12). Must only university students see it?"},
+        {"who": "Dev team", "kind": "ask", "t": "On Mock Drives, \"completed\" counts applications and \"readiness qualified\" counts pending evaluations (CMP-14). What must each one count?"},
+        {"who": "Dev team", "kind": "ask", "t": "Super Admin's Add Student form gets a placeholder institute and never shows the institute picker (CMP-16). Can Super Admin choose the institute there?"},
+        {"who": "Dev team", "kind": "ask", "t": "Five student placement pages have no link and show sample data (CMP-20). Remove them, or link them?"},
+        {"who": "Dev team", "kind": "ask", "t": "The chooser links Practice and Mock Tests with track=placement, but the pages read trackId (CMP-21). Which placement track ID must they open?"},
+        {"who": "Dev team", "kind": "ask", "t": "The resume check gets a score breakdown (keyword density, semantic fit, experience span, profile clarity) that the student never sees. Must the student see it?"},
+        {"who": "Dev team", "kind": "ask", "t": "The Apply page saves the resume up to six times in the browser, and a resume over about 650 KB does not fit (CMP-22). Can it keep one copy, or none?"},
+        {"who": "Dev team", "kind": "ask", "t": "The resume loader ticks two steps before the upload starts (CMP-23). Can it show one Checking state in place of the four steps?"},
+        {"who": "Dev team", "kind": "ask", "t": "In a mock drive's Diagnostic Progress strip, \"Aptitude\" touches \"Written Test / Essay\" and that label is cut (CMP-24). Rahul chose to restyle the pipeline card in our PR (UI only), and CMP-24 is fixed there. P-06 changes the Apply condition in the same card, so the change that merges second resolves one conflict. Is that fine?"},
+        {"who": "Dev team", "kind": "ask", "t": "A coding round opens with autoStart, so the timed test starts with no instructions (CMP-25). Can it open on the instructions, as an aptitude round opens on a briefing?"}
+      ],
+      "log": [
+        {"d": "2026-10-21", "t": "I started a new branch from dev for the student placement screens. Nothing is changed yet."},
+        {"d": "2026-10-21", "t": "Rahul signed in as Kratika mittal, a school student. The university chooser sends a school student away, so I used the candidate Jobs list for now. 5 Before shots: Live, cards, Mock (empty), phone, and the Practice header (group 11 of Before and After)."},
+        {"d": "2026-10-21", "t": "Jobs list and its header restyled, UI only, committed locally (62666a76). Checked at 375, 640, 768 and 1024 px: no sideways scroll, nothing cut. Type check 0 errors; lint lower than dev in both files. Same API calls as dev."},
+        {"d": "2026-10-21", "t": "Dev data changed: Amity is gone, 20 institutes, 2 universities (TCS, Test Name). No university student login exists. I set up the Add Student form for TCS; Rahul adds the student, because it makes an account on dev."},
+        {"d": "2026-10-21", "t": "The chooser does not depend on the student, so its Before shots (6 and 7) were taken as Super Admin. Chooser restyled, UI only, committed locally (e3c1ad06). Same links and order. Type check and lint 0."},
+        {"d": "2026-10-21", "t": "Rahul skipped the university student for now. Job page: 4 Before shots as Super Admin (8 to 11), then the left column restyled, UI only, committed locally (b8e7b3ff). The right column (rounds, Apply, offers) is byte-identical to dev. No sideways scroll at 1024 or 375 px. Lint lower than dev. CMP-18 to CMP-20 logged."},
+        {"d": "2026-10-21", "t": "Rahul chose option A for CMP-19: the title spans both columns, and on a phone the pipeline card comes right under it. Committed locally (2fcf496b). Apply is 378 px down on a phone (was 5,263 px); the card stays sticky on a wide screen. Apply itself is unchanged."},
+        {"d": "2026-10-21", "t": "Practice: 2 Before shots as Super Admin (12, 13), no selection changed. The candidate Practice pages are wrappers around the shared student Practice pages, which also serve the student and university student dashboards. Changing a selection saves the exam preference. Asked Rahul about the scope before any edit. CMP-21 logged."},
+        {"d": "2026-10-21", "t": "Rahul chose option A: only the 4 placement Practice wrappers changed, so the page lines up with the header (24 px from 640 px up; was 16). Committed locally (976a1d4e). Practice shots 12 and 13 added to group 11."},
+        {"d": "2026-10-21", "t": "Branch wrapped up: 5 local commits, 8 files, on dev f0fd4e42 (dev has not moved). Type check 0; lint at or below dev in every file; no API, route or link target changed; no new request. PR text drafted. Not pushed."},
+        {"d": "2026-10-21", "t": "Rahul's page feedback on the Practice exam chips: they now match the selects (44 px, 13.5 px semibold, light blue when chosen, the selects' focus ring). The hidden checkbox and its handlers are unchanged. This is the shared student Practice filter, so all student dashboards get it. Committed (f81a22fe)."},
+        {"d": "2026-10-21", "time": "19:48", "t": "Pushed to origin/feat/student-placement-ux (new branch, f81a22fe), 6 ahead of dev, 0 behind. No PR (Rahul asked)."},
+        {"d": "2026-10-21", "t": "After shots now, not at PR time (Rahul agreed). Group 11 shots 6 to 13 taken from f81a22fe as Super Admin and added; 1 to 5 wait for the Kratika sign-in."},
+        {"d": "2026-10-21", "time": "20:55", "t": "Group 11 After shots 1 to 5 taken as Super Admin (same drives, counts and Practice exams as Kratika; only the header name differs). All 13 pairs now have both sides."},
+        {"d": "2026-10-22", "t": "Rahul asked for the Resume Analyzer in its own session. Two candidates: the unlinked sample page /dashboard/university-student/placement/resume-analyzer (CMP-20), and the real resume check on the Apply page. Before shots of the Apply page at 1024 and 375 px (group 11 shots 14, 15), and one of the sample page (not in group 11)."},
+        {"d": "2026-10-22", "t": "Rahul approved the plan: the Apply page, on the student branch; show the matched and missing skills; check the result with the upload answered in the browser. The admin branch also changes this file (an account notice above the Analyze button), so the PR that merges second gets one small conflict there."},
+        {"d": "2026-10-22", "t": "Rahul's page feedback asked why the sample page says Hardcoded. It is the dev team's own marker for fixed sample data (HardcodedBadge, on 20 pages). The page sends no request and shows the same numbers for any file. No change: it waits for CMP-20."},
+        {"d": "2026-10-22", "time": "10:17", "t": "Apply page restyled, UI only, committed locally (06e749a1). 768 px wide at 1024 (was 509). The logic block is byte-identical to dev, and the page makes the same 7 requests on load. No sideways scroll at 375, 640, 768 or 1024 px. Type check 0; lint 29 (dev 33). CMP-22 and CMP-23 logged."},
+        {"d": "2026-10-22", "t": "Group 11 shots 14 to 18 added with both sides: upload (1024, 375), screening questions, result (1024, 375). For shots 16 to 18 a test file was used and the upload answer came from the browser, on both sides. Nothing went to dev, and the local keys the page writes were removed."},
+        {"d": "2026-10-22", "t": "Mock Drives with data. Dev has 2 mock drives, and each goes to one university (MErn 2: HRS University; Senior Frontend Developer: Testuniversity), so every account we have saw an empty Mock tab. Rahul agreed to set the tab's institute_id key to HRS University for the shots. 4 pairs added to group 11 (shots 19 to 22): the list and the mock job page, at 1024 and 375 px. Key removed after."},
+        {"d": "2026-10-22", "t": "Both screens already had the 21 Oct restyle and need no new code. The Mock tab is 375 px wide on a phone (dev 527); the mock job page fits at 1024 (dev 2,434 px wide) and shows the pipeline 218 px down on a phone (dev 3,089). Only the pipeline card is dev's, held for P-06. Its Diagnostic Progress labels collide: 0 px gap, one label cut to 68 of 97 px (CMP-24)."},
+        {"d": "2026-10-22", "t": "Rahul's page feedback on the pipeline card: alignment fix. The round dots were 3 px left of the timeline line and 2 px above their title; now they are centred on both (0 px off) at 1024 and 375 px, for every round and the offer step. Committed locally (dc75ea78). Lint unchanged, type check 0. Group 11 shots 23, 24."},
+        {"d": "2026-10-22", "t": "Rahul's page feedback: the pipeline card UI needs to be improved. It is the right column we kept as dev's for P-06 and P-08, about 990 lines with states we cannot see on dev (applied, cleared rounds, offers). Plan sent to Rahul."},
+        {"d": "2026-10-22", "t": "Mock Tests: the chooser opens the shared student Mocks page (school and university students). 2 Before shots as Super Admin (25, 26), no selection changed. Its exam chips are still the old black chips (38 px next to 44 px selects). Plan sent to Rahul."},
+        {"d": "2026-10-22", "t": "Rahul approved both plans: the rounds part of the pipeline card first (offer blocks stay dev's for P-08), checked with test states; then Mock Tests to match Practice."},
+        {"d": "2026-10-22", "t": "Pipeline card restyled, UI only, committed locally (055fc718). Every handler, link, condition and local read counted the same as before; the Start Assessment handler is byte-identical. CMP-24 fixed: labels 54 px each with 3 to 4 px between them. The offer dot that dc75ea78 moved is back to dev's (the offer block is outside the timeline). Lint 121 (dev 123), type check 0."},
+        {"d": "2026-10-22", "t": "States checked with local test keys only (an application and round results, which the page reads when the API has none), with every write request blocked: not applied, open, cleared with feedback, not cleared, ATS not passed, and a mock drive with progress. No write was attempted; all keys removed. Group 11 shots 27 to 30, Before from dev in the same states."},
+        {"d": "2026-10-22", "t": "Mock Tests committed locally (9c77126a): exam chips as on Practice (44 px, light blue with a check, focus ring), card buttons 44 px on touch, a hyphen in place of an em dash. The shared Mocks parts serve school and university students. No selection changed. Lint 0, type check 0. Group 11 shots 25, 26 now have both sides."},
+        {"d": "2026-10-22", "t": "Tracker updated: commits this week 39 (was 15; counted across all three repos, which matches every stored week), and 4 WL-26 fixes added to What I added."},
+        {"d": "2026-10-22", "t": "Coding Assessment: the real screen is the coding round of a drive (instructions, then the test room). The chooser card is Coming Soon, and /placement/coding is sample data (CMP-20). 2 Before shots of the instructions on the demo drive (31, 32), opened without autoStart, so nothing started."},
+        {"d": "2026-10-22", "t": "Start Assessment on a coding round skips the instructions and starts the timed test at once (CMP-25, asked). The test room only opens after a start, which saves an attempt on dev. Plan sent to Rahul."},
+        {"d": "2026-10-22", "t": "Rahul approved a look at the test room with every write blocked. The start call failed, and dev's own localhost fallback opened the room with the round's real question; nothing typed, run or submitted. Shots 33, 34. On a phone the room is 559 px wide, and the timer and Submit Exam are off the screen; the difficulty badge has no colour; the timer shows milliseconds. Test room plan sent to Rahul."},
+        {"d": "2026-10-22", "t": "Rahul approved the test room plan and a light instructions card. Committed locally (ac15c04e), UI only: outside the changed render blocks the instructions page is byte-identical, and no handler line in the test room changed. Lint lower in both files, type check 0."},
+        {"d": "2026-10-22", "t": "Checked with the start blocked, nothing typed, run or submitted: the room is 375 px wide on a phone (dev 559) with Submit Exam on the screen and 44 px on touch; at 1024 the panels keep dev's 338 and 682 px. The room's own light mode reads too. Group 11 shots 31 to 34 now have both sides."},
+        {"d": "2026-10-22", "t": "Two dev details seen on the way: a viewport resize can show the Fullscreen Required warning in a round that is not proctored, and this round says 60 min overall but 45 min for its one section."},
+        {"d": "2026-10-22", "time": "11:55", "t": "Rahul: we will hold. The 5 local commits stay local, not pushed, and there is no PR."}
+      ]
+    }
+  ]
+}
