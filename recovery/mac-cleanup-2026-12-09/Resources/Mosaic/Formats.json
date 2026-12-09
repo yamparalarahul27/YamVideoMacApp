@@ -1,0 +1,116 @@
+{
+  "youtube-video": [
+    "youtube-cover",
+    "chapter",
+    "lower-third",
+    "aside-caption",
+    "closing"
+  ],
+  "vertical-video": [
+    "short",
+    "subtitles"
+  ],
+  "instagram-reel": [
+    "short",
+    "subtitles"
+  ],
+  "youtube-short": [
+    "short",
+    "subtitles"
+  ],
+  "tiktok-video": [
+    "short",
+    "subtitles"
+  ],
+  "linkedin-carousel": [
+    "carousel-1",
+    "carousel-2",
+    "carousel-3"
+  ],
+  "instagram-carousel": [
+    "carousel-1",
+    "carousel-2",
+    "carousel-3"
+  ],
+  "linkedin-image": [
+    "square"
+  ],
+  "square-post": [
+    "square"
+  ],
+  "instagram-story": [
+    "story"
+  ],
+  "facebook-story": [
+    "story"
+  ],
+  "dribbble-shot": [
+    "design-shot"
+  ],
+  "pinterest-pin": [
+    "design-shot"
+  ],
+  "portfolio-case": [
+    "article-cover",
+    "article-page",
+    "figure"
+  ],
+  "blog": [
+    "article-cover",
+    "article-page",
+    "figure"
+  ],
+  "x-article": [
+    "article-cover",
+    "figure"
+  ],
+  "newsletter": [
+    "newsletter-header",
+    "figure"
+  ],
+  "networking-card": [
+    "contact-front",
+    "contact-back"
+  ],
+  "email-signature": [
+    "email-signature"
+  ],
+  "speaker-card": [
+    "speaker-card"
+  ],
+  "linkedin-banner": [
+    "linkedin-banner"
+  ],
+  "x-banner": [
+    "x-banner"
+  ],
+  "youtube-banner": [
+    "channel-banner"
+  ],
+  "social-banner": [
+    "profile-header"
+  ],
+  "avatar": [
+    "avatar"
+  ],
+  "signature": [
+    "signature"
+  ],
+  "slide-deck": [
+    "deck-cover",
+    "figure"
+  ],
+  "podcast-cover": [
+    "podcast"
+  ],
+  "product-launch": [
+    "launch",
+    "design-shot"
+  ],
+  "reddit-text": [],
+  "linkedin-text": [],
+  "x-thread": [],
+  "threads-text": [],
+  "bluesky-text": [],
+  "plain-text": []
+}
