@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Media info (from ffprobe)
 
-struct MediaInfo: Equatable {
+struct MediaInfo: Equatable, Codable {
     /// Dimensions as displayed (rotation metadata already applied), in pixels.
     var width: Int
     var height: Int
@@ -16,8 +16,30 @@ struct MediaInfo: Equatable {
     var rotation: Int
     /// ffprobe's `color_transfer`, verbatim. Nil when the file does not say.
     var colorTransfer: String?
+    /// ffprobe's `color_space` (the YUV matrix) and `color_range`, verbatim. Nil when the
+    /// file does not say; see `yuvMatrix` and `isFullRange` for what is assumed then.
+    var colorSpace: String?
+    var colorRange: String?
+    /// The camera maker from the container's metadata, when it names one.
+    var cameraMake: String?
 
     var hasAudio: Bool { audioCodec != nil }
+
+    /// The matrix the YUV samples were encoded with, as ffmpeg's scale filter names it.
+    /// An untagged file gets what macOS assumes for its size — BT.709 from 720 lines up,
+    /// BT.601 below — so both renderers read it the same way. ffmpeg on its own would
+    /// assume BT.601 for every size.
+    var yuvMatrix: String {
+        switch colorSpace {
+        case "bt709": return "bt709"
+        case "bt2020nc", "bt2020c": return "bt2020"
+        case "smpte170m", "bt470bg": return "bt601"
+        default: return min(width, height) >= 720 ? "bt709" : "bt601"
+        }
+    }
+
+    /// Full-range ("pc"/JPEG) samples rather than the usual limited video range.
+    var isFullRange: Bool { colorRange == "pc" }
 
     /// True for PQ (HDR10) and HLG sources. Both need tone mapping on the way to SDR:
     /// converting one to 8-bit yuv420p without it produces a file that is still tagged
@@ -53,17 +75,87 @@ struct MediaInfo: Equatable {
 
 /// A rectangle to obscure, in source pixels against the *displayed* (rotation-applied)
 /// frame — the same coordinate space as the crop rectangle.
-struct BlurRegion: Identifiable, Equatable {
+///
+/// `start` and `end` limit it to part of the recording; without them it covers all of it.
+/// They are source seconds, because what it hides is in the footage (a PAN card on a
+/// phone screen from 124 s): a cut or a speed change never moves the blur off it, and a
+/// time read from the recording file can be used as it is.
+struct BlurRegion: Identifiable, Equatable, Codable {
     let id: UUID
     var rect: CGRect
+    var start: Double?
+    var end: Double?
 
-    init(id: UUID = UUID(), rect: CGRect) {
+    init(id: UUID = UUID(), rect: CGRect, start: Double? = nil, end: Double? = nil) {
         self.id = id
         self.rect = rect
+        self.start = start
+        self.end = end
+    }
+
+    var isTimed: Bool { start != nil || end != nil }
+
+    /// Extra time on each side of a timed area, so a frame rounded at a cut or at the edge
+    /// of the range never shows what it hides.
+    static let margin = 0.1
+
+    /// Whether it covers the frame at `source` seconds.
+    func covers(source: Double) -> Bool {
+        (start.map { source >= $0 - Self.margin } ?? true) && (end.map { source <= $0 + Self.margin } ?? true)
+    }
+
+    /// The edited times it covers on `timeline`, each widened by the margin; nil when it
+    /// covers the whole recording, empty when the cuts removed all of its range.
+    func editedSpans(on timeline: ClipTimeline) -> [ClosedRange<Double>]? {
+        guard isTimed else { return nil }
+        let from = start ?? 0, to = end ?? .infinity
+        var spans: [ClosedRange<Double>] = []
+        var offset = 0.0
+        for segment in timeline.segments {
+            let a = max(from, segment.start), b = min(to, segment.end)
+            if b > a {
+                let span = max(0, offset + (a - segment.start) / segment.speed - Self.margin)
+                    ... (offset + (b - segment.start) / segment.speed + Self.margin)
+                if let last = spans.last, span.lowerBound <= last.upperBound {
+                    spans[spans.count - 1] = last.lowerBound...max(last.upperBound, span.upperBound)
+                } else {
+                    spans.append(span)
+                }
+            }
+            offset += segment.duration
+        }
+        return spans
     }
 }
 
-enum BlurStyle: String, CaseIterable, Identifiable {
+/// A change to a blur area's time range (`updateBlurArea`): a new `start` or `end` in
+/// source seconds, or `whole` to cover the whole recording again.
+struct BlurTimes: Equatable {
+    var start: Double?
+    var end: Double?
+    var whole = false
+}
+
+/// A blur area as the player and the export draw it: its rectangle, and the edited times
+/// it is on (nil: all the time). Both build it with `boxes`, so they agree on every frame.
+struct BlurBox: Equatable {
+    var rect: CGRect
+    var spans: [ClosedRange<Double>]? = nil
+
+    func isOn(at time: Double) -> Bool { spans.map { $0.contains { $0.contains(time) } } ?? true }
+
+    func clamped(in frame: CGRect) -> BlurBox { BlurBox(rect: rect.evenClamped(in: frame), spans: spans) }
+
+    /// The boxes of `regions` on `timeline`. An area whose whole range was cut out is left out.
+    static func boxes(_ regions: [BlurRegion], on timeline: ClipTimeline) -> [BlurBox] {
+        regions.compactMap { region in
+            guard let spans = region.editedSpans(on: timeline) else { return BlurBox(rect: region.rect) }
+            return spans.isEmpty ? nil : BlurBox(rect: region.rect, spans: spans)
+        }
+    }
+}
+
+enum BlurStyle: String, CaseIterable, Identifiable, Codable {
     case blur, pixelate, black
 
     var id: String { rawValue }
@@ -86,13 +178,14 @@ enum BlurStyle: String, CaseIterable, Identifiable {
 }
 
 enum EditorMode: String, CaseIterable, Identifiable {
-    case crop, blur, zoom
+    case crop, blur, zoom, effects
     var id: String { rawValue }
     var label: String {
         switch self {
         case .crop: return "Crop"
         case .blur: return "Blur"
         case .zoom: return "Zoom"
+        case .effects: return "Effects"
         }
     }
 }
@@ -100,7 +193,7 @@ enum EditorMode: String, CaseIterable, Identifiable {
 // MARK: - Zoom shots
 
 /// A push-in on one spot: ease in, hold still, ease back out.
-struct ZoomShot: Identifiable, Equatable {
+struct ZoomShot: Identifiable, Equatable, Codable {
     let id: UUID
     /// When the ease-in begins, in seconds.
     var start: Double
@@ -131,6 +224,35 @@ struct ZoomShot: Identifiable, Equatable {
     func overlaps(_ other: ZoomShot) -> Bool {
         start < other.end && other.start < end
     }
+
+    /// Where a zoom of `duration` moved to `start` lands among `others` on a timeline of
+    /// `total` seconds: at `start` if it fits there, else against the neighbour it runs
+    /// into, in the nearest free space it fits. Nil when it fits nowhere.
+    static func fit(start: Double, duration: Double, among others: [ZoomShot], total: Double) -> Double? {
+        var spaces: [(from: Double, to: Double)] = []
+        var from = 0.0
+        for shot in others.sorted(by: { $0.start < $1.start }) {
+            if shot.start - from >= duration - 0.000001 { spaces.append((from, shot.start)) }
+            from = max(from, shot.end)
+        }
+        if total - from >= duration - 0.000001 { spaces.append((from, total)) }
+        return spaces.map { min(max(start, $0.from), max($0.from, $0.to - duration)) }
+            .min { abs($0 - start) < abs($1 - start) }
+    }
+
+    /// A new hold for this zoom: at least 0.2 s, and short enough to end before the next
+    /// of `others` and the end of the video. With `fps`, it ends on a frame.
+    static func hold(_ hold: Double, of shot: ZoomShot, among others: [ZoomShot], total: Double, fps: Double?) -> Double {
+        var end = shot.start + 2 * ease + max(0.2, hold)
+        if let fps { end = snapToFrame(end, fps: fps) }
+        end = min(end, shot.latestEnd(among: others, total: total))
+        return max(0.2, end - shot.start - 2 * ease)
+    }
+
+    /// The latest this zoom may end: where the next of `others` starts, or `total`.
+    func latestEnd(among others: [ZoomShot], total: Double) -> Double {
+        others.filter { $0.id != id && $0.start >= start + 0.000001 }.map(\.start).min().map { min($0, total) } ?? total
+    }
 }
 
 // MARK: - Queue item
@@ -151,8 +273,8 @@ struct VideoItem: Identifiable {
         }
     }
 
-    let id = UUID()
-    let url: URL
+    var id = UUID()
+    var url: URL
     var info: MediaInfo?
     /// Crop rectangle in source pixels, origin top-left. Nil until probed.
     var crop: CGRect?
@@ -165,6 +287,43 @@ struct VideoItem: Identifiable {
     var zoomShots: [ZoomShot] = []
     /// A subtitle file to burn in, picked by the user or found next to the source.
     var subtitles: URL?
+    /// How the recording's colour is read and adjusted.
+    var color = ClipColorSettings()
+    /// Timed motion graphics over the recording. Nil until one is added.
+    var graphics: GraphicsTrack?
+    /// What YouTube needs for this recording. Nil until something is written.
+    var publish: PublishInfo?
+    /// What was said, word by word, in source seconds. Nil until transcribed.
+    var transcript: Transcript?
+    /// Vertical 9:16 versions of parts of the recording, for YouTube Shorts.
+    var shorts: [Short] = []
+    /// Whole-frame blurs, sorted and non-overlapping, in edited-recording seconds.
+    var blurEffects: [VideoBlurEffect] = []
+    /// Named points on the edited timeline, sorted by time.
+    var markers: [TimelineMarker] = []
+    /// Changes switched off in the inspector: kept, but left out of the player and exports.
+    var switchedOff: Set<SwitchableChange> = []
+    /// A screen recording synced to this one, and the layouts that show the two. Nil
+    /// until one is added.
+    var screen: ScreenTrack?
+    /// Background music under the voice, on the edited timeline. Nil until a piece is added.
+    var music: MusicBed?
+    /// Short sounds on the graphics' motion (a whoosh on a section card). Nil: none.
+    var sounds: SoundSettings?
+    var voice: VoiceTreatment?
+    /// Nil means the entire source; edits store ordered, non-destructive source ranges.
+    var includedInMovie = true
+    var segments: [TimelineSegment]?
+    var timeline: ClipTimeline { ClipTimeline(segments: segments ?? [TimelineSegment(id: id, start: 0, end: info?.duration ?? 0)]) }
+    /// Space on the timeline in front of a section, by its ID: left where a section was
+    /// deleted, trimmed or moved away. Only the timeline shows it; playback and exports
+    /// join the sections.
+    var gaps: [UUID: Double] = [:]
+    /// Where the timeline draws each section, with the gaps in.
+    var gapLayout: TimelineGapLayout { gaps.isEmpty ? TimelineGapLayout() : TimelineGapLayout(timeline: timeline, gaps: gaps) }
+    /// The blur areas as the player and the export draw them on this timeline.
+    var blurBoxes: [BlurBox] { BlurBox.boxes(blurRegions, on: timeline) }
+    var editedDuration: Double { timeline.duration }
     var status: Status = .probing
     /// Preview scrub position, 0...1.
     var previewFraction: Double = 0.15
@@ -179,7 +338,7 @@ struct VideoItem: Identifiable {
 
 // MARK: - Export settings
 
-enum VideoEncoder: String, CaseIterable, Identifiable {
+enum VideoEncoder: String, CaseIterable, Identifiable, Codable {
     case x264
     case h264VT
     case hevcVT
@@ -197,7 +356,7 @@ enum VideoEncoder: String, CaseIterable, Identifiable {
     var isHardware: Bool { self != .x264 }
 }
 
-enum AudioMode: String, CaseIterable, Identifiable {
+enum AudioMode: String, CaseIterable, Identifiable, Codable {
     case aac, normalised, copy, none
     var id: String { rawValue }
     var label: String {
@@ -239,7 +398,7 @@ struct LoudnessMeasurement: Equatable {
     }
 }
 
-enum SizeLimit: Int, CaseIterable, Identifiable {
+enum SizeLimit: Int, CaseIterable, Identifiable, Codable {
     case original = 0
     case uhd = 3840
     case qhd = 2560
@@ -273,7 +432,7 @@ enum SizeLimit: Int, CaseIterable, Identifiable {
 /// anything near the bottom edge disappears behind it. libass measures margins against a
 /// fixed 288-tall reference canvas whatever the real frame size is, so one number clears
 /// that furniture at any aspect ratio.
-enum SubtitlePlacement: String, CaseIterable, Identifiable {
+enum SubtitlePlacement: String, CaseIterable, Identifiable, Codable {
     case bottom, safeArea
 
     var id: String { rawValue }
@@ -302,7 +461,7 @@ enum SubtitlePlacement: String, CaseIterable, Identifiable {
 }
 
 /// Caption size, as a libass `FontSize` against the same 288-tall canvas.
-enum SubtitleSize: Int, CaseIterable, Identifiable {
+enum SubtitleSize: Int, CaseIterable, Identifiable, Codable {
     case small = 16
     case medium = 20
     case large = 26
@@ -320,7 +479,7 @@ enum SubtitleSize: Int, CaseIterable, Identifiable {
 
 // MARK: - Output format
 
-enum OutputFormat: String, CaseIterable, Identifiable {
+enum OutputFormat: String, CaseIterable, Identifiable, Codable {
     case mp4, gif, webp
 
     var id: String { rawValue }
@@ -365,7 +524,7 @@ enum OutputFormat: String, CaseIterable, Identifiable {
 
 /// Frame rate for GIF/WebP. Dropping frames is the single biggest saving available —
 /// a 30 fps GIF is twice the file of a 15 fps one and rarely looks better.
-enum AnimationFrameRate: Int, CaseIterable, Identifiable {
+enum AnimationFrameRate: Int, CaseIterable, Identifiable, Codable {
     case source = 0
     case fps24 = 24
     case fps20 = 20
@@ -381,7 +540,7 @@ enum AnimationFrameRate: Int, CaseIterable, Identifiable {
 
 /// Palette size for GIF. Fewer colours is a smaller file and, on screen recordings
 /// (flat UI colours), usually indistinguishable.
-enum GIFColors: Int, CaseIterable, Identifiable {
+enum GIFColors: Int, CaseIterable, Identifiable, Codable {
     case full = 256
     case half = 128
     case quarter = 64
@@ -398,7 +557,7 @@ enum GIFColors: Int, CaseIterable, Identifiable {
     }
 }
 
-enum GIFDither: String, CaseIterable, Identifiable {
+enum GIFDither: String, CaseIterable, Identifiable, Codable {
     case bayer, diffusion, none
 
     var id: String { rawValue }
@@ -429,7 +588,7 @@ enum GIFDither: String, CaseIterable, Identifiable {
     }
 }
 
-struct ExportSettings: Equatable {
+struct ExportSettings: Equatable, Codable {
     var format: OutputFormat = .mp4
     var encoder: VideoEncoder = .x264
     /// 0 = smallest file, 100 = best quality.
@@ -455,6 +614,18 @@ struct ExportSettings: Equatable {
     /// Nil means "next to the source file".
     var outputFolder: URL?
     var suffix: String = "-converted"
+    /// False leaves each recording's graphics, and the move aside under its panels, out of
+    /// exports. Nil (the default) draws them.
+    var graphics: Bool?
+    /// What exports do with captions: burn them in and upload them, upload only, or
+    /// neither. Nil keeps the behaviour from before it could be chosen; see `captionUse`.
+    var captions: CaptionUse?
+    /// What Shorts do with captions, on their own: Shorts play without sound, so they
+    /// usually burn them in while the long video uploads an SRT. Nil burns them in whenever
+    /// the video has captions; see `shortCaptionUse`.
+    var shortCaptions: CaptionUse?
+
+    var drawsGraphics: Bool { graphics ?? true }
 
     static let presets = ["ultrafast", "veryfast", "faster", "fast", "medium", "slow", "slower"]
 

@@ -195,11 +195,23 @@ enum FFmpeg {
             duration: duration,
             videoCodec: (video["codec_name"] as? String) ?? "unknown",
             audioCodec: audio?["codec_name"] as? String,
-            fps: parseRate(video["avg_frame_rate"]) ?? parseRate(video["r_frame_rate"]) ?? 0,
+            fps: parseRate(frameRateExpression(video)) ?? 30,
             fpsExpression: frameRateExpression(video),
             rotation: rotation,
-            colorTransfer: video["color_transfer"] as? String
+            colorTransfer: video["color_transfer"] as? String,
+            colorSpace: video["color_space"] as? String,
+            colorRange: video["color_range"] as? String,
+            cameraMake: cameraMake(root)
         )
+    }
+
+    /// QuickTime and MP4 keep the maker under a few different keys.
+    private static func cameraMake(_ root: [String: Any]) -> String? {
+        let tags = ((root["format"] as? [String: Any])?["tags"] as? [String: Any]) ?? [:]
+        for key in ["com.apple.quicktime.make", "make", "Make", "com.android.manufacturer"] {
+            if let value = tags[key] as? String, !value.isEmpty { return value }
+        }
+        return nil
     }
 
     private static func rotationDegrees(from stream: [String: Any]) -> Int {
@@ -254,6 +266,7 @@ enum FFmpeg {
         style: BlurStyle = .blur,
         strength: Double = 24,
         toneMap: Bool = false,
+        color: [String] = [],
         subtitles: URL? = nil,
         subtitleStyle: String = ExportSettings().subtitleForceStyle,
         maxWidth: Int = 1400
@@ -279,8 +292,8 @@ enum FFmpeg {
         }
 
         let graph = filterGraph(
-            head: toneMap ? [toneMapChain] : [],
-            regions: regions,
+            head: (toneMap ? [toneMapChain] : []) + color,
+            regions: regions.map { BlurBox(rect: $0) },
             style: style,
             strength: strength,
             tail: tail
@@ -346,10 +359,10 @@ enum FFmpeg {
         "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
         + "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
 
-    /// Filters that have to run before anything else. Empty for an ordinary SDR clip.
-    static func videoHead(info: MediaInfo, settings: ExportSettings) -> [String] {
-        guard info.isHDR, settings.toneMapHDR else { return [] }
-        return [toneMapChain]
+    /// Filters that have to run before anything else: HDR tone mapping, then the colour
+    /// stage (`ColorPipeline.ffmpegFilters`). Empty for an ordinary SDR clip.
+    static func videoHead(info: MediaInfo, settings: ExportSettings, color: [String] = []) -> [String] {
+        (info.isHDR && settings.toneMapHDR ? [toneMapChain] : []) + color
     }
 
     /// The filter that obscures one already-cropped region.
@@ -370,13 +383,67 @@ enum FFmpeg {
     }
 
     /// Builds the video filter graph: obscured regions first (so their coordinates stay in
-    /// full-frame space), then `tail` — the crop and scale steps.
+    /// full-frame space), then `tail` — the crop and zoom — then any whole-frame `effects`,
+    /// the graphics' `move` aside, `delivery` (the scaling), the rendered graphics
+    /// (`overlays`) and last the `captions`. Without any of the stages, everything simply
+    /// runs in order, exactly as one chain always did.
     static func filterGraph(
         head: [String] = [],
-        regions: [CGRect],
+        regions: [BlurBox],
         style: BlurStyle,
         strength: Double,
-        tail: [String]
+        tail: [String],
+        effects: EffectStage? = nil,
+        layout: EffectStage? = nil,
+        delivery: [String] = [],
+        move: EffectStage? = nil,
+        overlays: EffectStage? = nil,
+        captions: [String] = []
+    ) -> FilterGraph? {
+        enum Step { case filters([String]), stage(EffectStage, input: String, output: String) }
+        var steps: [Step] = []
+        if let effects { steps.append(.stage(effects, input: "fxin", output: "fxout")) }
+        if let layout { steps.append(.stage(layout, input: "lyin", output: "lyout")) }
+        if let move { steps.append(.stage(move, input: "mvin", output: "mvout")) }
+        steps.append(.filters(delivery))
+        if let overlays { steps.append(.stage(overlays, input: "gfin", output: "gfout")) }
+        steps.append(.filters(captions))
+        guard effects != nil || layout != nil || move != nil || overlays != nil else {
+            return baseGraph(head: head, regions: regions, style: style, strength: strength, tail: tail + delivery + captions)
+        }
+        var parts: [String] = []
+        var current: String
+        if let base = baseGraph(head: head, regions: regions, style: style, strength: strength, tail: tail) {
+            if base.isComplex, let label = base.outputLabel {
+                parts.append(base.spec); current = label
+            } else {
+                parts.append("[0:v]\(base.spec)[fxpre]"); current = "fxpre"
+            }
+        } else { current = "0:v" }
+        var pending: [String] = []
+        for step in steps {
+            switch step {
+            case .filters(let filters):
+                pending += filters
+            case .stage(let stage, let input, let output):
+                if !pending.isEmpty {
+                    parts.append("[\(current)]" + pending.joined(separator: ",") + "[\(input)pre]")
+                    current = "\(input)pre"; pending = []
+                }
+                parts += stage.parts.map { $0.replacingOccurrences(of: "[\(input)]", with: "[\(current)]") }
+                current = output
+            }
+        }
+        if pending.isEmpty {
+            parts[parts.count - 1] = parts[parts.count - 1].replacingOccurrences(of: "[\(current)]", with: "[vfx]")
+        } else {
+            parts.append("[\(current)]" + pending.joined(separator: ",") + "[vfx]")
+        }
+        return FilterGraph(spec: parts.joined(separator: ";"), isComplex: true, outputLabel: "vfx")
+    }
+
+    private static func baseGraph(
+        head: [String], regions: [BlurBox], style: BlurStyle, strength: Double, tail: [String]
     ) -> FilterGraph? {
         guard !regions.isEmpty else {
             let chain = head + tail
@@ -388,7 +455,8 @@ enum FFmpeg {
         // A solid fill needs no second copy of the frame — drawbox paints in place.
         if style == .black {
             let boxes = regions.map {
-                "drawbox=\(Int($0.minX)):\(Int($0.minY)):\(Int($0.width)):\(Int($0.height)):color=black:t=fill"
+                "drawbox=\(Int($0.rect.minX)):\(Int($0.rect.minY)):\(Int($0.rect.width)):\(Int($0.rect.height)):color=black:t=fill"
+                    + enable($0.spans)
             }
             return FilterGraph(spec: (head + boxes + tail).joined(separator: ","),
                                isComplex: false, outputLabel: nil)
@@ -402,17 +470,18 @@ enum FFmpeg {
         parts.append("[0:v]\(headChain)split=\(regions.count + 1)[base]"
                      + taps.map { "[\($0)]" }.joined())
 
-        for (index, region) in regions.enumerated() {
+        for (index, box) in regions.enumerated() {
+            let region = box.rect
             let crop = "crop=\(Int(region.width)):\(Int(region.height)):\(Int(region.minX)):\(Int(region.minY))"
             let obscure = obscureFilter(style: style, strength: strength, size: region.size)
             parts.append("[t\(index)]\(crop),\(obscure)[b\(index)]")
         }
 
         var current = "base"
-        for (index, region) in regions.enumerated() {
+        for (index, box) in regions.enumerated() {
             let isLast = index == regions.count - 1
             let label = isLast ? (tail.isEmpty ? "vout" : "ov") : "o\(index)"
-            parts.append("[\(current)][b\(index)]overlay=\(Int(region.minX)):\(Int(region.minY))[\(label)]")
+            parts.append("[\(current)][b\(index)]overlay=\(Int(box.rect.minX)):\(Int(box.rect.minY))\(enable(box.spans))[\(label)]")
             current = label
         }
 
@@ -423,9 +492,17 @@ enum FFmpeg {
         return FilterGraph(spec: parts.joined(separator: ";"), isComplex: true, outputLabel: "vout")
     }
 
+    /// The timeline option that limits a filter to `spans` of the graph's time (edited
+    /// seconds); nothing when it is on all the time.
+    static func enable(_ spans: [ClosedRange<Double>]?) -> String {
+        guard let spans else { return "" }
+        guard !spans.isEmpty else { return ":enable=0" }
+        return ":enable='" + spans.map { "between(t,\(num($0.lowerBound)),\(num($0.upperBound)))" }.joined(separator: "+") + "'"
+    }
+
     // MARK: - Zoom
 
-    private static func num(_ value: Double) -> String { String(format: "%.4f", value) }
+    static func num(_ value: Double) -> String { String(format: "%.4f", value) }
 
     /// 0 before the shot, eased up to 1 across the ease-in, 1 through the hold, eased back
     /// down, 0 after. Smoothstep (3u² − 2u³) so the motion starts and stops gently.
@@ -435,8 +512,9 @@ enum FFmpeg {
         let t1 = t0 + ease
         let t2 = t1 + shot.hold
         let t3 = t2 + ease
-        let up = "(3*pow((in_time-\(num(t0)))/\(num(ease)),2)-2*pow((in_time-\(num(t0)))/\(num(ease)),3))"
-        let down = "(3*pow((\(num(t3))-in_time)/\(num(ease)),2)-2*pow((\(num(t3))-in_time)/\(num(ease)),3))"
+        // Times in brackets: a Short's zoom that began before the Short has a start below 0.
+        let up = "(3*pow((in_time-(\(num(t0))))/\(num(ease)),2)-2*pow((in_time-(\(num(t0))))/\(num(ease)),3))"
+        let down = "(3*pow(((\(num(t3)))-in_time)/\(num(ease)),2)-2*pow(((\(num(t3)))-in_time)/\(num(ease)),3))"
         return "if(lt(in_time,\(num(t0))),0,"
             + "if(lt(in_time,\(num(t1))),\(up),"
             + "if(lt(in_time,\(num(t2))),1,"
@@ -453,7 +531,8 @@ enum FFmpeg {
         shots: [ZoomShot],
         frame: CGSize,
         cropOrigin: CGPoint,
-        fpsExpression: String
+        fpsExpression: String,
+        output: CGSize? = nil
     ) -> String? {
         let active = shots.filter { $0.level > 1 && $0.hold >= 0 }
         guard !active.isEmpty, frame.width > 0, frame.height > 0 else { return nil }
@@ -477,8 +556,9 @@ enum FFmpeg {
         let x = "max(0,min((\(centreX.joined(separator: "+")))-iw/(2*zoom),iw-iw/zoom))"
         let y = "max(0,min((\(centreY.joined(separator: "+")))-ih/(2*zoom),ih-ih/zoom))"
 
+        let size = output ?? frame
         return "zoompan=z='\(z)':x='\(x)':y='\(y)':d=1"
-            + ":s=\(Int(frame.width))x\(Int(frame.height)):fps=\(fpsExpression)"
+            + ":s=\(Int(size.width))x\(Int(size.height)):fps=\(fpsExpression)"
     }
 
     // MARK: - Subtitles
@@ -561,60 +641,329 @@ enum FFmpeg {
 
     // MARK: - Export
 
-    /// Everything applied after the blur regions: crop, zoom, frame-rate cut, downscale.
-    private static func videoTail(
+    /// Everything applied after the blur regions: `geometry` (crop, frame rate, zoom),
+    /// which whole-frame effects and the move aside follow; `delivery`, the downscale,
+    /// which the rendered graphics follow; and `captions`, last of all. `rate` and
+    /// `rateExpression` are the frame rate from the geometry on.
+    private static func videoStages(
         info: MediaInfo,
         crop cropRect: CGRect,
         zoomShots: [ZoomShot],
         settings: ExportSettings,
-        subtitles: URL? = nil
-    ) -> [String] {
+        subtitles: URL? = nil,
+        segments: [TimelineSegment]? = nil,
+        canvas: CGSize? = nil,
+        captionsASS: URL? = nil,
+        stacked: Bool = false
+    ) -> (geometry: [String], delivery: [String], captions: [String], rate: Double, rateExpression: String) {
         var tail: [String] = []
 
         if cropRect.integral != info.fullFrame.integral {
             tail.append("crop=\(Int(cropRect.width)):\(Int(cropRect.height)):\(Int(cropRect.minX)):\(Int(cropRect.minY))")
         }
 
-        // Zoom runs on the cropped frame, before any downscale.
+        // Feed zoompan frames at its declared output rate. This preserves timing for
+        // speed edits and avoids an EOF timestamp bug when fps follows zoompan.
+        let animationRate = settings.format.isAnimation ? settings.frameRate.value : nil
+        let outputRate = animationRate.map { min($0, info.fps) } ?? info.fps
+        let outputExpression = outputRate < info.fps ? String(format: "%.8g", outputRate) : info.fpsExpression
+        if !zoomShots.isEmpty || outputRate < info.fps { tail.append("fps=\(outputExpression)") }
         if let zoom = zoomFilter(shots: zoomShots, frame: cropRect.size,
-                                 cropOrigin: cropRect.origin, fpsExpression: info.fpsExpression) {
+                                 cropOrigin: cropRect.origin, fpsExpression: outputExpression) {
             tail.append(zoom)
         }
 
-        // Thinning frames out is the biggest saving a GIF or WebP has. It goes after the
-        // zoom (zoompan re-times to the source rate, so an earlier fps would be undone)
-        // and before the scale, so fewer frames need resampling. Never above the source
-        // rate — duplicated frames only add bytes.
-        if settings.format.isAnimation, let rate = settings.frameRate.value,
-           info.fps <= 0 || rate < info.fps {
-            tail.append("fps=\(Int(rate))")
-        }
-
-        if let scaled = scaledSize(for: cropRect.size, limit: settings.sizeLimit) {
-            tail.append("scale=\(Int(scaled.width)):\(Int(scaled.height)):flags=lanczos")
+        var delivery: [String] = []
+        if let canvas {
+            // A Short is always delivered at its canvas size, whatever the size limit says.
+            // Square pixels: a window a pixel off 9:16 would otherwise carry its own aspect.
+            // With the screen on top, the layout stage draws the canvas itself.
+            if !stacked, cropRect.size != canvas { delivery.append("scale=\(Int(canvas.width)):\(Int(canvas.height)):flags=lanczos,setsar=1") }
+        } else if let scaled = scaledSize(for: cropRect.size, limit: settings.sizeLimit) {
+            delivery.append("scale=\(Int(scaled.width)):\(Int(scaled.height)):flags=lanczos")
         }
 
         // Subtitles are burned last, on purpose. Ahead of the scale the text would be
         // resampled along with the picture; ahead of the zoom it would be magnified with
-        // it; ahead of the blur areas it could be obscured by one.
-        if let subtitles {
-            tail.append(subtitlesFilter(staged: stagedSubtitlesURL(for: subtitles),
-                                        forceStyle: settings.subtitleForceStyle))
+        // it; ahead of the blur areas it could be obscured by one; ahead of the graphics
+        // a card could cover them. They are timed on the edited recording.
+        var captions: [String] = []
+        if let captionsASS {
+            // Laid out by the app on the frame's own pixel grid (a Short's captions): sizes,
+            // places and line breaks are all in the file.
+            captions.append("subtitles=\(captionsASS.path)")
+        } else if let subtitles {
+            captions.append(subtitlesFilter(staged: burnedCaptions(subtitles, segments: segments),
+                                            forceStyle: settings.subtitleForceStyle))
         }
-        return tail
+        return (tail, delivery, captions, outputRate, outputExpression)
+    }
+
+    /// What a recording's graphics add to an export: the move aside, and the units to draw
+    /// and lay over the picture. Empty when there are none or they are switched off.
+    struct GraphicsPlan {
+        var move: EffectStage?
+        var jobs: [GraphicsRender.Job] = []
+        var overlayFrame = CGSize.zero
+        var matrix = "bt709"
+        var tags = FrameTags.rec709
+
+        func overlays(firstInput: Int) -> EffectStage? {
+            graphicsStage(jobs, frame: overlayFrame, firstInput: firstInput, matrix: matrix, tags: tags)
+        }
+    }
+
+    /// A Short's picture wider than 9:16 is zoomed out: it is drawn at the top of its
+    /// taller stage (`zoomStage`) before the move aside, which then works on the stage.
+    static func graphicsPlan(_ graphics: GraphicsTrack?, info: MediaInfo, crop cropRect: CGRect, segments: [TimelineSegment]?,
+                             settings: ExportSettings, converted: Bool, canvas: CGSize? = nil) -> GraphicsPlan {
+        let stage = canvas == nil ? nil : ShortFormat.stage(for: cropRect.size)
+        let drawn = graphics.map { !$0.items.isEmpty } == true
+        guard drawn || stage != nil else { return GraphicsPlan() }
+        let stages = videoStages(info: info, crop: cropRect, zoomShots: [], settings: settings)
+        let duration = segments.map { ClipTimeline(segments: $0).duration } ?? info.duration
+        let tags = FrameTags(info: info, converted: converted)
+        let zoom = stage.map {
+            zoomStage(picture: cropRect.size, stage: $0, fps: stages.rate, fpsExpression: stages.rateExpression, duration: duration, tags: tags)
+        }
+        guard let graphics, drawn else { return GraphicsPlan(move: zoom.map { EffectStage(parts: $0.parts + ["[zoout]null[mvout]"]) }) }
+        let output = canvas ?? scaledSize(for: cropRect.size, limit: settings.sizeLimit) ?? cropRect.size
+        let move = GraphicsMotion(graphics).flatMap {
+            try? moveStage($0, frame: stage ?? cropRect.size, fps: stages.rate, fpsExpression: stages.rateExpression,
+                           duration: duration, tags: tags)
+        }
+        let staged: EffectStage? = {
+            guard let zoom else { return move }
+            guard let move else { return EffectStage(parts: zoom.parts + ["[zoout]null[mvout]"]) }
+            return EffectStage(parts: zoom.parts + move.parts.map { $0.replacingOccurrences(of: "[mvin]", with: "[zoout]") })
+        }()
+        return GraphicsPlan(
+            move: staged,
+            jobs: GraphicsRender.jobs(for: graphics, fps: stages.rateExpression, outputWidth: output.width),
+            overlayFrame: output, matrix: converted ? "bt709" : info.yuvMatrix, tags: tags)
+    }
+
+    // MARK: - Whole-frame effects
+
+    /// The whole-frame blur stage: graph parts reading `[fxin]` and writing `[fxout]`.
+    struct EffectStage {
+        let parts: [String]
+    }
+
+    /// Blurs and mixes in float RGB from the frames' own matrix and range, back to 10-bit
+    /// BT.709, as Core Image does in the preview: no subsampled chroma blurred twice as
+    /// far, and the same encoded values blurred in both renderers.
+    ///
+    /// The mix changes once per frame, not per pixel, so it is not an expression: an
+    /// `all_expr` blend runs ffmpeg's interpreter for every sample and took 73 s for six
+    /// seconds of 1080p. Instead `sendcmd` sets each frame's opacity, computed here with
+    /// `VideoBlurEffect.weight`, the same function the preview uses. Each command is timed
+    /// half a frame early, so rounding can never land it on the neighbouring frame.
+    /// `name` keeps filter instances unique when several recordings share one graph.
+    static func effectStage(_ effects: [VideoBlurEffect], frame: CGSize, fps: Double, matrix: String,
+                            fullRange: Bool, name: String = "fx") throws -> EffectStage? {
+        let visible = effects.filter(\.isVisible)
+        guard !visible.isEmpty else { return nil }
+        let rate = max(1, fps)
+        var commands: [String] = []
+        var parts: [String] = []
+        for (index, effect) in visible.enumerated() {
+            let target = "blend@\(name)\(index)"
+            let gate = "enable='gte(t,\(num(effect.start)))*lt(t,\(num(effect.end)))'"
+            parts.append("[fx\(index)]split=2[fx\(index)a][fx\(index)b]")
+            parts.append("[fx\(index)b]gblur=sigma=\(num(effect.sigma(for: frame))):steps=3:\(gate)[fx\(index)c]")
+            // Normal mode shows the first input at `all_opacity`: the original at 1 - weight.
+            parts.append("[fx\(index)a][fx\(index)c]\(target)=all_mode=normal:all_opacity=1:\(gate)[fx\(index + 1)]")
+            let first = Int((effect.start * rate).rounded(.down)), last = Int((effect.end * rate).rounded(.up))
+            for frame in first...last {
+                let opacity = 1 - effect.weight(at: Double(frame) / rate)
+                commands.append(String(format: "%.6f %@ all_opacity %.6f;", max(0, (Double(frame) - 0.5) / rate), target, opacity))
+            }
+        }
+        let script = Data((commands.joined(separator: "\n") + "\n").utf8)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("YamVideo-effects", isDirectory: true)
+        let file = folder.appendingPathComponent("\(ColorCube.sha256(script)).cmd")
+        if (try? Data(contentsOf: file)) != script {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try script.write(to: file, options: .atomic)
+        }
+        parts.insert("[fxin]scale=in_color_matrix=\(matrix):in_range=\(fullRange ? "pc" : "tv"):out_range=pc"
+                     + ":flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=gbrpf32le,sendcmd=f='\(file.path)'[fx0]", at: 0)
+        parts.append("[fx\(visible.count)]scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p10le[fxout]")
+        return EffectStage(parts: parts)
+    }
+
+    /// Why a recording's effects cannot be exported as asked, if they cannot. The effect
+    /// stage writes Rec.709; HDR kept as HDR would come out blurred and mislabelled.
+    static func effectProblem(_ effects: [VideoBlurEffect], info: MediaInfo, settings: ExportSettings) -> String? {
+        guard effects.contains(where: \.isVisible), info.isHDR, !settings.toneMapHDR else { return nil }
+        return "Whole-frame effects work on standard colour. Turn on Convert HDR to SDR to export this \(info.hdrLabel ?? "HDR") recording with its effects."
+    }
+
+    /// The effect stage for one recording's export: frames reach it at the cropped size,
+    /// in BT.709 limited range once anything converted them, otherwise as recorded.
+    static func effectStage(_ effects: [VideoBlurEffect], info: MediaInfo, crop: CGRect, converted: Bool,
+                            fps: Double? = nil, name: String = "fx") -> EffectStage? {
+        try? effectStage(effects, frame: crop.size, fps: fps ?? info.fps,
+                         matrix: converted ? "bt709" : info.yuvMatrix, fullRange: converted ? false : info.isFullRange, name: name)
     }
 
     /// Wraps `graph` in the input/output maps ffmpeg needs, honouring whether it turned out
     /// simple enough for `-vf`.
-    private static func mapped(_ graph: FilterGraph?, audio: Bool) -> [String] {
+    private static func mapped(_ graph: FilterGraph?, audio: Bool, audioLabel: String = "0:a:0") -> [String] {
         guard let graph else { return [] }
         if graph.isComplex, let label = graph.outputLabel {
             // Explicit maps: -filter_complex disables ffmpeg's automatic stream selection.
             var args = ["-filter_complex", graph.spec, "-map", "[\(label)]"]
-            if audio { args += ["-map", "0:a:0"] }
+            if audio { args += ["-map", audioLabel] }
             return args
         }
         return ["-vf", graph.spec]
+    }
+
+    /// Assemble source ranges first so zoom times describe the edited timeline. Audio
+    /// is cut with the exact same ranges, with silence padding for a short source track.
+    ///
+    /// With a `screen` (its stream on the speaker's frame grid, `ScreenLayer`), the screen
+    /// rides under the speaker through the cuts, stacked in one frame, so both lose exactly
+    /// the same frames; after the concat they part again and the screen goes on as `[scrv]`.
+    static func editedFilterGraph(
+        head: [String] = [],
+        segments: [TimelineSegment]?, audio: Bool,
+        regions: [BlurBox], style: BlurStyle, strength: Double, tail: [String], fpsExpression: String = "30",
+        effects effectStage: EffectStage? = nil, screen: ScreenLayer? = nil, delivery: [String] = [],
+        move: EffectStage? = nil, overlays: EffectStage? = nil, captions: [String] = []
+    ) -> FilterGraph? {
+        // With segments the head runs after the concat rather than before the split: tone
+        // mapping is per-frame, so the result is identical and fewer frames pass through it.
+        let effects = filterGraph(head: head, regions: regions, style: style, strength: strength, tail: tail,
+                                  effects: effectStage, layout: screen?.stage, delivery: delivery, move: move, overlays: overlays, captions: captions)
+        guard let segments, !segments.isEmpty else {
+            guard let screen, let effects else { return effects }
+            return FilterGraph(spec: (screen.head + ["[scrh]null[scrv]", effects.spec]).joined(separator: ";"), isComplex: true, outputLabel: effects.outputLabel)
+        }
+        var parts: [String] = []
+        let count = segments.count
+        if let screen {
+            // One frame as wide as the wider of the two: a zoomed screen's stream can be wider
+            // than the speaker.
+            let width = max(Int(screen.sourceSize.width), Int(screen.size.width))
+            let widen = width > Int(screen.sourceSize.width) ? ",pad=\(width):\(Int(screen.sourceSize.height)):0:0" : ""
+            parts += screen.head
+            parts.append("[0:v]format=yuv420p10le,setsar=1\(widen)[stks]")
+            parts.append("[scrh]format=yuv420p10le,setsar=1,pad=\(width):\(Int(screen.size.height)):0:0[stkc]")
+            parts.append("[stks][stkc]vstack=inputs=2:shortest=1,split=\(count)" + segments.indices.map { "[sv\($0)]" }.joined())
+        } else {
+            parts.append("[0:v]split=\(count)" + segments.indices.map { "[sv\($0)]" }.joined())
+        }
+        if audio {
+            parts.append("[0:a:0]aresample=async=1:first_pts=0,apad,asplit=\(count)" + segments.indices.map { "[sa\($0)]" }.joined())
+        }
+        let cuts = sectionCuts(segments, fpsExpression: fpsExpression)
+        let hasSpeedEdits = segments.contains { $0.speed != 1 }
+        let rate = parseRate(fpsExpression) ?? 30
+        for (i, segment) in segments.enumerated() {
+            let cut = cuts[i]
+            let frames = cut.frames, outputDuration = cut.outputDuration
+            guard hasSpeedEdits else {
+                // Each section is exactly its frames long, in picture and in sound: from its
+                // first frame, `frames` frames, and the audio from that frame for as long.
+                // Cut by time, the picture was rounded to whole frames and the sound was
+                // not, so each cut left a gap of part of a frame in the picture; a layout
+                // stage times frames by their number, and 152 cuts put the picture 0.3 s
+                // ahead of the sound.
+                parts.append("[sv\(i)]trim=start=\(num(max(0, cut.from - 0.25 / rate))),setpts=PTS-STARTPTS,"
+                             + "tpad=stop_mode=clone:stop_duration=\(num(outputDuration + 1 / rate)),trim=end_frame=\(frames)[tv\(i)]")
+                if audio { parts.append(sectionAudio(i, segments, cut, speedEdits: false)) }
+                continue
+            }
+            let retime = "setpts=(PTS-STARTPTS)/\(num(segment.speed)),fps=\(fpsExpression),tpad=stop_mode=clone:stop_duration=\(num(outputDuration + 1 / rate)),trim=end_frame=\(frames),setpts=PTS-STARTPTS"
+            parts.append("[sv\(i)]trim=start=\(num(segment.start)):end=\(num(segment.end)),\(retime)[tv\(i)]")
+            if audio { parts.append(sectionAudio(i, segments, cut, speedEdits: true)) }
+        }
+        let inputs = segments.indices.map { audio ? "[tv\($0)][ta\($0)]" : "[tv\($0)]" }.joined()
+        parts.append(inputs + "concat=n=\(count):v=1:a=\(audio ? 1 : 0)[\(screen == nil ? "timelinev" : "timelinestk")]" + (audio ? "[timelinea]" : ""))
+        if let screen {
+            let height = Int(screen.sourceSize.height)
+            parts.append("[timelinestk]split=2[stka][stkb]")
+            parts.append("[stka]crop=\(Int(screen.sourceSize.width)):\(height):0:0[timelinev]")
+            parts.append("[stkb]crop=\(Int(screen.size.width)):\(Int(screen.size.height)):0:\(height)[scrv]")
+        }
+        let label: String
+        if let effects {
+            if effects.isComplex {
+                parts.append(effects.spec.replacingOccurrences(of: "[0:v]", with: "[timelinev]"))
+                label = effects.outputLabel!
+            } else {
+                parts.append("[timelinev]" + effects.spec + "[vout]")
+                label = "vout"
+            }
+        } else { label = "timelinev" }
+        return FilterGraph(spec: parts.joined(separator: ";"), isComplex: true, outputLabel: label)
+    }
+
+    /// Where each section's picture and sound start and how long they are, in whole frames:
+    /// from its first frame, `frames` frames.
+    struct SectionCut: Equatable {
+        var frames: Int
+        var outputDuration: Double
+        /// The time of its first frame in the source.
+        var from: Double
+    }
+
+    static func sectionCuts(_ segments: [TimelineSegment], fpsExpression: String) -> [SectionCut] {
+        let rate = parseRate(fpsExpression) ?? 30
+        var elapsed = 0.0
+        var previousFrames = 0
+        return segments.map { segment in
+            // Round cumulative boundaries, not each duration independently. Otherwise
+            // dozens of fractional-frame speed edits can accumulate noticeable drift.
+            elapsed += segment.duration
+            let endFrames = Int((elapsed * rate).rounded())
+            let frames = max(1, endFrames - previousFrames)
+            previousFrames += frames
+            return SectionCut(frames: frames, outputDuration: Double(frames) / rate,
+                              from: (segment.start * rate - 0.001).rounded(.up) / rate)
+        }
+    }
+
+    /// One section's sound, `[sa{i}]` to `[ta{i}]`, with a short fade out and in where the
+    /// sound is cut, so a joint never clicks.
+    static func sectionAudio(_ i: Int, _ segments: [TimelineSegment], _ cut: SectionCut, speedEdits: Bool) -> String {
+        let duration = cut.outputDuration
+        var fades = ""
+        if ClipTimeline.cut(before: i, in: segments) {
+            fades += ",afade=t=in:d=\(num(min(segments[i].audioFade ?? ClipTimeline.jointFade, duration / 4, segments[i - 1].duration / 4)))"
+        }
+        if ClipTimeline.cut(before: i + 1, in: segments) {
+            let fade = min(segments[i + 1].audioFade ?? ClipTimeline.jointFade, duration / 4, segments[i + 1].duration / 4)
+            fades += ",afade=t=out:st=\(num(max(0, duration - fade))):d=\(num(fade))"
+        }
+        let segment = segments[i]
+        guard speedEdits else {
+            return "[sa\(i)]atrim=start=\(String(format: "%.6f", cut.from)):duration=\(String(format: "%.8f", duration)),asetpts=PTS-STARTPTS"
+                + fades + "[ta\(i)]"
+        }
+        let tempo = "," + tempoFilters(segment.speed) + ",apad,atrim=duration=\(String(format: "%.8f", duration)),asetpts=PTS-STARTPTS"
+        return "[sa\(i)]atrim=start=\(num(segment.start)):end=\(num(segment.end)),asetpts=PTS-STARTPTS\(tempo)" + fades + "[ta\(i)]"
+    }
+
+    /// The sound of the edited timeline alone, cut as the export cuts it, to `[timelinea]`.
+    static func timelineAudioGraph(segments: [TimelineSegment], fpsExpression: String) -> [String] {
+        let cuts = sectionCuts(segments, fpsExpression: fpsExpression)
+        let speedEdits = segments.contains { $0.speed != 1 }
+        var parts = ["[0:a:0]aresample=async=1:first_pts=0,apad,asplit=\(segments.count)" + segments.indices.map { "[sa\($0)]" }.joined()]
+        parts += segments.indices.map { sectionAudio($0, segments, cuts[$0], speedEdits: speedEdits) }
+        parts.append(segments.indices.map { "[ta\($0)]" }.joined() + "concat=n=\(segments.count):v=0:a=1[timelinea]")
+        return parts
+    }
+
+    static func tempoFilters(_ speed: Double) -> String {
+        var rate = speed, filters: [String] = []
+        while rate > 2 { filters.append("atempo=2"); rate /= 2 }
+        while rate < 0.5 { filters.append("atempo=0.5"); rate /= 0.5 }
+        filters.append("atempo=\(num(rate))")
+        return filters.joined(separator: ",")
     }
 
     /// Builds the ffmpeg argument list. Exposed so the UI can show the exact command.
@@ -626,27 +975,82 @@ enum FFmpeg {
         output: URL,
         info: MediaInfo,
         crop: CGRect,
-        regions: [CGRect] = [],
+        regions: [BlurBox] = [],
         zoomShots: [ZoomShot] = [],
+        segments: [TimelineSegment]? = nil,
         settings: ExportSettings,
         subtitles: URL? = nil,
         palette: URL? = nil,
-        loudness: LoudnessMeasurement? = nil
+        loudness: LoudnessMeasurement? = nil,
+        color: [String] = [],
+        tagRec709: Bool = false,
+        effects: [VideoBlurEffect] = [],
+        graphics: GraphicsTrack? = nil,
+        canvas: CGSize? = nil,
+        captionsASS: URL? = nil,
+        screen: ScreenTrack? = nil,
+        stack: CGRect? = nil,
+        music: MusicMix? = nil
     ) -> [String] {
         let cropRect = crop.evenClamped(in: info.fullFrame)
-        let tail = videoTail(info: info, crop: cropRect, zoomShots: zoomShots,
-                             settings: settings, subtitles: subtitles)
+        let withSound = info.hasAudio && settings.audio != .none && !settings.format.isAnimation
+        let music = withSound ? music.flatMap { $0.isEmpty ? nil : $0 } : nil
+        // The music mixes with the cut voice, so a recording with music always goes through
+        // the cut graph, as one section when it has no cuts.
+        let segments = segments ?? (music == nil ? nil : [TimelineSegment(start: 0, end: info.duration)])
+        let head = videoHead(info: info, settings: settings, color: color)
+        let stacked = canvas != nil && stack != nil && screen != nil
+        let stages = videoStages(info: info, crop: cropRect, zoomShots: zoomShots,
+                                 settings: settings, subtitles: subtitles, segments: segments, canvas: canvas, captionsASS: captionsASS,
+                                 stacked: stacked)
+        let effectStage = effectStage(effects, info: info, crop: cropRect, converted: !head.isEmpty, fps: stages.rate)
+        // The screen recording comes after the palette, so the palette stays input 1.
+        let screenInput = palette == nil ? 1 : 2
+        let layer = canvas != nil && !stacked ? nil : screen.map {
+            screenLayer($0, info: info, crop: cropRect, segments: segments, rate: stages.rate, rateExpression: stages.rateExpression,
+                        input: screenInput, tags: FrameTags(info: info, converted: !head.isEmpty || effectStage != nil),
+                        endScreen: graphics?.endScreen?.start, stack: stacked ? stack : nil)
+        }
+        let drawn = graphicsPlan(graphics, info: info, crop: stacked ? CGRect(origin: .zero, size: canvas!) : cropRect, segments: segments, settings: settings,
+                                 converted: !head.isEmpty || effectStage != nil || layer != nil, canvas: canvas)
 
         var args = ["-hide_banner", "-nostdin", "-y", "-i", input.path]
         if let palette { args += ["-i", palette.path] }
+        if let screen, let layer { args += layer.input(screen.url) }
+        // The graphics come after the palette and the screen, and the music after them.
+        args += graphicsInputs(drawn.jobs)
+        let musicInput = args.filter { $0 == "-i" }.count
+        if let music { args += musicInputs(music) }
 
-        let graph = filterGraph(
-            head: videoHead(info: info, settings: settings),
-            regions: regions.map { $0.evenClamped(in: info.fullFrame) },
+        var graph = editedFilterGraph(
+            head: head,
+            segments: segments, audio: info.hasAudio && settings.audio != .none && !settings.format.isAnimation,
+            regions: regions.map { $0.clamped(in: info.fullFrame) },
             style: settings.blurStyle,
             strength: settings.blurStrength,
-            tail: tail
+            tail: stages.geometry, fpsExpression: info.fpsExpression,
+            effects: effectStage, screen: layer, delivery: stages.delivery,
+            move: drawn.move, overlays: drawn.overlays(firstInput: screenInput + (layer == nil ? 0 : 1)), captions: stages.captions
         )
+
+        var loudnessFilter: String?
+        if settings.format == .mp4, settings.audio == .normalised, info.hasAudio {
+            loudnessFilter = "loudnorm=\(Loudness.filterTargets)" + (loudness.map { ":" + $0.filterArguments } ?? "")
+        }
+        // Cut audio leaves -filter_complex as [timelinea], and ffmpeg refuses -af on a
+        // stream that a complex graph feeds. The loudness filter joins the graph instead.
+        var audioLabel = segments == nil ? "0:a:0" : "[timelinea]"
+        if let music, var edited = graph, edited.isComplex, edited.spec.contains("[timelinea]") {
+            edited.spec += ";" + musicGraph(music, firstInput: musicInput, voice: "timelinea", output: "mixa").joined(separator: ";")
+            graph = edited
+            audioLabel = "[mixa]"
+        }
+        if let filter = loudnessFilter, var edited = graph, edited.isComplex, edited.spec.contains(audioLabel) {
+            edited.spec += ";\(audioLabel)\(filter)[normala]"
+            graph = edited
+            audioLabel = "[normala]"
+            loudnessFilter = nil
+        }
 
         if palette != nil {
             // diff_mode=rectangle leaves untouched areas of the frame alone, which is
@@ -663,7 +1067,7 @@ enum FFmpeg {
             args += ["-filter_complex", spec, "-map", "[gif]"]
         } else {
             args += mapped(graph, audio: info.hasAudio && settings.audio != .none
-                           && !settings.format.isAnimation)
+                           && !settings.format.isAnimation, audioLabel: audioLabel)
         }
 
         switch settings.format {
@@ -679,9 +1083,10 @@ enum FFmpeg {
             args += ["-pix_fmt", "yuv420p"]
 
             // The frames are Rec.709 now. Saying so matters: without these the muxer
-            // copies the source's HDR tags onto SDR pixels and players stretch them back.
-            if !videoHead(info: info, settings: settings).isEmpty {
-                args += ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
+            // copies the source's HDR tags onto SDR pixels and players stretch them back,
+            // and a D-Log M file's own tags no longer describe the corrected picture.
+            if !head.isEmpty || tagRec709 || effectStage != nil || layer != nil {
+                args += ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
             }
 
             switch settings.audio {
@@ -689,16 +1094,16 @@ enum FFmpeg {
                 if info.hasAudio { args += ["-c:a", "aac", "-b:a", "192k"] } else { args += ["-an"] }
             case .normalised:
                 if info.hasAudio {
-                    var filter = "loudnorm=\(Loudness.filterTargets)"
-                    if let loudness { filter += ":" + loudness.filterArguments }
+                    // Nil here when the filter already sits in the cut graph above.
+                    if let loudnessFilter { args += ["-af", loudnessFilter] }
                     // loudnorm resamples to 192 kHz internally and will happily hand that
                     // rate to the encoder, so the output rate is pinned back explicitly.
-                    args += ["-af", filter, "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+                    args += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
                 } else {
                     args += ["-an"]
                 }
             case .copy:
-                if info.hasAudio { args += ["-c:a", "copy"] } else { args += ["-an"] }
+                if info.hasAudio { args += segments == nil ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "192k"] } else { args += ["-an"] }
             case .none:
                 args += ["-an"]
             }
@@ -742,28 +1147,52 @@ enum FFmpeg {
         palette: URL,
         info: MediaInfo,
         crop: CGRect,
-        regions: [CGRect] = [],
+        regions: [BlurBox] = [],
         zoomShots: [ZoomShot] = [],
+        segments: [TimelineSegment]? = nil,
         settings: ExportSettings,
-        subtitles: URL? = nil
+        subtitles: URL? = nil,
+        color: [String] = [],
+        effects: [VideoBlurEffect] = [],
+        graphics: GraphicsTrack? = nil,
+        canvas: CGSize? = nil,
+        captionsASS: URL? = nil,
+        screen: ScreenTrack? = nil,
+        stack: CGRect? = nil
     ) -> [String] {
         let cropRect = crop.evenClamped(in: info.fullFrame)
-        // Both GIF passes must see exactly the same frames, captions included, or the
-        // palette is built for a picture the encode never renders.
-        var tail = videoTail(info: info, crop: cropRect, zoomShots: zoomShots,
-                             settings: settings, subtitles: subtitles)
+        let head = videoHead(info: info, settings: settings, color: color)
+        let stacked = canvas != nil && stack != nil && screen != nil
+        // Both GIF passes must see exactly the same frames, captions, effects and graphics
+        // included, or the palette is built for a picture the encode never renders.
+        var stages = videoStages(info: info, crop: cropRect, zoomShots: zoomShots,
+                                 settings: settings, subtitles: subtitles, segments: segments, canvas: canvas, captionsASS: captionsASS,
+                                 stacked: stacked)
         // stats_mode=diff weights the palette towards whatever moves — the part anyone
         // actually looks at. A still background can afford to band a little.
-        tail.append("palettegen=max_colors=\(settings.gifColors.rawValue):stats_mode=diff")
+        stages.captions.append("palettegen=max_colors=\(settings.gifColors.rawValue):stats_mode=diff")
+        let effectStage = effectStage(effects, info: info, crop: cropRect, converted: !head.isEmpty, fps: stages.rate)
+        let layer = canvas != nil && !stacked ? nil : screen.map {
+            screenLayer($0, info: info, crop: cropRect, segments: segments, rate: stages.rate, rateExpression: stages.rateExpression,
+                        input: 1, tags: FrameTags(info: info, converted: !head.isEmpty || effectStage != nil),
+                        endScreen: graphics?.endScreen?.start, stack: stacked ? stack : nil)
+        }
+        let drawn = graphicsPlan(graphics, info: info, crop: stacked ? CGRect(origin: .zero, size: canvas!) : cropRect, segments: segments, settings: settings,
+                                 converted: !head.isEmpty || effectStage != nil || layer != nil, canvas: canvas)
 
         var args = ["-hide_banner", "-nostdin", "-y", "-i", input.path]
+        if let screen, let layer { args += layer.input(screen.url) }
+        args += graphicsInputs(drawn.jobs)
         args += mapped(
-            filterGraph(
-                head: videoHead(info: info, settings: settings),
-                regions: regions.map { $0.evenClamped(in: info.fullFrame) },
+            editedFilterGraph(
+                head: head,
+                segments: segments, audio: false,
+                regions: regions.map { $0.clamped(in: info.fullFrame) },
                 style: settings.blurStyle,
                 strength: settings.blurStrength,
-                tail: tail
+                tail: stages.geometry, fpsExpression: info.fpsExpression,
+                effects: effectStage, screen: layer, delivery: stages.delivery,
+                move: drawn.move, overlays: drawn.overlays(firstInput: layer == nil ? 1 : 2), captions: stages.captions
             ),
             audio: false
         )
@@ -843,27 +1272,159 @@ enum FFmpeg {
         output: URL,
         info: MediaInfo,
         crop: CGRect,
-        regions: [CGRect] = [],
+        regions: [BlurBox] = [],
         zoomShots: [ZoomShot] = [],
+        segments: [TimelineSegment]? = nil,
         settings: ExportSettings,
-        subtitles: URL? = nil
+        subtitles: URL? = nil,
+        color: [String] = [],
+        effects: [VideoBlurEffect] = [],
+        graphics: GraphicsTrack? = nil,
+        canvas: CGSize? = nil,
+        captionsASS: URL? = nil,
+        screen: ScreenTrack? = nil,
+        stack: CGRect? = nil,
+        music: MusicMix? = nil
     ) -> [[String]] {
         let palette = settings.format == .gif ? paletteURL(for: output) : nil
         var commands: [[String]] = []
         if needsLoudnessPass(info: info, settings: settings) {
-            commands.append(loudnessArguments(input: input))
+            if let music, !music.isEmpty {
+                commands.append(loudnessArguments(input: input, segments: segments ?? [TimelineSegment(start: 0, end: info.duration)],
+                                                  fpsExpression: info.fpsExpression, music: music))
+            } else {
+                commands.append(loudnessArguments(input: input))
+            }
         }
         if let palette {
             commands.append(paletteArguments(input: input, palette: palette, info: info,
                                              crop: crop, regions: regions,
-                                             zoomShots: zoomShots, settings: settings,
-                                             subtitles: subtitles))
+                                             zoomShots: zoomShots, segments: segments,
+                                             settings: settings, subtitles: subtitles, color: color, effects: effects,
+                                             graphics: graphics, canvas: canvas, captionsASS: captionsASS, screen: screen, stack: stack))
         }
         commands.append(exportArguments(input: input, output: output, info: info, crop: crop,
                                         regions: regions, zoomShots: zoomShots,
-                                        settings: settings, subtitles: subtitles,
-                                        palette: palette))
+                                        segments: segments, settings: settings,
+                                        subtitles: subtitles, palette: palette, color: color, effects: effects,
+                                        graphics: graphics, canvas: canvas, captionsASS: captionsASS, screen: screen, stack: stack,
+                                        music: music))
         return commands
+    }
+
+    /// A filter graph longer than this goes to a file. A screen layout's graph grows with
+    /// each change of layout, and macOS limits a command's arguments to 1 MB in all.
+    static let inlineGraphLimit = 120_000
+
+    /// `args` with a long `-filter_complex` graph written to a file and read with
+    /// `-/filter_complex` (ffmpeg 7 and later). The file is named by its contents, so the
+    /// command is the same each time for the same graph.
+    static func spilledGraph(_ args: [String]) throws -> [String] {
+        let args = boundedScalerThreads(args)
+        guard let index = args.firstIndex(of: "-filter_complex"), index + 1 < args.count,
+              args[index + 1].utf8.count > inlineGraphLimit else { return args }
+        let data = Data(args[index + 1].utf8)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("YamVideo-graphs", isDirectory: true)
+        let file = folder.appendingPathComponent("\(ColorCube.sha256(data)).txt")
+        if (try? Data(contentsOf: file)) != data {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try data.write(to: file, options: .atomic)
+        }
+        var spilled = args
+        spilled[index] = "-/filter_complex"
+        spilled[index + 1] = file.path
+        return spilled
+    }
+
+    /// `args` with a bound on the threads of its `-filter_complex` graph's scalers. A
+    /// scaler starts about one thread per core and keeps them until ffmpeg ends. A graph
+    /// with one chain per frame of a move has hundreds of scalers, and once the process
+    /// reached macOS's limit of threads, new scalers could not start and ffmpeg dropped
+    /// their frames without an error. So in a graph with more than `many` scalers, all but
+    /// the first `keep` (the main chains, which see every frame) get one thread. A scaler
+    /// that names its threads keeps them.
+    static func boundedScalerThreads(_ args: [String], many: Int = 48, keep: Int = 16) -> [String] {
+        guard let index = args.firstIndex(of: "-filter_complex"), index + 1 < args.count else { return args }
+        var open = 0
+        _ = rewritingScalers(args[index + 1]) { filter in
+            if !filter.contains("threads=") { open += 1 }
+            return filter
+        }
+        guard open > many else { return args }
+        var bounded = args
+        bounded[index + 1] = oneThreadScalers(args[index + 1], keep: keep)
+        return bounded
+    }
+
+    /// `graph` with `threads=1` on each `scale` filter that names no threads, after the
+    /// first `keep` of them.
+    static func oneThreadScalers(_ graph: String, keep: Int = 0) -> String {
+        var seen = 0
+        return rewritingScalers(graph) { filter in
+            guard !filter.contains("threads=") else { return filter }
+            seen += 1
+            guard seen > keep else { return filter }
+            return filter + (filter.hasPrefix("scale=") ? ":threads=1" : "=threads=1")
+        }
+    }
+
+    /// `graph` with each `scale` filter (its name and arguments) replaced by `transform`'s
+    /// answer. Quoted text is skipped, so a comma inside quotes does not end a filter.
+    static func rewritingScalers(_ graph: String, _ transform: (String) -> String) -> String {
+        let characters = Array(graph)
+        var out = ""
+        out.reserveCapacity(characters.count + characters.count / 8)
+        var index = 0, quoted = false, atFilterStart = true
+        while index < characters.count {
+            let character = characters[index]
+            if !quoted, atFilterStart, character == "s", characters[index...].starts(with: Array("scale")) {
+                let after = index + 5
+                let next: Character? = after < characters.count ? characters[after] : nil
+                if next == nil || next == "=" || next == "," || next == ";" || next == "[" {
+                    // The filter's arguments end at the first unquoted , ; or [.
+                    var end = after, inQuote = false
+                    while end < characters.count {
+                        let c = characters[end]
+                        if c == "'" { inQuote.toggle() }
+                        if !inQuote, c == "," || c == ";" || c == "[" { break }
+                        end += 1
+                    }
+                    out += transform(String(characters[index..<end]))
+                    index = end
+                    atFilterStart = false
+                    continue
+                }
+            }
+            if character == "'" { quoted.toggle() }
+            out.append(character)
+            if !quoted { atFilterStart = character == "," || character == ";" || character == "]" }
+            index += 1
+        }
+        return out
+    }
+
+    /// Seconds of video in `url` (its first video stream), or nil when ffprobe cannot say.
+    static func videoDuration(_ url: URL) async -> Double? {
+        guard let ffprobe = ffprobePath,
+              let result = try? await Shell.run(ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_entries",
+                                                          "stream=duration:format=duration", "-of", "default=noprint_wrappers=1", url.path]),
+              result.status == 0 else { return nil }
+        let values = result.stdoutText.split(separator: "\n").compactMap { line -> Double? in
+            guard let value = line.split(separator: "=").last else { return nil }
+            return Double(value)
+        }
+        // The stream's own duration comes first; a format without one has only the file's.
+        return values.first
+    }
+
+    /// Why a finished export is wrong, or nil: its video must last as long as the edit.
+    /// ffmpeg can end with success after it dropped frames, so the file is checked.
+    static func lengthProblem(video seconds: Double?, expected: Double) -> String? {
+        guard let seconds, expected > 1 else { return nil }
+        let missing = expected - seconds
+        guard missing > max(0.5, expected * 0.01) else { return nil }
+        return String(format: "The export stopped early: its video is %@ of %@. Export again; if it stops again, tell the developer.",
+                      PublishInfo.timestamp(seconds), PublishInfo.timestamp(expected))
     }
 
     /// Output size after applying the long-side limit. Nil when no rescale is needed.
@@ -882,15 +1443,31 @@ enum FFmpeg {
         output: URL,
         info: MediaInfo,
         crop: CGRect,
-        regions: [CGRect] = [],
+        regions: [BlurBox] = [],
         zoomShots: [ZoomShot] = [],
+        segments: [TimelineSegment]? = nil,
         settings: ExportSettings,
         subtitles: URL? = nil,
+        color: ColorStage = .none,
+        effects: [VideoBlurEffect] = [],
+        graphics: GraphicsTrack? = nil,
+        canvas: CGSize? = nil,
+        captionsASS: URL? = nil,
+        screen: ScreenTrack? = nil,
+        stack: CGRect? = nil,
+        music: MusicMix? = nil,
+        drawGraphics: ((GraphicsRender.Job, _ page: URL, _ frames: URL) async throws -> Void)? = nil,
         onProgress: @escaping @Sendable (Double) -> Void
     ) async throws {
         guard let ffmpeg = ffmpegPath else {
             throw FFmpegError(message: "ffmpeg was not found.")
         }
+        // An uncorrected file reported as a success is worse than no file.
+        if let problem = color.problem { throw FFmpegError(message: problem) }
+        if let problem = effectProblem(effects, info: info, settings: settings) { throw FFmpegError(message: problem) }
+        if let problem = graphicsProblem(graphics, info: info, settings: settings) { throw FFmpegError(message: problem) }
+        if canvas == nil || stack != nil, let problem = screenProblem(screen, info: info, settings: settings) { throw FFmpegError(message: problem) }
+        let color = try ColorPipeline.ffmpegFilters(color, info: info, toneMapped: info.isHDR && settings.toneMapHDR)
         // Fail with something actionable instead of ffmpeg's "Unknown encoder 'libwebp'"
         // four passes into the error log.
         if settings.format == .webp, await !supportsWebP() {
@@ -908,7 +1485,14 @@ enum FFmpeg {
         }
         // Fail here, before the first pass, rather than letting ffmpeg complain about a
         // filename halfway through an encode.
-        if let subtitles {
+        if captionsASS != nil, await !supportsSubtitles() {
+            throw FFmpegError(message: "This copy of ffmpeg was built without libass, so it cannot burn captions in. "
+                + "Install ffmpeg-full (brew install ffmpeg-full) and relaunch, or set captions to upload only.")
+        }
+        if let captionsASS, !FileManager.default.fileExists(atPath: captionsASS.path) {
+            throw FFmpegError(message: "The Short's captions could not be written.")
+        }
+        if let subtitles, captionsASS == nil {
             if await !supportsSubtitles() {
                 throw FFmpegError(message: "This copy of ffmpeg was built without libass, so it "
                     + "cannot burn subtitles in. Install ffmpeg-full (brew install ffmpeg-full) "
@@ -923,10 +1507,52 @@ enum FFmpeg {
             }
         }
 
+        // Written now, so a failure to stage the effect's commands is an error rather than
+        // an export that quietly leaves the effect out.
+        if effects.contains(where: \.isVisible) {
+            _ = try effectStage(effects, frame: crop.evenClamped(in: info.fullFrame).size, fps: info.fps, matrix: info.yuvMatrix,
+                                fullRange: info.isFullRange)
+        }
+        // Graphics not drawn yet are drawn first, each to its own cached frames, and take
+        // the first 40 % of the progress; the passes below share the rest.
+        var drawingShare = 0.0
+        if let graphics, !graphics.items.isEmpty {
+            let jobs = graphicsPlan(graphics, info: info, crop: crop.evenClamped(in: info.fullFrame), segments: segments,
+                                    settings: settings, converted: true, canvas: canvas).jobs
+            if jobs.contains(where: { !$0.isRendered }) {
+                drawingShare = 0.4
+                let draw: (GraphicsRender.Job, URL, URL) async throws -> Void
+                if let drawGraphics {
+                    draw = drawGraphics
+                } else {
+                    guard await HyperFrames.status() == .ready else { throw FFmpegError(message: HyperFrames.missingMessage) }
+                    let node = try await HyperFrames.findNode().get()
+                    draw = { job, page, frames in
+                        try await HyperFrames.render(page: page, to: frames, fps: job.fps, scale: job.scale, node: node)
+                    }
+                }
+                try await GraphicsRender.render(jobs, progress: { onProgress($0 * 0.4) }, draw: draw)
+            }
+            for job in jobs { try GraphicsRender.normalizeFrames(in: job.folder) }
+            GraphicsRender.touchAndPrune(jobs)
+            // Written now, so a failure to stage the move's commands is an error rather than
+            // an export that quietly leaves the picture in place under its panels.
+            if GraphicsMotion(graphics) != nil,
+               graphicsPlan(graphics, info: info, crop: crop.evenClamped(in: info.fullFrame), segments: segments,
+                            settings: settings, converted: true, canvas: canvas).move == nil {
+                throw FFmpegError(message: "Could not prepare the picture's move aside for the export.")
+            }
+        }
+
         let commands = exportCommands(input: input, output: output, info: info, crop: crop,
-                                      regions: regions, zoomShots: zoomShots,
-                                      settings: settings, subtitles: subtitles)
+                                      regions: regions, zoomShots: zoomShots, segments: segments,
+                                      settings: settings, subtitles: subtitles, color: color, effects: effects,
+                                      graphics: graphics, canvas: canvas, captionsASS: captionsASS, screen: screen, stack: stack,
+                                      music: music)
         let measuring = needsLoudnessPass(info: info, settings: settings)
+        // Progress is reported against what the export actually writes, which is the
+        // edited timeline rather than the whole source.
+        let progressDuration = segments.map { ClipTimeline(segments: $0).duration } ?? info.duration
 
         // A preparatory pass only decodes, so it finishes well before the encode that
         // follows. The loudness pass reads audio alone and is quicker still. One boundary
@@ -937,6 +1563,7 @@ enum FFmpeg {
             bounds.append(min(0.9, bounds[bounds.count - 1] + share))
         }
         bounds.append(1)
+        bounds = bounds.map { drawingShare + $0 * (1 - drawingShare) }
 
         var measurement: LoudnessMeasurement?
 
@@ -948,21 +1575,29 @@ enum FFmpeg {
             if isEncode, measuring {
                 args = exportArguments(
                     input: input, output: output, info: info, crop: crop,
-                    regions: regions, zoomShots: zoomShots, settings: settings,
+                    regions: regions, zoomShots: zoomShots, segments: segments,
+                    settings: settings,
                     subtitles: subtitles,
                     palette: settings.format == .gif ? paletteURL(for: output) : nil,
-                    loudness: measurement
+                    loudness: measurement, color: color, effects: effects, graphics: graphics,
+                    canvas: canvas, captionsASS: captionsASS, screen: screen, stack: stack, music: music
                 )
             }
 
+            args = try spilledGraph(args)
             // Each command writes its last argument — except the measurement pass, whose
             // "-" is the null muxer and must not be treated as a file to clean up.
             let last = args[args.count - 1]
             let target = last == "-" ? nil : URL(fileURLWithPath: last)
             let result = try await runPass(ffmpeg, args, writing: target,
-                                           duration: info.duration,
+                                           duration: progressDuration,
                                            from: bounds[index], to: bounds[index + 1],
                                            onProgress: onProgress)
+            if isEncode, settings.format != .gif, settings.format != .webp,
+               let problem = lengthProblem(video: await videoDuration(output), expected: progressDuration) {
+                try? FileManager.default.removeItem(at: output)
+                throw FFmpegError(message: problem)
+            }
             if measuring, index == 0 {
                 measurement = parseLoudness(result.stderrText)
             }
@@ -973,7 +1608,7 @@ enum FFmpeg {
     /// Runs one ffmpeg pass, reporting its progress into the `from...to` slice of the whole
     /// job and cleaning up after itself if it fails or is cancelled.
     @discardableResult
-    private static func runPass(
+    static func runPass(
         _ ffmpeg: String,
         _ args: [String],
         writing target: URL?,
@@ -984,7 +1619,7 @@ enum FFmpeg {
     ) async throws -> ShellResult {
         let span = to - from
 
-        let result = try await Shell.run(ffmpeg, args) { line in
+        let result = try await Shell.run(ffmpeg, args, onStdoutLine: { line in
             guard duration > 0 else { return }
             let parts = line.split(separator: "=", maxSplits: 1).map {
                 $0.trimmingCharacters(in: .whitespaces)
@@ -996,7 +1631,7 @@ enum FFmpeg {
                 let fraction = min(1, micros / 1_000_000 / duration)
                 onProgress(min(0.999, from + fraction * span))
             }
-        }
+        })
 
         if Task.isCancelled {
             if let target { try? FileManager.default.removeItem(at: target) }
@@ -1014,7 +1649,7 @@ enum FFmpeg {
 
     /// A non-colliding path for the given source file, in the chosen output format.
     static func outputURL(for input: URL, settings: ExportSettings) -> URL {
-        let folder = settings.outputFolder ?? input.deletingLastPathComponent()
+        let folder = settings.outputFolder ?? FootageLayout.editedFolder(for: input)
         let stem = input.deletingPathExtension().lastPathComponent
         let suffix = settings.suffix
         let ext = settings.format.fileExtension

@@ -4,64 +4,49 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @State private var isDropTarget = false
-    @State private var showCommand = false
+    @State private var exporting: ExportScope?
+    @State private var publishing = false
 
     var body: some View {
         VStack(spacing: 0) {
-            if !model.toolsAvailable { missingToolsBanner }
+            if !model.toolsAvailable, model.module == .studio { missingToolsBanner }
 
-            HSplitView {
-                QueueSidebar()
-                    .frame(minWidth: 210, idealWidth: 240, maxWidth: 340)
-
-                editorPane
-                    .frame(minWidth: 460)
-
-                SettingsPane(showCommand: $showCommand)
-                    .frame(minWidth: 268, idealWidth: 288, maxWidth: 340)
+            HStack(spacing: 0) {
+                ModuleSidebar()
+                Divider()
+                switch model.module {
+                case .library: LibraryPage()
+                case .calendar: CalendarView()
+                case .studio: studio
+                }
             }
 
             Divider()
             statusBar
         }
-        .frame(minWidth: 1020, minHeight: 660)
+        .frame(minWidth: 1140, minHeight: 800)
         .toolbar {
-            ToolbarItemGroup {
-                Button {
-                    model.promptForFiles()
-                } label: {
-                    Label("Add Videos", systemImage: "plus")
-                }
-                .help("Add video files (⌘O)")
-
-                Spacer()
-
-                if model.isConverting {
-                    Button(role: .destructive) {
-                        model.cancelConversion()
-                    } label: {
-                        Label("Stop", systemImage: "stop.fill")
-                    }
-                } else {
-                    Button {
-                        model.convertSelected()
-                    } label: {
-                        Label("Convert Selected", systemImage: "play")
-                    }
-                    .disabled(model.selectedItem?.info == nil || !model.toolsAvailable)
-
-                    Button {
-                        model.convertAll()
-                    } label: {
-                        Label("Convert All (\(model.convertibleCount))", systemImage: "square.and.arrow.down.on.square")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(model.convertibleCount == 0 || !model.toolsAvailable)
-                }
+            switch model.module {
+            case .library, .calendar: libraryToolbar
+            case .studio: studioToolbar
             }
         }
+        .sheet(item: $exporting) { scope in ExportSheet(scope: scope).environmentObject(model) }
+        .sheet(isPresented: $publishing) { PublishSheet().environmentObject(model) }
+        .sheet(isPresented: $model.showingZoomSuggestions) { ZoomSuggestionsView().environmentObject(model) }
+        .sheet(isPresented: $model.showingAutoEdit) { AutoEditSheet().environmentObject(model) }
+        .sheet(isPresented: $model.showingThumbnailMaker) {
+            if let item = model.selectedItem {
+                ThumbnailMakerSheet(item: item, playhead: model.previewTime).environmentObject(model)
+            }
+        }
+        .sheet(isPresented: Binding(get: { model.libraryScan != nil }, set: { if !$0 { model.libraryScan = nil } })) {
+            PastVideosSheet().environmentObject(model)
+        }
+        .sheet(isPresented: $model.showingStyle) { StyleSheet().environmentObject(model) }
+        .sheet(isPresented: $model.showingProjectNotes) { ProjectNotesSheet().environmentObject(model) }
         .onDrop(of: [.fileURL], isTargeted: $isDropTarget) { providers in
-            loadDroppedURLs(providers) { urls in model.addDropped(urls) }
+            loadDroppedURLs(providers) { urls in model.receiveDropped(urls) }
             return true
         }
         .overlay {
@@ -74,11 +59,131 @@ struct ContentView: View {
         }
     }
 
+    // MARK: Studio
+
+    /// Media, picture and inspector side by side; the timeline across the bottom at its
+    /// natural height, so any extra space goes to the picture.
+    private var studio: some View {
+        VStack(spacing: 0) {
+            HSplitView {
+                MediaPanel()
+                    .frame(minWidth: 220, idealWidth: 250, maxWidth: 340)
+
+                editorPane
+                    .frame(minWidth: 480)
+                    .disabled(model.isConverting)
+
+                InspectorPane()
+                    .frame(minWidth: 280, idealWidth: 310, maxWidth: 380)
+                    .disabled(model.isConverting)
+            }
+            .frame(minHeight: 320)
+
+            if !model.isMovieMode, let item = model.selectedItem, item.info != nil, item.crop != nil,
+               FileManager.default.fileExists(atPath: item.url.path) {
+                Divider()
+                TimelineView(playback: model.playback, item: item)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .disabled(model.isConverting)
+            }
+        }
+    }
+
+    @ToolbarContentBuilder private var libraryToolbar: some ToolbarContent {
+        ToolbarItemGroup {
+            Button { model.newIdea() } label: { Label("New Idea", systemImage: "plus") }
+                .help("New idea (⌥⌘N)")
+            Button { model.showingStyle = true } label: { Label("Style", systemImage: "text.book.closed") }
+                .help("Your channel's editing rules (Style.md), which every agent reads (⌘3)")
+            Button { model.promptForPastVideos() } label: { Label("Scan a Folder…", systemImage: "folder.badge.gearshape") }
+                .help("Add videos you already made: YamVideo projects and Export for YouTube folders. Nothing is copied.")
+            Button { model.libraryUndo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                .help(model.libraryUndoTitle + " (⌘Z)")
+                .disabled(model.libraryUndoEntries.isEmpty)
+            Button { model.libraryRedo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                .help(model.libraryRedoTitle + " (⇧⌘Z)")
+                .disabled(model.libraryRedoEntries.isEmpty)
+            Spacer()
+            AgentsToolbarButton()
+        }
+    }
+
+    @ToolbarContentBuilder private var studioToolbar: some ToolbarContent {
+        ToolbarItemGroup {
+            Button {
+                model.promptForFiles()
+            } label: {
+                Label("Add Videos", systemImage: "plus")
+            }
+            .help("Add video files (⌘O)")
+
+            Button { model.saveProject() } label: { Label("Save Project", systemImage: "square.and.arrow.down") }
+                .help("Save editable project (⌘S)")
+            Text((model.projectURL?.deletingPathExtension().lastPathComponent ?? "Untitled") + (model.hasUnsavedChanges ? " •" : ""))
+                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            if let idea = model.openProjectIdea {
+                Button { model.showIdea(idea.id) } label: {
+                    Label(idea.title, systemImage: "lightbulb").labelStyle(.titleAndIcon).lineLimit(1)
+                }
+                .controlSize(.small)
+                .frame(maxWidth: 220)
+                .help("This project was made from the idea \"\(idea.title)\". Open it on the Library page.")
+            }
+            Button { model.undoEdit() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                .help(model.undoTitle + " (⌘Z)")
+                .disabled(model.undoEntries.isEmpty || model.isConverting)
+            Button { model.redoEdit() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                .help(model.redoTitle + " (⇧⌘Z)")
+                .disabled(model.redoEntries.isEmpty || model.isConverting)
+            Picker("Workspace", selection: Binding(get: { model.isMovieMode }, set: { model.setMovieMode($0) })) {
+                Text("Recording").tag(false)
+                Text("Movie").tag(true)
+            }.pickerStyle(.segmented).frame(width: 175).disabled(model.isConverting)
+            Spacer()
+
+            AgentsToolbarButton()
+
+            if model.isConverting {
+                Button(role: .destructive) {
+                    model.cancelConversion()
+                } label: {
+                    Label("Stop", systemImage: "stop.fill")
+                }
+                .help("Stop the export (⌘.)")
+            } else {
+                Button { model.showingAutoEdit = true } label: {
+                    Label("Auto Edit…", systemImage: "wand.and.stars")
+                }
+                .labelStyle(.titleAndIcon)
+                .disabled(model.isMovieMode || model.selectedItem?.info == nil)
+                .help("Transcribe, cut pauses and stumbles, and set captions and loudness, the way you chose")
+                Button { publishing = true } label: {
+                    Label("Publish…", systemImage: "play.rectangle")
+                }
+                .labelStyle(.titleAndIcon)
+                .disabled(model.isMovieMode || model.selectedItem?.info == nil)
+                .help("Title, description, tags, chapters and thumbnail for YouTube, with a preview, and Export for YouTube")
+                Button { exporting = model.isMovieMode ? .movie : .selected } label: {
+                    Label("Export…", systemImage: "square.and.arrow.up")
+                }
+                .labelStyle(.titleAndIcon)
+                .buttonStyle(.borderedProminent)
+                .disabled(model.items.isEmpty || !model.toolsAvailable)
+                .help("Choose what to export, the format and where it goes")
+            }
+        }
+    }
+
     // MARK: Panes
 
     @ViewBuilder
     private var editorPane: some View {
-        if let item = model.selectedItem, let info = item.info, let crop = item.crop {
+        if model.isMovieMode {
+            MovieView(playback: model.playback)
+        } else if let item = model.selectedItem, !FileManager.default.fileExists(atPath: item.url.path) {
+            centeredMessage(icon: "exclamationmark.triangle", title: "Source video is missing",
+                            detail: item.url.path, action: ("Locate Source…", { model.locateSource() }))
+        } else if let item = model.selectedItem, let info = item.info, let crop = item.crop {
             CropEditorPane(item: item, info: info, crop: crop)
         } else if let item = model.selectedItem, case .failed(let message) = item.status {
             centeredMessage(
@@ -92,8 +197,8 @@ struct ContentView: View {
         } else {
             centeredMessage(
                 icon: "film.stack",
-                title: "Drop MOV files here",
-                detail: "Or press ⌘O to choose files. Crop visually, then convert to MP4, GIF or WebP.",
+                title: "Start with a recording",
+                detail: "Drop a video or open a saved project. Cut mistakes, arrange zooms, and preview your edit.",
                 action: ("Add Videos…", { model.promptForFiles() })
             )
         }
@@ -159,7 +264,7 @@ struct ContentView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("→ alongside originals")
+                Text(model.selectedItem.flatMap { FootageLayout.videoFolder(of: $0.url) } == nil ? "→ alongside originals" : "→ Edited")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -207,7 +312,7 @@ struct QueueSidebar: View {
         VStack(spacing: 0) {
             List(selection: model.listSelection) {
                 ForEach(model.items) { item in
-                    QueueRow(item: item)
+                    QueueRow(item: item, agentNote: model.agentHighlight?.clips.contains(item.id) == true ? model.agentHighlight?.origin : nil)
                         .tag(item.id)
                         .contextMenu {
                             if case .done(let url) = item.status {
@@ -252,6 +357,8 @@ struct QueueSidebar: View {
 
 struct QueueRow: View {
     let item: VideoItem
+    /// Names the agent that just changed this recording, for a moment.
+    var agentNote: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -266,6 +373,12 @@ struct QueueRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+            }
+
+            if let agentNote {
+                Label("\(agentNote) edited", systemImage: "sparkles")
+                    .font(.caption2).foregroundStyle(.orange)
+                    .transition(.opacity)
             }
 
             if case .converting(let fraction) = item.status {
@@ -299,9 +412,9 @@ struct QueueRow: View {
         case .probing:
             return "Reading…"
         case .ready:
-            guard let info = item.info, let crop = item.crop else { return "Ready" }
+            guard item.info != nil, let crop = item.crop else { return "Ready" }
             let out = FFmpeg.scaledSize(for: crop.size, limit: .original) ?? crop.size
-            return "\(Int(out.width))×\(Int(out.height)) · \(formatDuration(info.duration))"
+            return "\(Int(out.width))×\(Int(out.height)) · \(formatDuration(item.editedDuration))"
         case .converting(let fraction):
             return "Converting \(Int(fraction * 100))%"
         case .done:
@@ -312,733 +425,299 @@ struct QueueRow: View {
     }
 }
 
-// MARK: - Crop editor pane
+// MARK: - Picture pane
 
+/// The one player. It plays the edit, and the selection decides what the handles on the
+/// picture do. The Crop tool, the blur areas, aiming a zoom and the colour comparison open
+/// the recording's frame in its place, with a bar under it to finish the edit.
 struct CropEditorPane: View {
     @EnvironmentObject var model: AppModel
     let item: VideoItem
     let info: MediaInfo
     let crop: CGRect
 
+    /// What decides whether the player has to come back.
+    private struct PictureKey: Equatable {
+        let item: VideoItem.ID
+        let playing: Bool
+        let edit: PictureEdit?
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             header
             Divider()
+            picture
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .top) { beforeBadge }
+                .overlay(alignment: .top) { if model.pictureEdit == nil, !model.showsBefore { GalleryDraftBar() } }
+            Divider()
+            if let edit = model.pictureEdit { editBar(edit) } else { playerBar }
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+        .task(id: PictureKey(item: item.id, playing: model.showPlayback, edit: model.pictureEdit)) {
+            // One player: whatever hid it without opening an edit on the frame, it comes back.
+            if model.pictureEdit == nil, !model.showPlayback, !model.isConverting { model.setPlaybackVisible(true) }
+        }
+        .onDeleteCommand {
+            // A selected section goes with the Timeline menu's ⌫; everything else here.
+            guard !model.isConverting, model.inspectorFocus != .section else { return }
+            model.deleteSelection()
+        }
+    }
 
+    // MARK: The picture
+
+    @ViewBuilder
+    private var picture: some View {
+        if let edit = model.pictureEdit {
             CropCanvas(
                 image: model.previewImage,
                 info: info,
-                crop: crop,
-                ratio: item.aspectLock,
+                crop: edit == .crop ? (model.cropDraft?.rect ?? crop) : crop,
+                ratio: edit == .crop ? model.cropDraft?.ratio : item.aspectLock,
+                originalImage: model.previewOriginalImage,
                 isLoading: model.previewIsLoading,
-                mode: model.editorMode,
+                mode: edit.mode,
                 regions: item.blurRegions,
                 selectedRegionID: model.selectedRegionID,
                 shots: item.zoomShots,
                 selectedShotID: model.selectedShotID,
-                onChange: { model.updateCrop($0) },
+                onChange: { rect, _ in model.updateCropDraft(rect) },
                 onSelectRegion: { model.selectedRegionID = $0 },
                 onChangeRegion: { model.updateRegion($0, rect: $1, live: $2) },
                 onAddRegion: { model.addRegion($0); model.refreshPreview() },
                 onSelectShot: { model.selectedShotID = $0 },
                 onMoveShot: { model.moveZoomTarget($0, to: $1) },
+                onMoveShotEnded: { model.endGesture() },
                 onAddShot: { model.addZoom(at: $0) }
             )
-            .frame(maxHeight: .infinity)
-
-            scrubber
-            Divider()
-            switch model.editorMode {
-            case .crop: cropControls
-            case .blur: blurControls
-            case .zoom: zoomControls
-            }
+        } else if model.showsShort, let short = item.short(model.playback.shortID) {
+            PlaybackCanvas(playback: model.playback,
+                           graphics: model.timelineTracks.hidden.contains(.graphics) || !item.isOn(.graphics) ? nil : model.shortOverlay(item, info: info, short: short),
+                           editsGraphics: !model.isConverting, short: short.id, furniture: model.shortFurniture,
+                           onGraphicBounds: { model.shortGraphicBounds = $0 })
+        } else {
+            PlaybackCanvas(playback: model.playback, graphics: graphicsOverlay,
+                           editsGraphics: !model.isConverting && !model.showsBefore,
+                           onGraphicBounds: { model.graphicBounds = $0 })
+                .overlay {
+                    if let screen = item.screen, let shot = model.selectedScreenZoom, model.inspectorFocus == .screenZoom,
+                       !model.isConverting, !model.showsBefore {
+                        ScreenZoomFrame(playback: model.playback, screen: screen, shot: shot, crop: crop,
+                                        endScreen: item.graphics?.endScreen?.start)
+                    }
+                }
         }
-        .background(Color(nsColor: .windowBackgroundColor))
-        .onDeleteCommand {
-            switch model.editorMode {
-            case .blur: model.removeSelectedRegion()
-            case .zoom: model.removeSelectedZoom()
-            case .crop: break
-            }
+    }
+
+    /// Graphics are drawn at the 1920×1080 design size on a 16:9 picture. Other shapes wait
+    /// for the vertical layouts of a later phase.
+    private var graphicsOverlay: GraphicsOverlayInput? {
+        guard !model.timelineTracks.hidden.contains(.graphics), !model.showsBefore, item.isOn(.graphics) else { return nil }
+        // The gallery's draft shows with the recording's graphics, not in the project.
+        var track = item.placedGraphics ?? GraphicsTrack(style: item.graphics?.style ?? GraphicsStyle())
+        if let draft = model.galleryDraftGraphic { track.items.append(draft) }
+        guard !track.items.isEmpty else { return nil }
+        let frame = crop.size
+        guard frame.height > 0, abs(frame.width / frame.height - 16.0 / 9.0) < 0.02 else { return nil }
+        return GraphicsOverlayInput(clip: item.id, track: track.labellingEndScreen(item.publish?.endScreen), duration: item.editedDuration,
+                                    fps: info.fpsExpression, frame: frame, time: model.previewTime)
+    }
+
+    @ViewBuilder
+    private var beforeBadge: some View {
+        if model.showsBefore, model.pictureEdit == nil {
+            Text("Before: the recording as it was")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.top, 10)
+                .allowsHitTesting(false)
         }
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            Picker("", selection: $model.editorMode) {
-                ForEach(EditorMode.allCases) { mode in
-                    Text(mode == .blur && !item.blurRegions.isEmpty
-                         ? "\(mode.label) (\(item.blurRegions.count))"
-                         : mode.label).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(width: 230)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.name).font(.headline).lineLimit(1).truncationMode(.middle)
-                Text("\(info.width)×\(info.height) · \(info.videoCodec.uppercased()) · \(formatDuration(info.duration))"
-                     + (info.fps > 0 ? String(format: " · %.0f fps", info.fps) : "")
-                     + (info.hasAudio ? " · \(info.audioCodec ?? "audio")" : " · no audio"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        HStack(spacing: 8) {
+            Text(item.name).font(.headline).lineLimit(1).truncationMode(.middle)
+            Text(verbatim: "\(info.width)×\(info.height) · \(info.fps > 0 ? String(format: "%.0f fps · ", info.fps) : "")\(formatDuration(info.duration))")
+                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Spacer(minLength: 0)
             if case .done(let url) = item.status {
                 Button("Show in Finder") { model.reveal(url) }
                     .controlSize(.small)
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 9)
-    }
-
-    private var scrubber: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "film")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Slider(
-                value: Binding(
-                    get: { item.previewFraction },
-                    set: { model.setPreviewFraction($0) }
-                ),
-                in: 0...1
-            )
-            .overlay(alignment: .bottomLeading) {
-                // Where the zooms sit along the clip.
-                if model.editorMode == .zoom, info.duration > 0, !item.zoomShots.isEmpty {
-                    GeometryReader { geo in
-                        ForEach(item.zoomShots) { shot in
-                            Capsule()
-                                .fill(Color.cyan.opacity(shot.id == model.selectedShotID ? 0.9 : 0.45))
-                                .frame(
-                                    width: max(3, geo.size.width * shot.duration / info.duration),
-                                    height: 3
-                                )
-                                .offset(x: geo.size.width * shot.start / info.duration, y: geo.size.height - 1)
-                        }
-                    }
-                    .allowsHitTesting(false)
-                }
-            }
-            Text(formatDuration(info.duration * item.previewFraction))
-                .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(.secondary)
-                .frame(width: 48, alignment: .trailing)
-        }
-        .padding(.horizontal, 14)
         .padding(.vertical, 8)
     }
 
-    private var cropControls: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Text("Aspect")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-                ForEach(AspectPreset.all) { preset in
-                    Button(preset.label) { model.applyAspect(preset) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .tint(item.aspectLabel == preset.label ? .accentColor : nil)
-                        .accessibilityLabel(preset.ratio == nil
-                            ? "Free-form crop"
-                            : "Lock crop to \(preset.label)")
-                        .help(preset.ratio == nil
-                            ? "Resize the crop freely"
-                            : "Lock the crop to \(preset.label)")
-                }
-                Spacer()
+    // MARK: The player bar
+
+    /// Under the picture, as in Filmora: where the playhead is, playback, then the tools
+    /// for the picture.
+    private var playerBar: some View {
+        HStack(spacing: 2) {
+            Text("\(timelineTime(model.previewTime)) / \(timelineTime(item.editedDuration))")
+                .font(.system(.callout, design: .monospaced)).monospacedDigit()
+                .lineLimit(1)
+                .frame(minWidth: 150, alignment: .leading)
+            Spacer(minLength: 8)
+            barButton("backward.frame", "Previous frame (←)", label: "Previous frame") { model.stepFrame(-1) }
+            Button { model.togglePlayback() } label: {
+                Image(systemName: model.playback.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 14))
+                    .frame(width: 32, height: 26)
             }
-
-            HStack(spacing: 10) {
-                PixelField(label: "X", accessibleName: "Crop left",
-                           value: crop.minX, range: 0...CGFloat(info.width)) {
-                    model.updateCrop(CGRect(x: $0, y: crop.minY, width: crop.width, height: crop.height))
-                }
-                PixelField(label: "Y", accessibleName: "Crop top",
-                           value: crop.minY, range: 0...CGFloat(info.height)) {
-                    model.updateCrop(CGRect(x: crop.minX, y: $0, width: crop.width, height: crop.height))
-                }
-                PixelField(label: "W", accessibleName: "Crop width",
-                           value: crop.width, range: 16...CGFloat(info.width)) {
-                    model.updateCrop(CGRect(x: crop.minX, y: crop.minY, width: $0, height: crop.height))
-                }
-                PixelField(label: "H", accessibleName: "Crop height",
-                           value: crop.height, range: 16...CGFloat(info.height)) {
-                    model.updateCrop(CGRect(x: crop.minX, y: crop.minY, width: crop.width, height: $0))
-                }
-
-                Divider().frame(height: 18)
-
-                Button("Reset") { model.resetCrop() }
-                    .controlSize(.small)
-                Button("Apply to All") { model.applyCropToAll() }
-                    .controlSize(.small)
-                    .disabled(model.items.count < 2)
-
-                Spacer()
-
-                Text(outputSummary)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(.secondary)
+            .help("Play / pause (Space)")
+            .accessibilityLabel(model.playback.isPlaying ? "Pause" : "Play")
+            barButton("forward.frame", "Next frame (→)", label: "Next frame") { model.stepFrame(1) }
+            Spacer(minLength: 8)
+            if model.inspectorFocus == .zoom, model.selectedShot != nil, !model.showsShort {
+                barButton("scope", "Aim the selected zoom on the picture", label: "Aim zoom") { model.beginZoomAim() }
             }
+            barButton("crop", "Crop the frame (⌥C)", label: "Crop") { model.beginCrop() }
+                .disabled(model.showsShort)
+            Toggle(isOn: Binding(get: { model.showsBefore }, set: { model.setBefore($0) })) {
+                Label("Before/After", systemImage: "rectangle.split.2x1")
+            }
+            .toggleStyle(.button).labelStyle(.iconOnly)
+            .disabled(model.showsShort)
+            .help(model.showsBefore
+                  ? "Showing Before: the recording as it was. Click to show the edit."
+                  : "Before/After: show the recording as it was, with the same cuts and no crop, zooms, blur, colour or graphics")
+            .accessibilityLabel("Before/After")
+            Picker("Shape", selection: Binding(get: { model.showsShort }, set: { model.setPictureTall($0) })) {
+                Text("Video").tag(false)
+                Text("Short").tag(true)
+            }
+            .pickerStyle(.segmented).labelsHidden().fixedSize()
+            .help(item.shorts.isEmpty ? "Short plays a 9:16 Short. Add one with the + on the Shorts row." : "Video plays the edit; Short plays the selected Short at 9:16")
+            .accessibilityLabel("Video or Short")
+            if model.showsShort {
+                Toggle(isOn: $model.shortFurniture) {
+                    Label("Safe zones", systemImage: "rectangle.portrait.inset.filled")
+                }
+                .toggleStyle(.button).labelStyle(.iconOnly)
+                .help("Safe zones: show faintly where YouTube draws its buttons, channel and title over the Short")
+                .accessibilityLabel("Safe zones")
+            }
+            barButton("camera", "Snapshot: save this frame as a PNG", label: "Snapshot") { model.saveSnapshot() }
+                .disabled(!model.showPlayback || model.showsBefore)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .buttonStyle(.borderless)
+        .controlSize(.small)
+        .padding(.horizontal, 12)
+        .frame(height: 36)
     }
 
-    private var blurControls: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "hand.draw")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(item.blurRegions.isEmpty
-                     ? "Drag on the video to cover an area you want hidden."
-                     : "Drag an area to move it, or drag on empty space to add another.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Add Area") { model.addDefaultRegion() }
-                    .controlSize(.small)
-                Button("Delete") { model.removeSelectedRegion() }
-                    .controlSize(.small)
-                    .disabled(model.selectedRegionID == nil)
-                Button("Clear All") { model.clearRegions() }
-                    .controlSize(.small)
-                    .disabled(item.blurRegions.isEmpty)
-            }
-
-            HStack(spacing: 10) {
-                if let region = model.selectedRegion {
-                    PixelField(label: "X", accessibleName: "Blur area left",
-                               value: region.rect.minX, range: 0...CGFloat(info.width)) {
-                        model.updateRegion(region.id, rect: CGRect(
-                            x: $0, y: region.rect.minY,
-                            width: region.rect.width, height: region.rect.height))
-                    }
-                    PixelField(label: "Y", accessibleName: "Blur area top",
-                               value: region.rect.minY, range: 0...CGFloat(info.height)) {
-                        model.updateRegion(region.id, rect: CGRect(
-                            x: region.rect.minX, y: $0,
-                            width: region.rect.width, height: region.rect.height))
-                    }
-                    PixelField(label: "W", accessibleName: "Blur area width",
-                               value: region.rect.width, range: 16...CGFloat(info.width)) {
-                        model.updateRegion(region.id, rect: CGRect(
-                            x: region.rect.minX, y: region.rect.minY,
-                            width: $0, height: region.rect.height))
-                    }
-                    PixelField(label: "H", accessibleName: "Blur area height",
-                               value: region.rect.height, range: 16...CGFloat(info.height)) {
-                        model.updateRegion(region.id, rect: CGRect(
-                            x: region.rect.minX, y: region.rect.minY,
-                            width: region.rect.width, height: $0))
-                    }
-
-                    Divider().frame(height: 18)
-                    Button("Apply to All") { model.applyCropToAll() }
-                        .controlSize(.small)
-                        .disabled(model.items.count < 2)
-                } else {
-                    Text("No area selected.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-
-                Spacer()
-
-                Text("\(item.blurRegions.count) area\(item.blurRegions.count == 1 ? "" : "s") · \(model.settings.blurStyle.label.lowercased())")
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(.secondary)
-            }
-            .frame(minHeight: 24)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+    private func barButton(_ symbol: String, _ help: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).frame(width: 26, height: 22) }
+            .help(help)
+            .accessibilityLabel(label)
     }
 
-    private var zoomControls: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "cursorarrow.click")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(item.zoomShots.isEmpty
-                     ? "Scrub to the moment, then click the spot you want to zoom into."
-                     : "Click to add another zoom, or drag a marker to move it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Add Zoom") { model.addZoomAtCentre() }
-                    .controlSize(.small)
-                    .help("Add a zoom at the playhead, aimed at the middle of the frame")
-                Button("Delete") { model.removeSelectedZoom() }
-                    .controlSize(.small)
-                    .disabled(model.selectedShotID == nil)
-                Button("Clear All") { model.clearZooms() }
-                    .controlSize(.small)
-                    .disabled(item.zoomShots.isEmpty)
-            }
+    // MARK: The edit bars
 
-            if let shot = model.selectedShot {
-                HStack(spacing: 10) {
-                    Picker("", selection: Binding(
-                        get: { shot.level },
-                        set: { model.setZoomLevel(shot.id, $0) }
-                    )) {
-                        ForEach(ZoomShot.levels, id: \.self) { level in
-                            Text(level == level.rounded() ? "\(Int(level))×" : String(format: "%.1f×", level))
-                                .tag(level)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 130)
-                    .accessibilityLabel("Zoom level")
-
-                    Text("at \(formatDuration(shot.start))")
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(.secondary)
-
-                    Button("Move to Playhead") { model.retimeSelectedZoomToPlayhead() }
-                        .controlSize(.small)
-                        .help("Start this zoom at the current scrubber position")
-
-                    Divider().frame(height: 18)
-
-                    Text("Hold").font(.caption).foregroundStyle(.secondary)
-                    Slider(
-                        value: Binding(
-                            get: { shot.hold },
-                            set: { model.setZoomHold(shot.id, $0) }
-                        ),
-                        in: 0.5...8, step: 0.5
-                    )
-                    .frame(width: 110)
-                    .accessibilityLabel("Zoom hold length")
-                    Text(String(format: "%.1fs", shot.hold))
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 32, alignment: .leading)
-
-                    Spacer()
-
-                    Button("Jump to It") { model.scrubToShot(shot) }
-                        .controlSize(.small)
-                }
-            } else {
-                HStack {
-                    Text(item.zoomShots.isEmpty
-                         ? "No zooms yet."
-                         : "Select a zoom marker to adjust it.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                    Spacer()
-                    Text("\(item.zoomShots.count) zoom\(item.zoomShots.count == 1 ? "" : "s")")
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                }
+    private func editBar(_ edit: PictureEdit) -> some View {
+        HStack(spacing: 6) {
+            switch edit {
+            case .crop: cropBar
+            case .blurAreas: blurBar
+            case .zoomAim: zoomBar
+            case .colourCompare: compareBar
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .frame(minHeight: 62, alignment: .top)
+        .controlSize(.small)
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .background(Color.accentColor.opacity(0.12))
     }
 
-    private var outputSummary: String {
-        let cropped = crop.evenClamped(in: info.fullFrame)
-        if let scaled = FFmpeg.scaledSize(for: cropped.size, limit: model.settings.sizeLimit) {
-            return "out \(Int(cropped.width))×\(Int(cropped.height)) → \(Int(scaled.width))×\(Int(scaled.height))"
-        }
-        return "out \(Int(cropped.width))×\(Int(cropped.height))"
-    }
-}
-
-// MARK: - Settings pane
-
-struct SettingsPane: View {
-    @EnvironmentObject var model: AppModel
-    @Binding var showCommand: Bool
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                section("Format") {
-                    Picker("Format", selection: $model.settings.format) {
-                        ForEach(OutputFormat.allCases) { Text($0.label).tag($0) }
-                    }
-                    .labelsHidden()
-
-                    Text(model.settings.format.detail)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-
-                    if model.settings.format == .webp, !model.webpAvailable {
-                        HStack(alignment: .top, spacing: 5) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                            Text("This ffmpeg was built without libwebp and cannot write WebP. "
-                                 + "Homebrew's plain ffmpeg is a slim build — run "
-                                 + "brew install ffmpeg-full and relaunch, or export a GIF instead.")
-                        }
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    }
-                }
-
-                if model.settings.format.isAnimation {
-                    animationSection
-                } else {
-                    videoSection
-                }
-
-                colourSection
-
-                section("Blur Areas") {
-                    Picker("Style", selection: $model.settings.blurStyle) {
-                        ForEach(BlurStyle.allCases) { Text($0.label).tag($0) }
-                    }
-                    .labelsHidden()
-                    .onChange(of: model.settings.blurStyle) { _, _ in model.refreshPreview() }
-
-                    Text(model.settings.blurStyle.detail)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-
-                    if model.settings.blurStyle != .black {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack {
-                                Text(model.settings.blurStyle == .pixelate ? "Block size" : "Strength")
-                                    .font(.caption).foregroundStyle(.secondary)
-                                Spacer()
-                                Text("\(Int(model.settings.blurStrength))")
-                                    .font(.system(.caption, design: .monospaced))
-                                    .foregroundStyle(.secondary)
-                            }
-                            Slider(value: $model.settings.blurStrength, in: 4...80, step: 2)
-                                .onChange(of: model.settings.blurStrength) { _, _ in
-                                    model.refreshPreview()
-                                }
-                        }
-                    }
-
-                    if model.selectedItem?.blurRegions.isEmpty ?? true {
-                        Text("Switch the editor to Blur Areas and drag over anything you want hidden.")
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-
-                subtitleSection
-
-                if model.settings.format == .mp4 {
-                    audioSection
-                }
-
-                section("Destination") {
-                    HStack(spacing: 6) {
-                        Text(model.settings.outputFolder?.lastPathComponent ?? "Alongside originals")
-                            .font(.caption)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer()
-                        Button("Choose…") { model.chooseOutputFolder() }
-                            .controlSize(.small)
-                        if model.settings.outputFolder != nil {
-                            Button {
-                                model.settings.outputFolder = nil
-                            } label: {
-                                Image(systemName: "xmark.circle")
-                            }
-                            .buttonStyle(.borderless)
-                            .help("Save next to each source file")
-                        }
-                    }
-                    HStack(spacing: 6) {
-                        Text("Suffix").font(.caption).foregroundStyle(.secondary)
-                        TextField("-converted", text: $model.settings.suffix)
-                            .textFieldStyle(.roundedBorder)
-                            .font(.system(.caption, design: .monospaced))
-                    }
-                }
-
-                DisclosureGroup(isExpanded: $showCommand) {
-                    if let command = model.previewCommand {
-                        Text(command)
-                            .font(.system(size: 10, design: .monospaced))
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(6)
-                            .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.06)))
-                    } else {
-                        Text("Select a video to see the command.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                } label: {
-                    Text("ffmpeg command").font(.caption.weight(.semibold))
-                }
-            }
-            .padding(14)
-        }
-        .background(Color(nsColor: .windowBackgroundColor))
+    private func barTitle(_ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol).labelStyle(.titleAndIcon).font(.callout.weight(.semibold)).fixedSize()
     }
 
-    // MARK: Per-format sections
-
-    private var videoSection: some View {
-        section("Video") {
-            Picker("Encoder", selection: $model.settings.encoder) {
-                ForEach(VideoEncoder.allCases) { Text($0.label).tag($0) }
-            }
-            .labelsHidden()
-
-            qualitySlider
-
-            if !model.settings.encoder.isHardware {
-                Picker("Speed", selection: $model.settings.preset) {
-                    ForEach(ExportSettings.presets, id: \.self) { Text($0).tag($0) }
-                }
-            }
-
-            scalePicker
-        }
-    }
-
-    private var animationSection: some View {
-        section(model.settings.format == .gif ? "GIF" : "WebP") {
-            Picker("Frame rate", selection: $model.settings.frameRate) {
-                ForEach(AnimationFrameRate.allCases) { Text($0.label).tag($0) }
-            }
-            .labelsHidden()
-
-            scalePicker
-
-            if let hint = animationSizeHint {
-                Text(hint)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-
-            if model.settings.format == .gif {
-                Picker("Colours", selection: $model.settings.gifColors) {
-                    ForEach(GIFColors.allCases) { Text($0.label).tag($0) }
-                }
-                .labelsHidden()
-
-                Picker("Dither", selection: $model.settings.gifDither) {
-                    ForEach(GIFDither.allCases) { Text($0.label).tag($0) }
-                }
-                .labelsHidden()
-
-                Text(model.settings.gifDither.detail)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            } else {
-                if !model.settings.webpLossless { qualitySlider }
-
-                Toggle("Lossless", isOn: $model.settings.webpLossless)
-                    .controlSize(.small)
-                Text(model.settings.webpLossless
-                     ? "Pixel-exact, and much bigger. Worth it for text and flat UI."
-                     : "Lossy, like a JPEG per frame. Right for anything photographic.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-
-            Toggle("Loop forever", isOn: $model.settings.loopForever)
-                .controlSize(.small)
-
-            Text("Neither format carries audio, so the sound is dropped.")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-        }
-    }
-
-    /// Only shown for HLG/PQ sources — there is nothing to decide about an SDR clip.
     @ViewBuilder
-    private var colourSection: some View {
-        if let info = model.selectedItem?.info, info.isHDR {
-            section("Colour") {
-                Toggle("Convert HDR to SDR", isOn: $model.settings.toneMapHDR)
-                    .onChange(of: model.settings.toneMapHDR) { _, _ in model.refreshPreview() }
-
-                Text(model.settings.toneMapHDR
-                     ? "This clip is \(info.hdrLabel ?? "HDR"). Tone-mapped to Rec.709 so it looks right in browsers and on the web, not just in QuickTime."
-                     : "Off: the export keeps the source's HDR transfer. QuickTime will look fine; most other players will show it blown out.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
-                if model.settings.toneMapHDR, !model.toneMappingAvailable {
-                    HStack(alignment: .top, spacing: 5) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Text("This ffmpeg has no zscale filter and cannot tone-map. Run "
-                             + "brew install ffmpeg-full and relaunch, or turn this off to "
-                             + "export the source colours unchanged.")
-                    }
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                }
+    private var cropBar: some View {
+        barTitle("Crop", "crop")
+        // The ratios side by side where they fit, as a menu where the picture is narrow.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                ratioPicker.pickerStyle(.segmented)
+                cropSize
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 6) {
+                ratioPicker.pickerStyle(.segmented)
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 6) {
+                ratioPicker.pickerStyle(.menu)
+                cropSize
+                Spacer(minLength: 0)
             }
         }
+        Button { model.resetCropDraft() } label: { Image(systemName: "arrow.counterclockwise") }
+            .help("Reset: the whole frame, with a free ratio")
+            .accessibilityLabel("Reset the crop")
+        Button("Cancel") { model.cancelCropDraft() }
+            .keyboardShortcut(.cancelAction)
+        Button("Apply") { model.applyCropDraft() }
+            .keyboardShortcut(.defaultAction)
+            .buttonStyle(.borderedProminent)
     }
 
-    /// The file is per-clip; the styling is shared, like the blur areas and their style.
-    private var subtitleSection: some View {
-        section("Subtitles") {
-            if let subtitles = model.selectedItem?.subtitles {
-                HStack(spacing: 6) {
-                    Image(systemName: "captions.bubble")
-                        .foregroundStyle(.secondary)
-                    Text(subtitles.lastPathComponent)
-                        .font(.caption)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(subtitles.path)
-                    Spacer()
-                    Button("Change…") { model.chooseSubtitles() }
-                        .controlSize(.small)
-                    Button {
-                        model.clearSubtitles()
-                    } label: {
-                        Image(systemName: "xmark.circle")
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Export without captions")
-                }
-
-                Picker("Placement", selection: $model.settings.subtitlePlacement) {
-                    ForEach(SubtitlePlacement.allCases) { Text($0.label).tag($0) }
-                }
-                .labelsHidden()
-                .onChange(of: model.settings.subtitlePlacement) { _, _ in model.refreshPreview() }
-
-                Text(model.settings.subtitlePlacement.detail)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
-                Picker("Size", selection: $model.settings.subtitleSize) {
-                    ForEach(SubtitleSize.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .onChange(of: model.settings.subtitleSize) { _, _ in model.refreshPreview() }
-
-                if !model.subtitlesAvailable {
-                    HStack(alignment: .top, spacing: 5) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Text("This ffmpeg was built without libass and cannot burn subtitles "
-                             + "in. Run brew install ffmpeg-full and relaunch, or clear the "
-                             + "file to export without them.")
-                    }
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                }
-            } else {
-                HStack(spacing: 6) {
-                    Text(model.selectedItem == nil
-                         ? "Select a clip to add captions."
-                         : "No subtitle file.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Choose…") { model.chooseSubtitles() }
-                        .controlSize(.small)
-                        .disabled(model.selectedItem == nil)
-                }
-                Text("Burns an .srt, .vtt or .ass file into the picture. One sitting next to "
-                     + "the video under the same name is picked up on its own.")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-            }
-        }
-    }
-
-    private var audioSection: some View {
-        section("Audio") {
-            Picker("Audio", selection: $model.settings.audio) {
-                ForEach(AudioMode.allCases) { Text($0.label).tag($0) }
-            }
-            .labelsHidden()
-            if model.settings.audio == .copy, let info = model.selectedItem?.info,
-               info.hasAudio, !info.audioIsMP4Compatible {
-                HStack(alignment: .top, spacing: 5) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                    Text("This clip's audio is \(info.audioCodec ?? "uncompressed"). Copying it into MP4 produces a file QuickTime and Safari cannot play — choose AAC instead.")
-                }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            } else if model.settings.audio == .copy {
-                Text("Skips audio re-encoding when the source track is already MP4-compatible.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            } else if model.settings.audio == .normalised {
-                Text("Measures the clip, then encodes it to \(Loudness.summary) — what "
-                     + "YouTube, Instagram and TikTok normalise toward, so they leave it "
-                     + "alone. Costs one extra pass over the audio.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var qualitySlider: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text("Quality").font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Text(model.settings.qualityDescription)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(.secondary)
-            }
-            Slider(value: $model.settings.quality, in: 0...100, step: 5) {
-                EmptyView()
-            } minimumValueLabel: {
-                Text("small").font(.caption2).foregroundStyle(.tertiary)
-            } maximumValueLabel: {
-                Text("best").font(.caption2).foregroundStyle(.tertiary)
-            }
-        }
-    }
-
-    private var scalePicker: some View {
-        Picker("Scale", selection: $model.settings.sizeLimit) {
-            ForEach(SizeLimit.allCases) { Text($0.label).tag($0) }
+    private var ratioPicker: some View {
+        Picker("Ratio", selection: Binding(get: { model.cropDraft?.preset ?? "Free" },
+                                           set: { label in AspectPreset.all.first { $0.label == label }.map(model.setCropDraftAspect) })) {
+            ForEach(AspectPreset.all) { Text($0.label).tag($0.label) }
         }
         .labelsHidden()
+        .fixedSize()
+        .help("The crop's ratio. Free lets the corners move freely.")
+        .accessibilityLabel("Crop ratio")
     }
 
-    /// Nudge when the frame is big enough that the animation will be unwieldy — the usual
-    /// mistake is exporting a 1080p GIF and wondering why it is 60 MB.
-    private var animationSizeHint: String? {
-        guard model.settings.format.isAnimation,
-              let item = model.selectedItem, let info = item.info
-        else { return nil }
-        let crop = (item.crop ?? info.fullFrame).evenClamped(in: info.fullFrame)
-        let size = FFmpeg.scaledSize(for: crop.size, limit: model.settings.sizeLimit) ?? crop.size
-        guard max(size.width, size.height) > 800 else { return nil }
-        return "\(Int(size.width))×\(Int(size.height)) is large for a \(model.settings.format.label.lowercased())"
-            + " — capping the long side at 640 px or less keeps the file manageable."
+    private var cropSize: some View {
+        Text(model.cropDraft?.size ?? "")
+            .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+            .fixedSize()
+            .accessibilityLabel("Crop size \(model.cropDraft?.size ?? "")")
     }
 
-    private func section<Content: View>(
-        _ title: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(title.uppercased())
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(0.6)
-            content()
-        }
+    @ViewBuilder
+    private var blurBar: some View {
+        barTitle("Blur areas", "camera.filters")
+        Text("Drag on the picture to add an area. Drag an area to move it or change its size.")
+            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        Spacer(minLength: 6)
+        Button("Delete Area") { model.removeSelectedRegion() }
+            .disabled(model.selectedRegionID == nil)
+        Button("Done") { model.endPictureEdit() }
+            .keyboardShortcut(.defaultAction)
+            .buttonStyle(.borderedProminent)
+    }
+
+    @ViewBuilder
+    private var zoomBar: some View {
+        barTitle(model.selectedShot.map { "Zoom \($0.levelLabel) at \(timelineTime($0.start))" } ?? "Zoom", "plus.magnifyingglass")
+        Text("Drag the box to aim the zoom. Click the picture to add a zoom there.")
+            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        Spacer(minLength: 6)
+        Button("Done") { model.endPictureEdit() }
+            .keyboardShortcut(.defaultAction)
+            .buttonStyle(.borderedProminent)
+    }
+
+    @ViewBuilder
+    private var compareBar: some View {
+        barTitle("Colour", "circle.lefthalf.filled")
+        Text("Original on the left, corrected on the right, on the same frame.")
+            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        Spacer(minLength: 6)
+        Button("Done") { model.endPictureEdit() }
+            .keyboardShortcut(.defaultAction)
+            .buttonStyle(.borderedProminent)
     }
 }

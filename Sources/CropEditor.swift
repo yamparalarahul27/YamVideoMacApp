@@ -254,7 +254,9 @@ struct CropOverlay: View {
     let bounds: CGRect
     let ratio: CGFloat?
     let displaySize: CGSize
-    let onChange: (CGRect) -> Void
+    /// (rect, live). The final call has `live` false; its rect may be `.null`, meaning
+    /// the drag ended where the last live update left it.
+    let onChange: (CGRect, Bool) -> Void
 
     private var scale: CGFloat { displaySize.width / max(bounds.width, 1) }
 
@@ -266,14 +268,14 @@ struct CropOverlay: View {
             Color.clear
                 .contentShape(Rectangle())
                 .modifier(DrawRectGesture(bounds: bounds, scale: scale, ratio: ratio) { rect, dragging in
-                    if dragging { onChange(rect) }
+                    onChange(dragging ? rect : .null, dragging)
                 })
 
             RectManipulator(
                 rect: crop, bounds: bounds, ratio: ratio, scale: scale,
                 tint: .white, showsGrid: true
             ) { rect, dragging in
-                if dragging { onChange(rect) }
+                onChange(dragging ? rect : .null, dragging)
             }
         }
         .frame(width: displaySize.width, height: displaySize.height)
@@ -373,6 +375,7 @@ struct ZoomOverlay: View {
     let displaySize: CGSize
     let onSelect: (ZoomShot.ID) -> Void
     let onMove: (ZoomShot.ID, CGPoint) -> Void
+    let onMoveEnded: () -> Void
     let onAdd: (CGPoint) -> Void
 
     private var scale: CGFloat { displaySize.width / max(bounds.width, 1) }
@@ -419,6 +422,7 @@ struct ZoomOverlay: View {
                                 onMove(shot.id, CGPoint(x: value.location.x / scale,
                                                         y: value.location.y / scale))
                             }
+                            .onEnded { _ in onMoveEnded() }
                     )
                     .onTapGesture { onSelect(shot.id) }
             }
@@ -463,18 +467,21 @@ struct CropCanvas: View {
     let info: MediaInfo
     let crop: CGRect
     let ratio: CGFloat?
+    /// The same frame without colour correction: shown on the left half to compare.
+    var originalImage: NSImage? = nil
     let isLoading: Bool
     let mode: EditorMode
     let regions: [BlurRegion]
     let selectedRegionID: BlurRegion.ID?
     let shots: [ZoomShot]
     let selectedShotID: ZoomShot.ID?
-    let onChange: (CGRect) -> Void
+    let onChange: (CGRect, Bool) -> Void
     let onSelectRegion: (BlurRegion.ID) -> Void
     let onChangeRegion: (BlurRegion.ID, CGRect, Bool) -> Void
     let onAddRegion: (CGRect) -> Void
     let onSelectShot: (ZoomShot.ID) -> Void
     let onMoveShot: (ZoomShot.ID, CGPoint) -> Void
+    let onMoveShotEnded: () -> Void
     let onAddShot: (CGPoint) -> Void
 
     var body: some View {
@@ -494,6 +501,7 @@ struct CropCanvas: View {
                             .resizable()
                             .interpolation(.medium)
                             .frame(width: fitted.width, height: fitted.height)
+                        if let originalImage { comparison(originalImage, size: fitted) }
                     } else {
                         Rectangle()
                             .fill(Color(nsColor: .darkGray).opacity(0.4))
@@ -523,6 +531,8 @@ struct CropCanvas: View {
                             onChange: onChangeRegion,
                             onAdd: onAddRegion
                         )
+                    case .effects:
+                        EmptyView()
                     case .zoom:
                         ZoomOverlay(
                             shots: shots,
@@ -532,6 +542,7 @@ struct CropCanvas: View {
                             displaySize: fitted,
                             onSelect: onSelectShot,
                             onMove: onMoveShot,
+                            onMoveEnded: onMoveShotEnded,
                             onAdd: onAddShot
                         )
                     }
@@ -541,6 +552,34 @@ struct CropCanvas: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
+    }
+
+    /// Original on the left, corrected on the right, at the same frame and crop. Purely a
+    /// view: it never takes part in editing or export.
+    private func comparison(_ original: NSImage, size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            Image(nsImage: original)
+                .resizable()
+                .interpolation(.medium)
+                .frame(width: size.width, height: size.height)
+                .mask(alignment: .leading) { Rectangle().frame(width: size.width / 2) }
+            Rectangle().fill(Color.white.opacity(0.85))
+                .frame(width: 1, height: size.height)
+                .offset(x: size.width / 2)
+            HStack {
+                Text("Original")
+                Spacer()
+                Text("Corrected")
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 6)
+            .shadow(color: .black.opacity(0.8), radius: 2)
+            .frame(width: size.width)
+        }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Comparison: original on the left, corrected on the right")
     }
 
     private func fittedSize(aspect: CGFloat, in container: CGSize) -> CGSize {

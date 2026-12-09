@@ -73,15 +73,19 @@ struct ShellResult {
 enum Shell {
     /// Runs a command to completion, capturing both streams.
     /// `onStdoutLine` receives stdout line-by-line as it arrives (used for ffmpeg progress);
-    /// when it is supplied, stdout is not captured in the result.
+    /// when it is supplied, stdout is not captured in the result. `onStderrLine` sees
+    /// stderr the same way, which is still captured.
     static func run(
         _ executable: String,
         _ arguments: [String],
-        onStdoutLine: (@Sendable (String) -> Void)? = nil
+        environment: [String: String]? = nil,
+        onStdoutLine: (@Sendable (String) -> Void)? = nil,
+        onStderrLine: (@Sendable (String) -> Void)? = nil
     ) async throws -> ShellResult {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
+        if let environment { process.environment = environment }
         process.standardInput = FileHandle.nullDevice
 
         let outPipe = Pipe()
@@ -94,34 +98,37 @@ enum Shell {
         let waiter = ProcessWaiter()
         process.terminationHandler = { _ in waiter.finish() }
 
-        if let onStdoutLine {
-            let splitter = LineSplitter()
-            outPipe.fileHandleForReading.readabilityHandler = { handle in
-                let chunk = handle.availableData
-                if chunk.isEmpty {
-                    handle.readabilityHandler = nil
-                    return
-                }
-                splitter.feed(chunk, onStdoutLine)
-            }
-        }
-
+        try Task.checkCancellation()
+        try process.run()
         // Drain on background threads so a full pipe buffer can never deadlock the process.
         let group = DispatchGroup()
-        if onStdoutLine == nil {
-            group.enter()
-            DispatchQueue.global(qos: .userInitiated).async {
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            defer { group.leave() }
+            if let onStdoutLine {
+                let splitter = LineSplitter()
+                while let chunk = try? outPipe.fileHandleForReading.read(upToCount: 65536), !chunk.isEmpty {
+                    splitter.feed(chunk, onStdoutLine)
+                }
+                splitter.feed(Data([10]), onStdoutLine)
+            } else {
                 outBox.append(outPipe.fileHandleForReading.readDataToEndOfFile())
-                group.leave()
             }
         }
         group.enter()
         DispatchQueue.global(qos: .userInitiated).async {
-            errBox.append(errPipe.fileHandleForReading.readDataToEndOfFile())
-            group.leave()
+            defer { group.leave() }
+            if let onStderrLine {
+                let splitter = LineSplitter()
+                while let chunk = try? errPipe.fileHandleForReading.read(upToCount: 65536), !chunk.isEmpty {
+                    errBox.append(chunk)
+                    splitter.feed(chunk, onStderrLine)
+                }
+                splitter.feed(Data([10]), onStderrLine)
+            } else {
+                errBox.append(errPipe.fileHandleForReading.readDataToEndOfFile())
+            }
         }
-
-        try process.run()
 
         await withTaskCancellationHandler {
             await waiter.wait()
@@ -129,7 +136,6 @@ enum Shell {
             process.terminate()
         }
 
-        outPipe.fileHandleForReading.readabilityHandler = nil
         // Let the drain threads finish without blocking this task's thread.
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             group.notify(queue: .global(qos: .userInitiated)) { cont.resume() }

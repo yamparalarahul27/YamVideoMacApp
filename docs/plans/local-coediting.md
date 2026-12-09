@@ -1,6 +1,6 @@
 # Local co-editing and the simplified editor — implementation plan
 
-**Updated:** 2026-10-14. **Status:** Planning only; this change implements no app features.
+**Updated:** 2026-10-14. **Status:** Phases 1–2 implemented; phase 3 mostly implemented (see section 10); phases 4–6 planned.
 **Owner intent:** Edit videos in the native Mac app while Codex or Claude edits the same
 open project on the same Mac. The owner also needs beginner-friendly DJI Osmo Pocket 3
 colour correction. No cloud collaboration service is required.
@@ -23,7 +23,7 @@ that branch so all planning links work on main.
 | Area | Observed state / revised decision |
 |---|---|
 | Editing foundation | Native preview, cuts, speed, movie assembly, waveform, silence review, suggested zooms, undo and recovery exist on the inspected editor branch. Reuse them. |
-| Timeline navigation | Adaptive ruler and anchored zoom are implemented. Snapping, markers, multi-selection and shared lane sizing remain planned. |
+| Timeline navigation | Adaptive ruler, anchored zoom, shared lane sizing, snapping, multi-section selection and markers are implemented. |
 | Simplified layout | Promote selection inspector + separate export sheet into the next implementation phase; replace the earlier Inspector/Export tab proposal. |
 | Agent editing | Promote to a first-class local workflow. The earlier rejection of an agent-facing edit representation no longer applies. |
 | Colour | Add a per-recording Pocket 3 D-Log M workflow before creative effects; see the dedicated colour plan. |
@@ -205,13 +205,14 @@ Illustrative wire request (IDs stand for values returned by `state`):
   "protocolVersion": 1,
   "requestID": "request-uuid",
   "method": "apply",
+  "client": "Codex",
   "sessionID": "open-session-uuid",
   "projectID": "project-uuid",
   "expectedRevision": 12,
   "label": "Speed up the intro",
   "dryRun": false,
   "commands": [
-    {"type": "setSegmentSpeed", "clipID": "clip-uuid", "segmentID": "section-uuid", "speed": 1.5}
+    {"type": "setSectionSpeed", "clipID": "clip-uuid", "sectionID": "section-uuid", "speed": 1.5}
   ]
 }
 ```
@@ -411,3 +412,116 @@ Deliver as separately reviewable implementation changes:
 
 No new tests or app binaries are required for this documentation-only change. Validate
 Markdown links, code examples, baseline references and `git diff --check` before publishing.
+
+## 10. Implementation status (2026-10-14)
+
+Phases 1 and 2 are implemented. The editor branch was integrated in PR #6; the rest is
+one change. The suite has 585 checks. Decisions taken while building them:
+
+- **Schema v3** adds `projectID` and the per-recording subtitle file. Every edited project
+  is written as v3. A legacy file gets an identity derived from its own bytes, so reopening
+  it unsaved gives the same project; saving persists it. Save As forks the identity; a
+  first save or saving in place keeps it.
+- **One mutation path.** `EditCommand` and a pure `ProjectReducer` (`EditCommands.swift`);
+  `perform`, gestures, shared undo, sessions and the change feed
+  (`ProjectCommandDispatcher.swift`). Every UI write uses it, including the settings
+  controls that previously bypassed undo. `beginEdit` and its 0.6 s coalescing window are
+  gone. The crop overlay and zoom-target drag now report their end. A drag whose end event
+  never arrives is committed once it has been idle for a second with no mouse button down,
+  so it cannot lock agents out.
+- **Probes are facts, not edits.** A probe that finishes after Add is recorded without an
+  undo step and also written into history, so undo and redo never forget it.
+- **Media for agents** is probed inside `apply` before anything is decided. The revision is
+  checked only at commit, so a probe can never land over an edit made while it ran. This
+  gives the plan's "probe as a job" guarantee without a separate job type.
+- **Saving** for agents: in place (refused with `disk_conflict` if the file changed on disk),
+  to a first location for an untitled project, or to any other path as a copy with its
+  own identity while the open project keeps its file. People get the same disk check as a
+  Replace / Save a Copy prompt.
+- **Previews** go through the app's FFmpeg preview path, so they include blur areas, tone
+  mapping and captions. `cropped` applies the crop; zooms are not rendered into previews yet.
+- **Jobs.** `analyze` (silence or zooms) and `export` (one recording or the movie) are
+  implemented; `job` and `cancel` work for both. An agent's export locks editing and is
+  cancelled by the owner's Stop, as the owner's own export is.
+- **Pause** exists as a model flag (`agentsPaused`) and is honoured. Its control, the
+  activity panel and agent highlighting come with the phase 3 interface.
+- The MCP adapter (`Tools/AgentBridge/`) and a live Codex/Claude session are phase 3. The
+  two-client acceptance gate is covered by real `yamvideoctl` processes in the suite and by
+  `Tools/YamVideoCLI/demo.sh` against the running app.
+
+### Phase 3 status (2026-10-14)
+
+Implemented:
+
+- **Local agents** toolbar item: a recent-activity dot, an "Allow agent edits" switch
+  (pause), the clients seen recently, a collapsible activity list with Reveal and Undo for
+  the step on top, and copyable Claude Code / Codex setup commands. An agent's change
+  outlines the sections and zooms it touched and marks the recording for 2.5 s, without
+  moving the selection.
+- **MCP adapter** (`Tools/AgentBridge/`, SDK 1.31.0 and zod 4.6.5 pinned with a lockfile):
+  thirteen tools over `yamvideoctl`, a smoke test through the official client in the
+  suite, and a setup guide. The Claude Code command was checked against its CLI help; the
+  Codex command and `config.toml` follow OpenAI's documentation.
+- **Simplified layout:** media list, picture and a selection-following inspector side by
+  side, the timeline full width beneath at its natural height, Undo/Redo in the toolbar,
+  and one Export button that opens a sheet with scope, format and destination. Section
+  controls moved from under the timeline into the inspector; exact values sit behind
+  Details. `Tools/Snapshot/` renders the real window offscreen to check this layout,
+  including at the minimum window size.
+- Recovery files and preview folders are separated per running instance.
+
+- **Snapping** (`TimelineSnapping` in `Timeline.swift`): trims, zoom moves and resizes,
+  and playhead drags snap within 8 points to the playhead, section boundaries, zoom edges
+  and the timeline's ends, with an accent guide while an edge holds. ⌥ suspends it for the
+  drag; a Snapping button and Timeline menu toggle switch it off, remembered as a
+  preference rather than an edit. Decisions: the nearest target wins and the playhead
+  wins a draw (half a point or less), so every target stays reachable rather than one
+  kind shadowing another; a trim snaps only to targets over its own section, since the
+  frame under the edge is what it keeps; section drags reorder by position and have
+  nothing to snap to. Markers join the targets when they arrive.
+- **Multi-section selection** (`SectionSelection` in `Timeline.swift`): a set plus an
+  anchor, the section clicked last. `selectedSegmentID` became the anchor, so single-section
+  call sites are unchanged. ⇧-click selects the anchor-to-click range in timeline order,
+  ⌘-click toggles, ⌘A selects all; ⌘←/⌘→ step the selection, ⇧Home/⇧End move the playhead
+  to its first frame and last frame. Delete and speed act on the whole selection as one
+  transaction, so one undo step, and are all or nothing. The inspector shows the
+  selection's total length, a shared or "Mixed" speed and Delete. Undo restores the
+  whole selection, and agents see it as `selection.sections` in timeline order. Decisions:
+  modified clicks leave the playhead alone; the keys live in the app's key monitor rather
+  than as menu shortcuts, which would take ⌘A and ⌘←/⌘→ from text fields; deleting every
+  section is refused; trims and reordering stay single-section.
+
+Remaining for phase 3:
+
+- **Live acceptance:** a scripted headless Claude Code 2.1.241 session, with a scratch
+  instance and MCP config, was set up. It stopped before any tool call because the
+  Claude Code login on the development Mac had expired. The Codex CLI is not installed
+  there. Both runs still need doing, with the client versions and results recorded.
+- Hands-on checks in the running app: keyboard focus and VoiceOver in the new layout, and
+  the snapping and selection gestures and keys. Their logic is covered by the suite and the
+  layout by `Tools/Snapshot/`, but neither drives a real pointer or keyboard.
+
+### Phase 4 status (2026-10-14)
+
+Implemented: colour engine and renderer parity, version 4 persistence, human and agent
+colour commands, the Colour inspector and comparison, Movie paths and project assets.
+Remaining: native HDR tone mapping and checks with real Pocket 3 footage. See section 6
+of [Pocket 3 colour](pocket-3-colour.md).
+
+### Phase 5 status (2026-10-14)
+
+Implemented: whole-frame blur effects and markers (schema v5) through the shared commands,
+inspector and timeline, with measured preview/export parity — see section 10 of the
+[blur plan](full-frame-blur-effects.md). For agents: every new feature has commands,
+state, reveal and highlights; `preview` gains `composed`; and a `catalog` request (MCP
+`yamvideo_describe`, `yamvideoctl catalog`) describes every command with its fields,
+units, ranges, defaults and an example, kept in step with `apply` by the suite.
+
+### Phase 6 status (2026-10-15)
+
+Phase 6 became the [graphics track](graphics-track.md): HyperFrames rather than Remotion,
+for timed graphics over a recording rather than opaque clips. Implemented: the template
+engine (G0), graphics in the app's preview, timeline, inspector and agent commands
+(G1 part 1, schema v6), and graphics in exports with the move aside drawn by ffmpeg
+(G1 part 2). Its section 6a lists the next features in order.
+
